@@ -18,6 +18,7 @@ class Interface:
         self.cases_texte = cases_texte
         self.gestion_joueurs = gestion_joueurs
         self.callback_manche = callback_manche
+        self.gestion_actions = None  # Reliée après la création de GestionActions
 
         self.FIN_MANCHE = False
 
@@ -49,6 +50,11 @@ class Interface:
         self.dessiner_roue()
         self.actualiser_scores()
 
+
+    def lier_gestion_actions(self, gestion_actions):
+        """Relie les mises de GestionActions à l'affichage des scores."""
+        self.gestion_actions = gestion_actions
+        self.actualiser_scores()
 
     def afficher_phrase(self, parent, phrase):
         cadre_lettres = tk.Frame(parent, bg="white")
@@ -210,7 +216,11 @@ class Interface:
                 ).pack(anchor="w")
 
         banque = devinette.lecture_excel(file)
-        theme, phrase = "test", "maxime" #devinette.devinette_alea(banque)
+
+        #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        theme, phrase = "test", "maxime" #devinette.devinette_alea(banque)  #ATTENTION A CHANGER !!!!!!!!!!!!!!!!!!!!!!!!
 
         tk.Label(Devinette_frame, text="Thème : " + theme,
                             font=("Arial", 13, "bold"), bg="white", fg="#657084"
@@ -337,6 +347,16 @@ class Interface:
                 font=("Arial", 11, "bold" if est_actuel else "normal"),
                 bg=couleur, fg="#202938"
             ).pack(side="left")
+            mise = 0
+            if self.gestion_actions is not None:
+                mise = self.gestion_actions.mises.get(joueur, 0)
+
+            tk.Label(
+                ligne, text=f"Mise : {mise} pts",
+                font=("Arial", 10),
+                bg=couleur, fg="#657084"
+            ).pack(side="right", padx=(8, 0))
+
             tk.Label(
                 ligne, text=f"{joueur.score} pts",
                 font=("Arial", 11, "bold"),

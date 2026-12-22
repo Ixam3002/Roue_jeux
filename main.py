@@ -63,10 +63,12 @@ class Jeu:
 
         # Gestion des actions
         self.actions = GestionActions(
-            parent=self.root,
+            parent=root,
             gestion_joueurs=self.gestion_joueurs,
-            actualiser_scores=self.interface.actualiser_scores,
+            actualiser_scores=self.interface.actualiser_scores
         )
+
+        self.interface.lier_gestion_actions(self.actions)
 
         self.interface.afficher_statut(
             f"Manche {self.numero_manche} - "
@@ -107,7 +109,7 @@ class Jeu:
         )
 
         # Si le joueur doit proposer une lettre
-        if choix_conso or choix_voyelle:
+        if (choix_conso or choix_voyelle) and question:
 
             lettre = self.actions.choisir_lettre(choix_voyelle)
 

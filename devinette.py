@@ -9,7 +9,7 @@ def lecture_excel(file):
 
     devinettes = {}
 
-    for ligne in feuille.iter_rows(min_row=2, values_only=True):
+    for ligne in feuille.iter_rows(min_row=1, values_only=True):
         theme = ligne[0]
         phrase = ligne[1]
 
