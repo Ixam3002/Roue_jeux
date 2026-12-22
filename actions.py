@@ -26,35 +26,30 @@ class GestionActions:
         joueur = self.gestion_joueurs.actuel
         texte = str(case).strip().lower()
 
+        conso = True
+        voyelle = False
+        question = True
+        echange = False
+
         # Les cases numériques ajoutent directement leur valeur au score.
-        try:
-            points = int(texte)
-        except ValueError:
-            points = None
-
-        if points is not None:
-            joueur.ajouter_points(points)
-            messagebox.showinfo(
-                "Résultat",
-                f"{joueur.nom} gagne {points} points !",
-                parent=self.parent,
-            )
-
-        elif texte == "passe":
+       
+        if texte == "passe":
             messagebox.showinfo(
                 "Passe",
                 f"{joueur.nom} passe son tour.",
                 parent=self.parent,
             )
+            conso = False
 
         elif texte == "echange":
-            self._echanger(joueur)
+            conso = True
+            echange = True            
 
         elif texte == "question":
-            self._poser_question(joueur)
+            question = self._poser_question(joueur)
 
         elif texte == "voyelle ou consonne":
-            self._voyelle_ou_consonne(joueur)
+            voyelle = True
 
         else:
             messagebox.showinfo(
@@ -64,6 +59,34 @@ class GestionActions:
             )
 
         self.actualiser_scores()
+
+        return conso, voyelle, question, echange
+
+    def calcul_point(self, case, question, lettre_trouve):
+
+        if case == "question" and question:
+                points = 300
+        
+        elif case in ["200", "150", "100", "50"]:
+            texte = str(case).strip().lower()
+            points = int(texte)
+
+        joueur = self.gestion_joueurs.actuel
+        joueur.ajouter_points(lettre_trouve * points)
+
+        
+    def choisir_lettre(self, choix_voyelle):
+        if choix_voyelle:
+            choix = simpledialog.askstring(
+                                    "Devinette",
+                                    "\n\nSaisissez une voyelle ou une consonne:",
+                                )
+        else:
+            choix = simpledialog.askstring(
+                            "Devinette",
+                            "\n\nSaisissez une consonne:",
+                        )
+        return choix
 
     def _echanger(self, joueur):
         if len(self.gestion_joueurs.joueurs) < 2:
@@ -126,21 +149,10 @@ class GestionActions:
             parent=self.parent,
         )
         if saisie is None:
-            return
-
-        if saisie.strip().casefold() == reponse.casefold():
-            joueur.ajouter_points(self.valeur_question)
-            messagebox.showinfo(
-                "Bonne réponse !",
-                f"Bonne réponse ! Vous gagnez {self.valeur_question} points.",
-                parent=self.parent,
-            )
-        else:
-            messagebox.showinfo(
-                "Mauvaise réponse",
-                f"La bonne réponse était : {reponse}.",
-                parent=self.parent,
-            )
+            return False
+        
+        return saisie.strip().casefold() == reponse.casefold()
+        
 
     def _voyelle_ou_consonne(self, joueur):
         lettre = simpledialog.askstring(

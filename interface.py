@@ -3,8 +3,13 @@
 import math
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox, simpledialog
 
 from roue import Roue
+
+import devinette
+
+file = "Devinettes.xlsx"
 
 
 class Interface:
@@ -13,6 +18,8 @@ class Interface:
         self.cases_texte = cases_texte
         self.gestion_joueurs = gestion_joueurs
         self.callback_manche = callback_manche
+
+        self.FIN_MANCHE = False
 
         self.rayon = 270
         self.centre_x = 310
@@ -41,6 +48,65 @@ class Interface:
         self.canvas.bind("<ButtonRelease-1>", self._clic_relache)
         self.dessiner_roue()
         self.actualiser_scores()
+
+
+    def afficher_phrase(self, parent, phrase):
+        cadre_lettres = tk.Frame(parent, bg="white")
+        cadre_lettres.pack(anchor="w", pady=15)
+
+        self.carres_lettres = []
+
+        taille = 35
+        espace = 5
+        largeur_max = 450
+
+        x = 0
+        y = 0
+
+        for numero, caractere in enumerate(phrase):
+            if caractere == " ":
+                x += taille + 10
+                continue
+
+            if x + taille > largeur_max:
+                x = 0
+                y += taille + espace
+
+            carre = tk.Label(
+                cadre_lettres,
+                text="",
+                bg="white",
+                relief="solid",
+                bd=2,
+                font=("Arial", 14, "bold")
+            )
+
+            carre.place(x=x, y=y, width=taille, height=taille)
+
+            # On enregistre le numéro, la lettre et le carré
+            self.carres_lettres.append({
+                "numero": numero,
+                "lettre": caractere,
+                "widget": carre
+            })
+
+            x += taille + espace
+
+        cadre_lettres.configure(
+            width=largeur_max,
+            height=y + taille
+        )
+
+    def reveler_lettre(self, lettre):
+        lettre_trouve = 0
+        for carre in self.carres_lettres:
+            if carre["lettre"].upper() == lettre.upper():
+                carre["widget"].config(
+                    text=carre["lettre"]
+                )
+                lettre_trouve += 1
+        return lettre_trouve
+            
 
     def _creer_interface(self):
         titre = tk.Label(
@@ -127,7 +193,67 @@ class Interface:
         )
         self.label_statut.pack(anchor="w", pady=(5, 15))
 
+        #Devinette
 
+        Devinette_frame = tk.Frame(
+            panneau,
+            bg="white",
+            padx=20,
+            pady=20,
+            highlightthickness=1,
+            highlightbackground="#D9DEE7",
+        )
+        Devinette_frame.pack(side="left", fill="both", expand=True)
+
+        tk.Label(Devinette_frame, text="Devinette",
+                    font=("Arial", 13, "bold"), bg="white", fg="#657084"
+                ).pack(anchor="w")
+
+        banque = devinette.lecture_excel(file)
+        theme, phrase = "test", "maxime" #devinette.devinette_alea(banque)
+
+        tk.Label(Devinette_frame, text="Thème : " + theme,
+                            font=("Arial", 13, "bold"), bg="white", fg="#657084"
+                        ).pack(anchor="w")
+
+        self.afficher_phrase(Devinette_frame, phrase)
+
+        self.bouton_verifier = tk.Button(
+            Devinette_frame,
+            text="Vérifier",
+            font=("Arial", 12, "bold"),
+            bg="#2E86DE",
+            fg="white",
+            command=lambda: self.verifier(phrase)
+        )
+        self.bouton_verifier.pack(anchor="w", pady=15)
+
+
+    def verifier(self, phrase):
+        rep = simpledialog.askstring(
+                "Devinette",
+                "\n\nSaisissez votre réponse:",
+            )
+
+        if rep.lower() == phrase.lower():
+            joueur = self.gestion_joueurs.actuel
+            joueur.ajouter_points(500)
+            self.FIN_MANCHE = True
+            self.callback_manche(None)
+
+            messagebox.showinfo(
+                                "Fin",
+                                f"Bravo !" + str(joueur.nom) + " as trouvé la réponse"
+                                )
+
+        else:
+            messagebox.showinfo(
+                            "Fin",
+                            f"La réponse n'est pas correct"
+                        )
+
+        
+    
     def dessiner_roue(self):
         self.canvas.delete("roue")
         x0 = self.centre_x - self.rayon
@@ -218,3 +344,46 @@ class Interface:
             ).pack(side="right")
 
         self.label_joueur.config(text=self.gestion_joueurs.actuel.nom)
+
+    def reinitialiser_pour_manche(self, nouvelles_cases):
+
+        # Mise à jour des cases
+        self.cases_texte = nouvelles_cases
+        self.nb_cases = len(nouvelles_cases)
+
+        # Mise à jour des couleurs
+        palette = ["#FF595E", "#FFCA3A", "#8AC926", "#1982C4", "#6A4C93"]
+        self.colors_cases = [
+            palette[i % len(palette)]
+            for i in range(self.nb_cases)
+        ]
+
+        # Réinitialisation de la manche
+        self.FIN_MANCHE = False
+
+        # Suppression de tous les anciens widgets
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+        # Reconstruction de l'interface
+        self._creer_interface()
+
+        # Création de la nouvelle roue
+        self.roue = Roue(
+            root=self.root,
+            nombre_cases=self.nb_cases,
+            dessiner_roue=self.dessiner_roue,
+            actualiser_jauge=self.actualiser_jauge,
+            afficher_statut=self.afficher_statut,
+            fin_rotation=self.callback_manche,
+        )
+
+        # Réinitialisation des événements
+        self.canvas.bind("<ButtonPress-1>", self._clic_presse)
+        self.canvas.bind("<ButtonRelease-1>", self._clic_relache)
+
+        # Redessin de la roue et des scores
+        self.dessiner_roue()
+        self.actualiser_scores()
+
+        self.afficher_statut("Nouvelle manche ! Faites tourner la roue.")
