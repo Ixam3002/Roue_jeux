@@ -18,19 +18,25 @@ CASES_Manche1 = [
 
 CASES_Manche2 = [
     "blackjack", "echange", "5 dés", "200",
-    "roue loto", "100", "bataille", "passe", "blackjack", "100",
+    "roue loto", "100", "bataille", "150", "blackjack", "100",
     "5 dés", "200", "roue loto", "voyelle ou consonne", "bataille",
 ]
 
 CASES_Manche3 = [
     "quizz musique", "echange", "memory", "200",
-    "flechette", "100", "calcul mental", "passe", "quizz musique", "100",
+    "flechette", "100", "calcul mental", "150", "quizz musique", "100",
     "memory", "200", "calcul mental", "voyelle ou consonne", "calcul mental",
+]
+
+CASES_Manche3_test = [
+    "calcul mental", "calcul mental", "calcul mental", "calcul mental",
+    "calcul mental", "calcul mental", "calcul mental", "calcul mental", "quizz musique", "100",
+    "calcul mental", "calcul mental", "calcul mental", "quizz musique", "calcul mental",
 ]
 
 # Association entre le numéro de manche et ses cases
 CASES_PAR_MANCHE = {
-    1: CASES_Manche1,
+    1: CASES_Manche3_test,
     2: CASES_Manche2,
     3: CASES_Manche3,
 }

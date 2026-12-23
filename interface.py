@@ -22,6 +22,8 @@ class Interface:
 
         self.FIN_MANCHE = False
 
+        self.liste_lettre_devinette = []
+
         self.rayon = 270
         self.centre_x = 310
         self.centre_y = 310
@@ -103,14 +105,62 @@ class Interface:
             height=y + taille
         )
 
+        # Zone d'affichage des lettres déjà proposées
+        tk.Label(
+            parent,
+            text="Lettres déjà proposées :",
+            font=("Arial", 11, "bold"),
+            bg="white",
+            fg="#657084"
+        ).pack(anchor="w", pady=(10, 5))
+
+        self.label_lettres_proposees = tk.Label(
+            parent,
+            text="Aucune lettre proposée",
+            font=("Arial", 13, "bold"),
+            bg="white",
+            fg="#1982C4"
+        )
+        self.label_lettres_proposees.pack(anchor="w")
+
     def reveler_lettre(self, lettre):
         lettre_trouve = 0
+        if lettre.upper() not in self.liste_lettre_devinette:
+            for carre in self.carres_lettres:
+                if carre["lettre"].upper() == lettre.upper():
+                    carre["widget"].config(
+                        text=carre["lettre"]
+                    )
+                    self.liste_lettre_devinette.append(lettre.upper())
+                    lettre_trouve += 1
+        
+        return lettre_trouve
+
+    def reveler_lettre(self, lettre):
+        lettre = lettre.upper()
+
+        # Vérifier si la lettre a déjà été proposée
+        if lettre in self.liste_lettre_devinette:
+            return 0
+
+        # Ajouter la lettre à la liste
+        self.liste_lettre_devinette.append(lettre)
+
+        lettre_trouve = 0
+
+        # Révéler les lettres correspondantes
         for carre in self.carres_lettres:
-            if carre["lettre"].upper() == lettre.upper():
+            if carre["lettre"].upper() == lettre:
                 carre["widget"].config(
                     text=carre["lettre"]
                 )
                 lettre_trouve += 1
+
+        # Actualiser l'affichage des lettres proposées
+        self.label_lettres_proposees.config(
+            text=" - ".join(self.liste_lettre_devinette)
+        )
+
         return lettre_trouve
             
 
