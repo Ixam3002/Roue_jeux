@@ -536,38 +536,81 @@ def paysage(w, h, e, zones):
     lumieres = []
 
     def sapin(x, base, ht):
-        larg = ht*0.34
-        d.rectangle([x-ht*.05, base-ht*.16, x+ht*.05, base], fill="#6B3F22")
+        larg = ht * 0.34
+
+        # 1. Tronc (légèrement masqué en haut par le dernier étage)
+        tronc_haut = base - ht * 0.18
+        d.rectangle([x - ht * 0.055, tronc_haut, x + ht * 0.055, base], fill="#6B3F22")
+
+        # 2. Trois étages de branches : du sommet (n=0) vers la base (n=2)
+        couleurs_branches = ("#1B7A45", "#166B3C", "#115C33")
+        etages = []
         for n in range(3):
-            haut_n = base - ht + n*ht*0.23
-            bas_n = haut_n + ht*0.40
-            demi = larg*(0.60 + n*0.20)
-            d.polygon([(x, haut_n), (x+demi, bas_n), (x-demi, bas_n)],
-                      fill=("#1B7A45", "#166B3C", "#115C33")[n])
-            d.line([(x-demi*.95, bas_n-2*E), (x-demi*.45, bas_n-ht*.05),
-                    (x, bas_n-E), (x+demi*.45, bas_n-ht*.05),
-                    (x+demi*.95, bas_n-2*E)],
-                   fill="#EAF5FF", width=round(3.5*E), joint="curve")
-            # guirlande dorée et boules
-            guirlande = [(x - demi*.6 + demi*1.2*j/8,
-                          haut_n + ht*(.24 + .09*math.sin(j/8*math.pi)))
-                         for j in range(9)]
-            d.line(guirlande, fill="#F6CE62", width=max(1, round(1.8*E)),
-                   joint="curve")
-            for j, coul in ((2, "#E8354B"), (6, ("#4FA8FF", "#F2C14E", "#E8354B")[n])):
+            haut_n = base - ht + n * (ht * 0.24)
+            bas_n = haut_n + ht * 0.38
+            if n == 2:
+                bas_n = min(bas_n, base - ht * 0.08)
+            demi = larg * (0.55 + n * 0.24)
+
+            d.polygon(
+                [(x, haut_n), (x + demi, bas_n), (x - demi, bas_n)],
+                fill=couleurs_branches[n],
+            )
+            etages.append((n, haut_n, bas_n, demi))
+
+        # 3. Neige, guirlandes, boules et lumières (au-dessus des polygones)
+        for n, haut_n, bas_n, demi in etages:
+            h_etage = bas_n - haut_n
+
+            # Neige sur le bord inférieur de l'étage
+            d.line(
+                [
+                    (x - demi * 0.92, bas_n - 2 * E),
+                    (x - demi * 0.45, bas_n - h_etage * 0.12),
+                    (x, bas_n - E),
+                    (x + demi * 0.45, bas_n - h_etage * 0.12),
+                    (x + demi * 0.92, bas_n - 2 * E),
+                ],
+                fill="#EAF5FF",
+                width=max(1, round(3.5 * E)),
+                joint="curve",
+            )
+
+            # Guirlande dorée
+            guirlande = [
+                (
+                    x - demi * 0.58 + demi * 1.16 * (j / 8),
+                    haut_n + h_etage * (0.55 + 0.18 * math.sin(j / 8 * math.pi)),
+                )
+                for j in range(9)
+            ]
+            d.line(guirlande, fill="#F6CE62", width=max(1, round(1.8 * E)), joint="curve")
+
+            # Boules de Noël + reflets
+            couleurs_boules = ("#4FA8FF", "#F2C14E", "#E8354B")
+            for j, coul in ((2, "#E8354B"), (6, couleurs_boules[n])):
                 bx, by = guirlande[j]
-                rb = ht*.032
-                d.ellipse([bx-rb, by, bx+rb, by+2*rb], fill=coul)
-                d.ellipse([bx-rb*.5, by+rb*.4, bx-rb*.1, by+rb*.8], fill="white")
+                rb = ht * 0.03
+                d.ellipse([bx - rb, by - rb, bx + rb, by + rb], fill=coul)
+                d.ellipse(
+                    [bx - rb * 0.55, by - rb * 0.55, bx - rb * 0.1, by - rb * 0.1],
+                    fill="white",
+                )
+
+            # Points lumineux
             for _ in range(1 + n):
-                lumieres.append(((x + hasard.uniform(-.6, .6)*demi)/k,
-                                 (bas_n - hasard.uniform(.08, .17)*ht)/k))
-        r = ht*0.065
+                lumieres.append((
+                    (x + hasard.uniform(-0.55, 0.55) * demi) / k,
+                    (haut_n + hasard.uniform(0.35, 0.85) * h_etage) / k,
+                ))
+
+        # 4. Étoile au sommet
+        r = ht * 0.065
         pts = []
         for i in range(10):
-            ang = math.radians(-90 + 36*i)
-            rr = r if i % 2 == 0 else r*.45
-            pts.append((x+rr*math.cos(ang), base-ht+rr*math.sin(ang)))
+            ang = math.radians(-90 + 36 * i)
+            rr = r if i % 2 == 0 else r * 0.45
+            pts.append((x + rr * math.cos(ang), base - ht + rr * math.sin(ang)))
         d.polygon(pts, fill=OR)
 
     # ---------- village de Noël ----------

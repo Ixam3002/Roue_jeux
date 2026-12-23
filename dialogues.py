@@ -5,7 +5,7 @@ import random
 from PySide6.QtCore import QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QFontMetrics, QGuiApplication, QPainter
 from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-                               QPushButton, QVBoxLayout)
+                               QPushButton, QVBoxLayout, QWidget)
 
 import dessins
 import parchemin as deco
@@ -67,36 +67,22 @@ class FenetreNoel(QDialog):
     """Boîte de dialogue : paysage, illustration animée et parchemin."""
 
     LARGEUR, BANDEAU = 700, 150
+    HAUT_TEXTE = BANDEAU + 90      # sous le titre (dessiné de BANDEAU+44 à BANDEAU+84)
+    BAS_TEXTE = 60                 # au-dessus du rouleau du bas
 
     def __init__(self, parent, titre, image, hauteur, couleur=ROUGE, fete=0):
         super().__init__(parent)
         self.setWindowTitle(titre)
         self.titre, self.image, self.couleur, self.fete = titre, image, couleur, fete
-        ecran = QGuiApplication.primaryScreen()
-        if ecran:                       # petit écran : on limite la hauteur
-            hauteur = min(hauteur, int(ecran.availableGeometry().height() * 0.92))
-        self.hauteur = hauteur
-        self.setFixedSize(self.LARGEUR, hauteur)
-
-        if ecran:
-            zone = ecran.availableGeometry()
-            marge_x = 100
-            y = zone.top() + max(0, (zone.height() - hauteur) // 2)
-            self.move(zone.left() + marge_x, y)
-
-        corps = self.LARGEUR - 90
-        haut = self.BANDEAU + 30
-        self.fond = pixmap(deco.fond(self.LARGEUR, hauteur, 1))
-        self.rouleau = pixmap(deco.rouleau(corps, hauteur - haut - 30, 1, deco.STYLE))
-        self.pos_rouleau = (45 - deco.MARGE, haut - deco.MARGE)
+        self.hauteur = hauteur          # hauteur minimale, ajustée à l'affichage
+        self._dimensionnee = False
 
         self.sprites = []
         fonction, base, largeur = IMAGES[image]
         self.sprites = [pixmap(dessins.image(fonction, i, largeur / base)) for i in range(12)]
 
         self.pas = 0
-        self.flocons = [[random.uniform(15, self.LARGEUR - 15), random.uniform(30, hauteur * .7),
-                         random.choice([2, 3, 4])] for _ in range(30)]
+        self.flocons = []
         self.confettis = [[random.uniform(10, self.LARGEUR - 10), random.uniform(-300, 0),
                            random.uniform(-1.5, 1.5), random.uniform(5, 10),
                            random.choice(CONFETTIS)] for _ in range(45 * fete)]
@@ -105,8 +91,36 @@ class FenetreNoel(QDialog):
         self.timer.start(40)
 
         self.disposition = QVBoxLayout(self)
-        self.disposition.setContentsMargins(75, haut + 36, 75, 28)
+        self.disposition.setContentsMargins(75, self.HAUT_TEXTE, 75, self.BAS_TEXTE)
         self.disposition.setSpacing(8)
+
+    def showEvent(self, evenement):
+        if not self._dimensionnee:
+            self._dimensionnee = True
+            self._dimensionner()
+        super().showEvent(evenement)
+
+    def _dimensionner(self):
+        """Agrandit la fenêtre selon son contenu réel, puis dessine le décor."""
+        for widget in self.findChildren(QWidget):
+            widget.ensurePolished()     # styles appliqués avant de mesurer
+        self.disposition.activate()
+        hauteur = max(self.hauteur, self.disposition.totalHeightForWidth(self.LARGEUR))
+
+        ecran = QGuiApplication.primaryScreen()
+        if ecran:                       # on ne dépasse pas l'écran
+            zone = ecran.availableGeometry()
+            hauteur = min(hauteur, zone.height() - 40)     # 40 : barre de titre
+            self.move(zone.left() + 100, zone.top() + max(0, (zone.height() - hauteur - 40) // 2))
+        self.hauteur = hauteur
+        self.setFixedSize(self.LARGEUR, hauteur)
+
+        haut = self.BANDEAU + 30
+        self.fond = pixmap(deco.fond(self.LARGEUR, hauteur, 1))
+        self.rouleau = pixmap(deco.rouleau(self.LARGEUR - 90, hauteur - haut - 30, 1, deco.STYLE))
+        self.pos_rouleau = (45 - deco.MARGE, haut - deco.MARGE)
+        self.flocons = [[random.uniform(15, self.LARGEUR - 15), random.uniform(30, hauteur * .7),
+                         random.choice([2, 3, 4])] for _ in range(30)]
 
     def _animer(self):
         self.pas += 1
@@ -271,7 +285,8 @@ class Accueil(FenetreNoel):
         nom = self.champ.text().strip()
         if nom and nom.casefold() not in (n.casefold() for n in self.noms) and len(self.noms) < 10:
             self.noms.append(nom)
-            self.liste.setText("\n".join(self.noms))
+            self.liste.setText("\n".join("   •   ".join(self.noms[i:i + 2])
+                                         for i in range(0, len(self.noms), 2)))
         self.champ.clear()
 
     def keyPressEvent(self, evenement):

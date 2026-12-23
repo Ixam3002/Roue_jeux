@@ -12,6 +12,7 @@ import decor_roue
 import dessins
 import devinette
 import parchemin as deco
+from lecture_sons import FenetreVolume, sons
 from outils_qt import lisser, pixmap, texte
 from regles import Enigme
 from roue import Roue
@@ -21,9 +22,10 @@ DOSSIER = Path(__file__).resolve().parent
 # Tout est placé sur une « scène » de 1600 x 900, agrandie à la taille de la fenêtre.
 L, H = 1600, 900
 CENTRE_ROUE, RAYON = (390, 495), 325
-DEVINETTE = (765, 170, 420, 580)        # x, y, largeur, hauteur
-SCORES = (1230, 170, 320, 580)
-BOUTON = QRectF(825, 665, 300, 52)
+DEVINETTE = (1250, 170, 320, 580)       # x, y, largeur, hauteur
+SCORES = (740, 170, 420, 580)
+BOUTON = QRectF(1260, 665, 300, 52)
+BOUTON_SON = QRectF(1510, 28, 56, 56)
 
 ROUGE, SAPIN, OR, NEIGE, ENCRE = "#B3122E", "#146B3A", "#F2C14E", "#F7FBFF", "#3A2310"
 RESOLUTION = 1.25                       # finesse des images dessinées
@@ -64,6 +66,7 @@ class Interface(QWidget):
         self.callback_reponse = callback_reponse
         self.gestion_actions = None
         self.occupe = False             # vrai pendant qu'un tour est en cours
+        self._roue_armee = False
 
         self.setWindowTitle("La roue de Noël")
         self.setMinimumSize(1100, 650)
@@ -106,6 +109,7 @@ class Interface(QWidget):
         return pixmap(image.resize((cote, cote), decor_roue.Image.LANCZOS))
 
     def reinitialiser_pour_manche(self, cases):
+        sons.arreter_effet("tourner_roue")
         self.cases_texte = cases
         self.disque = self._reduire(decor_roue.disque(cases))
         theme, phrase = devinette.devinette_alea(self.banque, self.jouees)
@@ -114,8 +118,14 @@ class Interface(QWidget):
         self.roue = Roue(
             root=_Horloge(self), nombre_cases=len(cases), dessiner_roue=self.update,
             actualiser_jauge=self.actualiser_jauge, afficher_statut=self.afficher_statut,
-            fin_rotation=self.callback_manche)
+            fin_rotation=self._fin_rotation_roue)
+        self._roue_armee = False
         self.update()
+
+    def _fin_rotation_roue(self, index_case):
+        sons.arreter_effet("tourner_roue")
+        self._roue_armee = False
+        self.callback_manche(index_case)
 
     def lier_gestion_actions(self, gestion_actions):
         self.gestion_actions = gestion_actions
@@ -123,8 +133,12 @@ class Interface(QWidget):
 
     def reveler_lettre(self, lettre):
         trouvees = self.enigme.proposer(lettre)
+        consonnes_trouvees = self.enigme.toutes_consonnes_trouvees()
         self.update()
-        return trouvees
+        if trouvees:
+            sons.jouer_effet("bravo")
+        print("consonnes trouvées :", consonnes_trouvees)
+        return trouvees, consonnes_trouvees
 
     def actualiser_jauge(self, progression):
         self.progres = max(0.0, min(progression, 1.0))
@@ -170,7 +184,7 @@ class Interface(QWidget):
             if passage[1] > L + 500:
                 self.passants.remove(passage)
                 voie = "ciel" if groupe == "traineau" else "sol"
-                self.attente[voie] = random.uniform(3, 7)
+                self.attente[voie] = random.uniform(7, 25)
 
         for voie in ("sol", "ciel"):
             occupee = any((p[0] == "traineau") == (voie == "ciel") for p in self.passants)
@@ -180,11 +194,18 @@ class Interface(QWidget):
             if self.attente[voie] <= 0:
                 if voie == "ciel":
                     self.passants.append(["traineau", -250])
+                    sons.jouer_effet("traineau_qui_passe", delai_ms=1800)
+                    QTimer.singleShot(12000, lambda: sons.jouer_effet("pere_noel"))
                 else:
                     if not self.ordre_sol:
                         self.ordre_sol = ["renne", "famille", "lapins", "troupeau"]
                         random.shuffle(self.ordre_sol)
-                    self.passants.append([self.ordre_sol.pop(), -150])
+                    groupe = self.ordre_sol.pop()
+                    self.passants.append([groupe, -150])
+                    if groupe in ("renne", "troupeau"):
+                        sons.jouer_effet("grelot_rennes", delai_ms=1200)
+                        QTimer.singleShot(9000, lambda: sons.jouer_effet("grelot_rennes"))
+                        QTimer.singleShot(18000, lambda: sons.jouer_effet("grelot_rennes"))
         self.update()
 
     # ---------- dessin ----------
@@ -224,7 +245,30 @@ class Interface(QWidget):
         self._dessiner_personnages(p)
         self._dessiner_devinette(p)
         self._dessiner_scores(p)
+        self._dessiner_bouton_son(p)
         p.end()
+
+    def _dessiner_bouton_son(self, p):
+        p.save()
+        p.setPen(QPen(QColor(OR), 3))
+        p.setBrush(QColor(SAPIN if sons.actif else "#64748B"))
+        p.drawEllipse(BOUTON_SON)
+
+        # Petit engrenage stylisé au centre
+        cx, cy = BOUTON_SON.center().x(), BOUTON_SON.center().y()
+        p.translate(cx, cy)
+        p.setPen(QPen(QColor(NEIGE), 3))
+        p.setBrush(Qt.NoBrush)
+        for i in range(6):
+            angle = i * math.pi / 3
+            p.drawLine(
+                QPointF(math.cos(angle) * 11, math.sin(angle) * 11),
+                QPointF(math.cos(angle) * 18, math.sin(angle) * 18),
+            )
+        p.drawEllipse(QPointF(0, 0), 12, 12)
+        p.setBrush(QColor(SAPIN if sons.actif else "#64748B"))
+        p.drawEllipse(QPointF(0, 0), 5, 5)
+        p.restore()
 
     def _dessiner_roue(self, p):
         x, y = CENTRE_ROUE
@@ -339,11 +383,11 @@ class Interface(QWidget):
             p.setBrush(QColor(fond))
             p.drawEllipse(QPointF(x + 30, yy + pas / 2), 6, 6)
             mise = self.gestion_actions.mises.get(joueur, 0) if self.gestion_actions else 0
-            texte(p, x + 42, yy, 130, pas, joueur.nom, 16, encre_ligne,
+            texte(p, x + 42, yy, 130, pas, joueur.nom, 24, encre_ligne,
                   Qt.AlignLeft | Qt.AlignVCenter)
             if mise:
-                texte(p, x + 160, yy, 62, pas, f"mise {mise:g}", 11, encre_ligne)
-            texte(p, x + 210, yy, l - 232, pas, f"{joueur.score:g} pts", 16, encre_ligne,
+                texte(p, x + 160, yy, 62, pas, f"mise {mise:g}", 16, encre_ligne)
+            texte(p, x + 210, yy, l - 232, pas, f"{joueur.score:g} pts", 22, encre_ligne,
                   Qt.AlignRight | Qt.AlignVCenter)
 
         texte(p, x, y + 448, l, 24, "Élan du lancer", 15, deco.ROUGE_FONCE)
@@ -368,14 +412,21 @@ class Interface(QWidget):
 
     def mouseMoveEvent(self, evenement):
         point = self._point(evenement)
-        actif = self._sur_la_roue(point) or BOUTON.contains(point)
+        actif = self._sur_la_roue(point) or BOUTON.contains(point) or BOUTON_SON.contains(point)
         self.setCursor(Qt.PointingHandCursor if actif else Qt.ArrowCursor)
 
     def mousePressEvent(self, evenement):
         if evenement.button() != Qt.LeftButton or self.occupe or self.roue.rotation_en_cours:
             return
         point = self._point(evenement)
+        if BOUTON_SON.contains(point):
+            FenetreVolume(sons, self).exec()
+            self.update()
+            return
+        if self.occupe or self.roue.rotation_en_cours:
+            return
         if self._sur_la_roue(point):
+            self._roue_armee = True
             self.roue.commencer()
         elif BOUTON.contains(point):
             self.callback_reponse()
@@ -383,3 +434,7 @@ class Interface(QWidget):
     def mouseReleaseEvent(self, evenement):
         if evenement.button() == Qt.LeftButton:
             self.roue.arreter()
+            if self._roue_armee:
+                self._roue_armee = False
+                if not self.occupe and self.roue.rotation_en_cours:
+                    sons.jouer_effet("tourner_roue")

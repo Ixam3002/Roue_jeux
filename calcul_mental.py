@@ -29,6 +29,7 @@ def generer_calculs(nombre=NOMBRE_CALCULS, niveau=None):
             grand, petit = max(a, b), min(a, b)     # résultat positif
             calculs[f"{grand} - {petit}"] = grand - petit
         else:
-            calculs[f"{a} × {b}"] = a * b
+            x, y = random.randint(2, 9), random.randint(2, 9)
+            calculs[f"{x} × {y}"] = x * y
 
     return list(calculs.items())

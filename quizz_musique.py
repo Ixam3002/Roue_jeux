@@ -13,6 +13,10 @@ Spotify actif (application de bureau, mobile ou enceinte compatible).
 import json
 import os
 import random
+import subprocess
+import sys
+import time
+import webbrowser
 from pathlib import Path
 
 SPOTIFY_CLIENT_ID = "738bd51c408645fd862fb29e9d14ea56"
@@ -21,8 +25,24 @@ SPOTIFY_REDIRECT_URI = "http://127.0.0.1:8888/callback/"
 SPOTIFY_PLAYLIST_ID = "https://open.spotify.com/playlist/2deB7QXrU3gWVcafQLv8qd"
 
 
+DOSSIER = Path(__file__).resolve().parent
+
+
+def _ouvrir_spotify():
+    """Ouvre l'application Spotify de l'ordinateur."""
+    try:
+        if sys.platform == "win32":
+            os.startfile("spotify:")
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", "-a", "Spotify"])
+        else:
+            webbrowser.open("spotify:")
+    except OSError:
+        pass                    # pas d'application : le message d'erreur le dira
+
+
 class QuizzMusique:
-    def __init__(self, fichier_historique="musiques_deja_entendues.json"):
+    def __init__(self, fichier_historique=DOSSIER / "musiques_deja_entendues.json"):
         self.fichier_historique = Path(fichier_historique)
         self.deja_entendues = self._charger_historique()
         self.sp = None
@@ -64,13 +84,24 @@ class QuizzMusique:
             client_secret=client_secret,
             redirect_uri=redirect_uri,
             scope="user-modify-playback-state user-read-playback-state",
-            cache_path=".spotify_token_cache",
+            cache_path=str(DOSSIER / ".spotify_token_cache"),
             open_browser=True,
         )
         self.sp = spotipy.Spotify(auth_manager=auth)
         return self.sp
 
     def choisir_piste_aleatoire(self):
+        """Choisit une piste ; redemande l'autorisation si elle a expiré."""
+        try:
+            return self._tirer_piste()
+        except Exception as erreur:
+            if "invalid_grant" not in str(erreur):
+                raise
+            (DOSSIER / ".spotify_token_cache").unlink(missing_ok=True)
+            self.sp = None
+            return self._tirer_piste()
+
+    def _tirer_piste(self):
         """Choisit une piste non jouée de la playlist configurée."""
         if self.sp is None:
             self.connecter()
@@ -85,7 +116,8 @@ class QuizzMusique:
         )
         while resultat:
             for element in resultat.get("items", []):
-                piste = (element or {}).get("track")
+                element = element or {}
+                piste = element.get("item") or element.get("track")
                 if not piste or piste.get("is_local") or piste.get("type") != "track":
                     continue
                 uri = piste.get("uri")
@@ -97,10 +129,12 @@ class QuizzMusique:
                 break
 
         if not pistes:
+            if not self.deja_entendues:
+                raise RuntimeError("Aucun morceau lisible dans la playlist.")
             # Toutes les pistes ont été entendues : on repart sur un nouvel historique.
             self.deja_entendues.clear()
             self._sauvegarder_historique()
-            return self.choisir_piste_aleatoire()
+            return self._tirer_piste()
 
         self.piste_actuelle = random.choice(pistes)
         return self.piste_actuelle
@@ -112,9 +146,25 @@ class QuizzMusique:
         if self.piste_actuelle is None:
             self.choisir_piste_aleatoire()
 
-        self.sp.start_playback(uris=[self.piste_actuelle["uri"]])
+        self.sp.start_playback(device_id=self._trouver_appareil(),
+                               uris=[self.piste_actuelle["uri"]])
         self.deja_entendues.add(self.piste_actuelle["uri"])
         self._sauvegarder_historique()
+
+    def _trouver_appareil(self, essais=10):
+        """Identifiant d'un appareil Spotify, en ouvrant l'application au besoin."""
+        for essai in range(essais):
+            appareils = [a for a in self.sp.devices().get("devices", [])
+                         if a.get("id") and not a.get("is_restricted")]
+            if appareils:
+                appareils.sort(key=lambda a: (not a.get("is_active"),
+                                              a.get("type") != "Computer"))
+                return appareils[0]["id"]
+            if essai == 0:
+                _ouvrir_spotify()
+            time.sleep(1)
+        raise RuntimeError("Aucun appareil trouvé. Ouvrez Spotify (compte Premium), "
+                           "puis cliquez sur « Réessayer ».")
 
     def arreter(self):
         if self.sp is not None:

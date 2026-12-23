@@ -84,3 +84,13 @@ class Enigme:
         if not caractere.isalnum():
             return True
         return any(lettre.upper() in self.proposees for lettre in simplifier(caractere))
+
+    def toutes_consonnes_trouvees(self):
+        """Renvoie True si toutes les consonnes de la phrase ont été proposées."""
+        proposees = {lettre.upper() for lettre in self.proposees}
+        for caractere in self.phrase:
+            for lettre in simplifier(caractere):
+                if lettre.isalpha() and lettre not in VOYELLES:
+                    if lettre.upper() not in proposees:
+                        return False
+        return True

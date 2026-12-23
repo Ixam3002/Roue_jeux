@@ -9,9 +9,11 @@ from dialogues import SAPIN, Dialogue, Message, demander_joueurs
 from interface import Interface
 from joueur import GestionJoueurs
 from regles import meme_phrase
+import random
+from lecture_sons import sons
 
 # Mettre True pour que la manche 1 utilise les cases de test (calcul mental).
-MODE_TEST = False
+MODE_TEST = True
 
 CASES_Manche1 = [
     "question", "echange", "100", "question", "200", "question",
@@ -31,13 +33,25 @@ CASES_Manche3 = [
 CASES_Manche3_test = ["blackjack"] * 0 + ["5 dés"] * 0 + \
     ["bataille"] * 0 + ["roue loto"] *0 + \
     ["calcul mental"] * 0 + ["quizz musique"] * 0 + ["memory"]*0 + ["image floue"] * 0 + \
-    ["question"] * 0 + ['50'] * 15
+    ["question"] * 0 + ['50'] * 15 + ["voyelle ou consonne"] * 0
     
 
 CASES_PAR_MANCHE = {
     1: CASES_Manche3_test if MODE_TEST else CASES_Manche1,
     2: CASES_Manche2,
     3: CASES_Manche3,
+}
+
+ANNONCES_MANCHE = {
+    2: (
+        "Manche 2 — Jeux de hasard",
+        "Les jeux sont : blackjack, le meilleur des 5 dés, "
+        "la roue du loto, la bataille.",
+    ),
+    3: (
+        "Manche 3 — Mini-jeux",
+        "Les jeux sont : quizz musical, memory, calcul mental, image floutée.",
+    ),
 }
 
 BONUS_REPONSE = 500
@@ -47,6 +61,7 @@ class Jeu:
 
     def __init__(self, noms_joueurs):
         self.gestion_joueurs = GestionJoueurs(noms_joueurs)
+        random.shuffle(self.gestion_joueurs.joueurs)
         self.numero_manche = 1
         self.numero_tour = 1
         self.partie_terminee = False
@@ -55,7 +70,22 @@ class Jeu:
         self.actions = GestionActions(self.interface, self.gestion_joueurs,
                                       self.interface.actualiser_scores)
         self.interface.lier_gestion_actions(self.actions)
+        self._annoncer_ordre_joueurs()
+        sons.jouer_effet("debut_manche")
         self._annoncer_tour()
+
+    def _annoncer_ordre_joueurs(self):
+        ordre = "\n".join(
+            f"{i}. {j.nom}"
+            for i, j in enumerate(self.gestion_joueurs.joueurs, 1)
+        )
+        Message.afficher(
+            self.interface,
+            "Manche question : bonne chance à tous !",
+            f"Ordre de passage tiré au sort :\n\n{ordre}",
+            "troupeau",
+            SAPIN,
+        )
 
     def _annoncer_tour(self):
         self.interface.afficher_statut(
@@ -77,7 +107,7 @@ class Jeu:
 
             if (conso or voyelle) and question:
                 lettre = self.actions.choisir_lettre(voyelle)
-                trouvees = self.interface.reveler_lettre(lettre) if lettre else 0
+                trouvees, consonnes_trouvees = self.interface.reveler_lettre(lettre) if lettre else 0
                 if lettre and not trouvees:
                     Message.afficher(self.interface, "Raté !",
                                      f"Pas de nouvelle lettre « {lettre.upper()} ».", "pingouin")
@@ -86,6 +116,11 @@ class Jeu:
                         self.actions.echanger(joueur)
                 else:
                     self.actions.calcul_point(case, question, trouvees)
+
+                if consonnes_trouvees:
+                    Message.afficher(self.interface, "Bravo !",
+                                    f"Toutes les consonnes ont été trouvées !", "lutin")
+
 
                 if lettre:
                     veut_proposer = Dialogue.oui_non(
@@ -122,32 +157,83 @@ class Jeu:
                              "La réponse n'est pas correcte.", "pingouin")
             return
         joueur.ajouter_points(BONUS_REPONSE)
+        sons.jouer_effet("enigme_trouvee")
         Message.afficher(self.interface, "Bravo !",
                          f"{joueur.nom} a trouvé : {enigme.phrase}\n+ {BONUS_REPONSE} points",
                          "traineau", SAPIN, 2)
         self.passer_manche()
 
+    def _formater_classement(self):
+        rangs = {1: "1er", 2: "2e", 3: "3e"}
+        lignes = []
+        for i, j in enumerate(self.gestion_joueurs.classement(), 1):
+            place = rangs.get(i, f"{i}e")
+            lignes.append(f"{place} : {j.nom} ({j.score:g} points)")
+        return "\n".join(lignes)
+
     def passer_manche(self):
+        classement = self._formater_classement()
+
         if self.numero_manche >= len(CASES_PAR_MANCHE):
             self.partie_terminee = True
             self.interface.occupe = True
-            classement = "\n".join(f"{i}. {j.nom} : {j.score:g} points" for i, j in
-                                   enumerate(self.gestion_joueurs.classement(), 1))
             self.interface.afficher_statut("Partie terminée ! Joyeux Noël !")
-            Message.afficher(self.interface, "Fin de la partie", classement,
-                             "troupeau", SAPIN, 2)
+            Message.afficher(
+                self.interface,
+                f"Fin de la manche {self.numero_manche}",
+                f"Classement final :\n\n{classement}",
+                "troupeau",
+                SAPIN,
+                2,
+            )
             return
+
+        manche_finie = self.numero_manche
         self.numero_manche += 1
         self.numero_tour = 1
-        self.interface.reinitialiser_pour_manche(CASES_PAR_MANCHE[self.numero_manche])
-        self._annoncer_tour()
 
+        Message.afficher(
+            self.interface,
+            f"Fin de la manche {manche_finie}",
+            f"Classement de la manche :\n\n{classement}",
+            "renne",
+            SAPIN,
+        )
+
+        veut_proposer = Dialogue.oui_non(
+                                self.interface,
+                                "Proposition",
+                                f"veux-tu faire refaire la même manche ?",
+                                "lutin",
+                            )
+
+        if veut_proposer:
+            self.numero_manche -= 1
+
+        else:
+            titre_suivante, details_suivante = ANNONCES_MANCHE.get(
+                self.numero_manche,
+                (f"Manche {self.numero_manche}", "Nouvelle manche !"),
+            )
+            Message.afficher(
+                self.interface,
+                titre_suivante,
+                details_suivante,
+                "lutin",
+                SAPIN,
+            )
+
+        self.interface.reinitialiser_pour_manche(CASES_PAR_MANCHE[self.numero_manche])
+        sons.jouer_effet("debut_manche")
+        self._annoncer_tour()
 
 def main():
     app = QApplication(sys.argv)
+    sons.demarrer_musique()
     noms = demander_joueurs()
     if noms is None:
         return
+    
     jeu = Jeu(noms)
     jeu.interface.showMaximized()
     sys.exit(app.exec())

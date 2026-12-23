@@ -13,7 +13,7 @@ def lecture_excel(file):
     return devinettes
 
 
-MIN_LONGUEUR = None
+MIN_LONGUEUR = 2
 MAX_LONGUEUR = 15  # ex. 60 pour limiter la longueur totale
 
 

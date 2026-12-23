@@ -310,7 +310,7 @@ class MiniJeu(FenetreNoel):
         super().done(code)
 
 
-DUREE_CALCUL = 30       # secondes
+DUREE_CALCUL = 60       # secondes
 COLONNES = 4            # 40 calculs = 4 colonnes de 10
 
 
