@@ -1,0 +1,36 @@
+CONFIGURATION DU QUIZ MUSIQUE SPOTIFY
+====================================
+
+1) Installer la dépendance :
+   pip install spotipy
+
+2) Aller sur https://developer.spotify.com/dashboard et créer une application.
+
+3) Dans les paramètres de l'application Spotify, ajouter cette Redirect URI :
+   http://127.0.0.1:8888/callback
+
+4) Définir les variables d'environnement suivantes avec les valeurs de votre
+   application Spotify et l'identifiant de votre playlist :
+
+   SPOTIFY_CLIENT_ID
+   SPOTIFY_CLIENT_SECRET
+   SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback
+   SPOTIFY_PLAYLIST_ID
+
+   L'identifiant de playlist est la partie située après /playlist/ dans son URL.
+   Exemple d'URL : https://open.spotify.com/playlist/IDENTIFIANT?si=...
+
+5) Lancer l'application. À la première connexion, Spotify ouvrira une page
+   d'autorisation dans le navigateur.
+
+IMPORTANT
+---------
+- Le compte Spotify doit en général être Premium pour piloter la lecture.
+- Ouvrir Spotify sur un appareil (ordinateur ou téléphone) et vérifier qu'il
+  apparaît comme appareil actif.
+- L'historique des morceaux déjà tirés est conservé dans
+  musiques_deja_entendues.json. Ne pas supprimer ce fichier si vous voulez
+  conserver l'historique entre les sessions.
+- Lorsque toute la playlist a été utilisée, l'historique est réinitialisé.
+- Le programme utilise la lecture Spotify officielle ; il ne télécharge pas
+  les fichiers audio.

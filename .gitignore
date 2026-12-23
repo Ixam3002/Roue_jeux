@@ -1,0 +1,3 @@
+config_spotify.json
+.spotify_token_cache
+__pycache__/
