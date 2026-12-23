@@ -30,7 +30,7 @@ CASES_Manche3 = [
 ]
 CASES_Manche3_test = ["blackjack"] * 0 + ["5 dés"] * 0 + \
     ["bataille"] * 0 + ["roue loto"] *0 + \
-    ["calcul mental"] * 0 + ["quizz musique"] * 0 + ["memory"]*15 + \
+    ["calcul mental"] * 15 + ["quizz musique"] * 0 + ["memory"]*0 + ["image floue"] * 0 + \
     ["question"] * 0
     
 

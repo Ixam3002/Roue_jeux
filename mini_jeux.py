@@ -18,21 +18,15 @@ from outils_qt import lisser, pixmap, police, texte
 COULEURS = {
     "Rouge": "#E53935", "Vert": "#2E9D3A", "Bleu": "#1E5FD8", "Jaune": "#FDE021",
     "Noir": "#181818", "Blanc": "#FFFFFF", "Gris": "#9AA0A6", "Orange": "#FB8C00",
-    "Rose": "#FF7EB6", "Violet": "#7B2CBF", "Marron": "#7B4A23", "Turquoise": "#12B5B0",
-    "Bleu ciel": "#81D4FA", "Bleu marine": "#0D1F5C", "Vert clair": "#A4E54B",
-    "Vert foncé": "#0B5D2A", "Bordeaux": "#7A0C2E", "Beige": "#E8D3A8",
-    "Doré": "#C9A227", "Fuchsia": "#E0119D",
-}
+    "Rose": "#FF7EB6" }
+
 # forme : couleur de remplissage
 FORMES = {
-    "Carré": "#1E88E5", "Rectangle": "#8E44AD", "Triangle": "#2E9D3A", "Losange": "#E53935",
-    "Rond": "#FB8C00", "Ovale": "#12B5B0", "Étoile": "#F5B301", "Pentagone": "#5C6BC0",
-    "Hexagone": "#00897B", "Octogone": "#C62828", "Cœur": "#E91E63", "Croix": "#D32F2F",
-    "Lune": "#FBC02D", "Flèche": "#3949AB", "Trapèze": "#6D4C41", "Éclair": "#FFCA28",
-    "Goutte": "#29B6F6", "Sapin": "#1B7F3B", "Nuage": "#90CAF9", "Anneau": "#AB47BC",
-    "Demi-cercle": "#EF6C00", "Cloche": "#C9A227",
-}
-CHIFFRES = [str(n) for n in range(1, 21)]
+    "Carré": "#1E88E5", "Triangle": "#2E9D3A", "Rond": "#FB8C00",
+    "Étoile": "#F5B301", "Cœur": "#E91E63", "Croix": "#D32F2F", 
+    "Flèche": "#3949AB", "Sapin": "#1B7F3B" }
+
+CHIFFRES = [str(n) for n in range(1, 9)]
 
 
 def _polygone(*points):
@@ -346,17 +340,24 @@ class _Grille(QWidget):
         lignes = math.ceil(len(self.calculs) / COLONNES)
         cl, ch = l / COLONNES, h / lignes
         taille = min(ch * .68, cl * .12)
+        taille_num = taille * .55          # plus petite pour le numéro
+        largeur_num = cl * .16             # zone réservée tout à gauche du carré
+
         for i, (expression, resultat) in enumerate(self.calculs):
             colonne, ligne = divmod(i, lignes)          # on lit de haut en bas
             x, y = colonne * cl, ligne * ch
             p.setPen(Qt.NoPen)
             p.setBrush(QColor("#FFF4DC"))
             p.drawRoundedRect(QRectF(x + 6, y + 3, cl - 12, ch - 6), 12, 12)
+
+            # Numéro tout à gauche du carré, légèrement plus petit
+            texte(p, x + 12, y, largeur_num, ch, f"{i + 1})", taille_num, "#64748B")
+
+            # Calcul dans le reste de la case
             contenu = expression
             if self.mode == "reponses":
                 contenu += f" = {resultat}"
-            texte(p, x + 8, y, cl - 16, ch, contenu, taille, ENCRE)
-        p.end()
+            texte(p, x + 12 + largeur_num, y, cl - 20 - largeur_num, ch, contenu, taille, ENCRE)
 
 
 class _PleinEcran(QDialog):
@@ -480,7 +481,7 @@ class Memory(_PleinEcran):
         self.categorie = random.choice(("couleurs", "formes", "nombres"))
         source = {"couleurs": list(COULEURS), "formes": list(FORMES),
                   "nombres": CHIFFRES}[self.categorie]
-        longueur = 6 if self.categorie == "nombres" else 5
+        longueur = 15
         self.sequence = [random.choice(source) for _ in range(longueur)]
         self.secondes = 10
 
