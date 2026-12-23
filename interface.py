@@ -262,7 +262,7 @@ class Interface(QWidget):
     def _dessiner_devinette(self, p):
         x, y, l, h = DEVINETTE
         self._parchemin(p, 0, x, y)
-        texte(p, x, y + 24, l, 36, "La devinette", 27, deco.ROUGE_FONCE)
+        texte(p, x, y + 24, l, 36, "L'énigme", 27, deco.ROUGE_FONCE)
         texte(p, x + 20, y + 68, l - 40, 56, "Thème : " + self.enigme.theme, 19, SAPIN)
         self._dessiner_lettres(p, x + 22, y + 140, l - 44, 250)
 

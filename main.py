@@ -11,7 +11,7 @@ from joueur import GestionJoueurs
 from regles import meme_phrase
 
 # Mettre True pour que la manche 1 utilise les cases de test (calcul mental).
-MODE_TEST = True
+MODE_TEST = False
 
 CASES_Manche1 = [
     "question", "echange", "100", "question", "200", "question",
@@ -30,8 +30,8 @@ CASES_Manche3 = [
 ]
 CASES_Manche3_test = ["blackjack"] * 0 + ["5 dés"] * 0 + \
     ["bataille"] * 0 + ["roue loto"] *0 + \
-    ["calcul mental"] * 15 + ["quizz musique"] * 0 + ["memory"]*0 + ["image floue"] * 0 + \
-    ["question"] * 0
+    ["calcul mental"] * 0 + ["quizz musique"] * 0 + ["memory"]*0 + ["image floue"] * 0 + \
+    ["question"] * 0 + ['50'] * 15
     
 
 CASES_PAR_MANCHE = {
@@ -86,6 +86,19 @@ class Jeu:
                         self.actions.echanger(joueur)
                 else:
                     self.actions.calcul_point(case, question, trouvees)
+
+                if lettre:
+                    veut_proposer = Dialogue.oui_non(
+                        self.interface,
+                        "Proposition",
+                        f"{joueur.nom}, veux-tu faire une proposition pour la phrase ?",
+                        "lutin",
+                    )
+                    if veut_proposer:
+                        self.proposer_reponse()
+                        if self.partie_terminee:
+                            return
+
             self.tour_suivant()
         finally:
             self.interface.occupe = False

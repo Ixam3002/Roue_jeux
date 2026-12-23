@@ -17,14 +17,13 @@ from outils_qt import lisser, pixmap, police, texte
 
 COULEURS = {
     "Rouge": "#E53935", "Vert": "#2E9D3A", "Bleu": "#1E5FD8", "Jaune": "#FDE021",
-    "Noir": "#181818", "Blanc": "#FFFFFF", "Gris": "#9AA0A6", "Orange": "#FB8C00",
-    "Rose": "#FF7EB6" }
+    "Noir": "#181818", "Blanc": "#FFFFFF", "Gris": "#9AA0A6"}
 
 # forme : couleur de remplissage
 FORMES = {
-    "Carré": "#1E88E5", "Triangle": "#2E9D3A", "Rond": "#FB8C00",
-    "Étoile": "#F5B301", "Cœur": "#E91E63", "Croix": "#D32F2F", 
-    "Flèche": "#3949AB", "Sapin": "#1B7F3B" }
+    "Carré": "#000000", "Triangle": "#000000", "Rond": "#000000",
+    "Étoile": "#000000", "Cœur": "#000000", "Croix": "#000000", 
+    "Flèche": "#000000", "Sapin": "#000000" }
 
 CHIFFRES = [str(n) for n in range(1, 9)]
 
@@ -483,7 +482,7 @@ class Memory(_PleinEcran):
                   "nombres": CHIFFRES}[self.categorie]
         longueur = 15
         self.sequence = [random.choice(source) for _ in range(longueur)]
-        self.secondes = 10
+        self.secondes = 15
 
         self.titre = etiquette(f"Mémorisez la série de {self.categorie}", 48, "#FFFFFF")
         self.page.addWidget(self.titre)

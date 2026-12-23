@@ -53,15 +53,20 @@ def etiquette(contenu, taille=16, couleur=ENCRE):
     e = QLabel(contenu)
     e.setWordWrap(True)
     e.setAlignment(Qt.AlignCenter)
-    e.setStyleSheet(f"color:{couleur}; background:transparent; font-family:Georgia;"
-                    f"font-size:{taille}px; font-weight:bold;")
-    return e
 
+    font = police(taille)
+    font.setBold(True)
+    e.setFont(font)
+
+    e.setStyleSheet(
+        f"color:{couleur}; background:transparent;"
+    )
+    return e
 
 class FenetreNoel(QDialog):
     """Boîte de dialogue : paysage, illustration animée et parchemin."""
 
-    LARGEUR, BANDEAU = 640, 190
+    LARGEUR, BANDEAU = 700, 150
 
     def __init__(self, parent, titre, image, hauteur, couleur=ROUGE, fete=0):
         super().__init__(parent)
@@ -72,6 +77,12 @@ class FenetreNoel(QDialog):
             hauteur = min(hauteur, int(ecran.availableGeometry().height() * 0.92))
         self.hauteur = hauteur
         self.setFixedSize(self.LARGEUR, hauteur)
+
+        if ecran:
+            zone = ecran.availableGeometry()
+            marge_x = 100
+            y = zone.top() + max(0, (zone.height() - hauteur) // 2)
+            self.move(zone.left() + marge_x, y)
 
         corps = self.LARGEUR - 90
         haut = self.BANDEAU + 30
@@ -84,9 +95,9 @@ class FenetreNoel(QDialog):
         self.sprites = [pixmap(dessins.image(fonction, i, largeur / base)) for i in range(12)]
 
         self.pas = 0
-        self.flocons = [[random.uniform(15, 625), random.uniform(30, hauteur * .7),
+        self.flocons = [[random.uniform(15, self.LARGEUR - 15), random.uniform(30, hauteur * .7),
                          random.choice([2, 3, 4])] for _ in range(30)]
-        self.confettis = [[random.uniform(10, 630), random.uniform(-300, 0),
+        self.confettis = [[random.uniform(10, self.LARGEUR - 10), random.uniform(-300, 0),
                            random.uniform(-1.5, 1.5), random.uniform(5, 10),
                            random.choice(CONFETTIS)] for _ in range(45 * fete)]
         self.timer = QTimer(self)
@@ -94,8 +105,8 @@ class FenetreNoel(QDialog):
         self.timer.start(40)
 
         self.disposition = QVBoxLayout(self)
-        self.disposition.setContentsMargins(75, haut + 62, 75, 52)
-        self.disposition.setSpacing(12)
+        self.disposition.setContentsMargins(75, haut + 36, 75, 28)
+        self.disposition.setSpacing(8)
 
     def _animer(self):
         self.pas += 1
@@ -118,12 +129,13 @@ class FenetreNoel(QDialog):
             p.drawEllipse(QRectF(x, y, t, t))
         p.drawPixmap(*[int(v) for v in self.pos_rouleau], self.rouleau)
 
+        centre = self.LARGEUR / 2
         positions = (-150, 0, 150) if self.image == "troupeau" else (0,)
         for n, dx in enumerate(positions):
             s = self.sprites[(self.pas // 2 + n * 4) % 12]
-            p.drawPixmap(int(320 + dx - s.width() / 2), int(self.BANDEAU + 4 - s.height()), s)
+            p.drawPixmap(int(centre + dx - s.width() / 2), int(self.BANDEAU + 4 - s.height()), s)
 
-        ecrire(p, 80, self.BANDEAU + 44, 480, 40, self.titre, 25, self.couleur)
+        ecrire(p, 80, self.BANDEAU + 44, self.LARGEUR - 160, 40, self.titre, 25, self.couleur)
         p.setPen(Qt.NoPen)
         for x, y, _dx, _dy, couleur in self.confettis:
             p.setBrush(QColor(couleur))
@@ -132,9 +144,18 @@ class FenetreNoel(QDialog):
 
 
 def _hauteur_texte(contenu, taille):
-    zone = QFontMetrics(police(taille)).boundingRect(
-        0, 0, 480, 2000, entier(Qt.TextWordWrap) | entier(Qt.AlignCenter), contenu)
-    return zone.height()
+    font = police(taille)
+    font.setBold(True)
+
+    largeur = FenetreNoel.LARGEUR - 150
+
+    zone = QFontMetrics(font).boundingRect(
+        0, 0,
+        largeur, 3000,
+        entier(Qt.TextWordWrap) | entier(Qt.AlignCenter),
+        contenu
+    )
+    return zone.height() + 15
 
 
 class _Boite(FenetreNoel):
@@ -216,6 +237,16 @@ class Dialogue:
                    for j in joueurs]
         return Dialogue.choix(parent, titre, texte, options + [(annuler, None)], image)
 
+    @staticmethod
+    def lettre(parent, titre, texte, voyelle_autorisee, image="lapin"):
+        """Affiche l'alphabet cliquable. Désactive les voyelles si nécessaire."""
+        return _ClavierLettres(parent, titre, texte, voyelle_autorisee, image).attendre()
+
+    @staticmethod
+    def mise(parent, titre, texte, score_max, image="cadeau"):
+        """Retourne la mise choisie (0..score_max), ou None si annulé."""
+        return _BoiteMise(parent, titre, texte, score_max, image).attendre()
+
 
 class Accueil(FenetreNoel):
     """La liste du Père Noël : inscription des joueurs."""
@@ -257,3 +288,110 @@ def demander_joueurs():
         return None
     accueil.ajouter()
     return accueil.noms or ["Joueur 1", "Joueur 2"]
+
+VOYELLES = set("AEIOUY")
+ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+class _ClavierLettres(FenetreNoel):
+    """Fenêtre de choix de lettre par clic sur l'alphabet."""
+
+    def __init__(self, parent, titre, texte, voyelle_autorisee, image="lapin"):
+        lignes_clavier = 4
+        hauteur = self.BANDEAU + 220 + lignes_clavier * 48
+        super().__init__(parent, titre, image, hauteur)
+        self.lettre = None
+
+        self.disposition.addWidget(etiquette(texte, 18))
+
+        grille = QGridLayout()
+        grille.setSpacing(6)
+        colonnes = 7
+        for i, ch in enumerate(ALPHABET):
+            b = bouton(ch, lambda c=ch: self._choisir(c),
+                       SAPIN if ch in VOYELLES else ROUGE)
+            b.setMinimumWidth(52)
+            b.setStyleSheet(b.styleSheet().replace("padding:8px 18px;", "padding:6px 4px;"))
+            if not voyelle_autorisee and ch in VOYELLES:
+                b.setEnabled(False)
+                b.setToolTip("Voyelles interdites sur cette case.")
+            grille.addWidget(b, i // colonnes, i % colonnes)
+        self.disposition.addLayout(grille)
+
+        self.disposition.addWidget(bouton("Annuler", self.reject, "#475569"))
+
+    def _choisir(self, ch):
+        self.lettre = ch.lower()
+        self.accept()
+
+    def keyPressEvent(self, evenement):
+        if evenement.key() == Qt.Key_Escape:
+            self.reject()
+
+    def attendre(self):
+        self.exec()
+        self.timer.stop()
+        return self.lettre
+
+class _BoiteMise(FenetreNoel):
+    """Sélection de mise avec boutons d'ajustement rapide."""
+
+    DELTAS = (-10, -50, 10, 20, 50, 100)
+
+    def __init__(self, parent, titre, texte, score_max, image="cadeau"):
+        hauteur = self.BANDEAU + 420
+        super().__init__(parent, titre, image, hauteur)
+        self.score_max = max(0, int(score_max))
+        self.mise = 0
+        self.valide = False
+        self._boutons_delta = {}
+
+        self.disposition.addWidget(etiquette(texte, 17))
+        self.affichage_mise = etiquette("Mise actuelle : 0 points", 26, SAPIN)
+        self.disposition.addWidget(self.affichage_mise)
+
+        grille = QGridLayout()
+        grille.setHorizontalSpacing(8)
+        for i, delta in enumerate(self.DELTAS):
+            libelle = f"+{delta}" if delta > 0 else str(delta)
+            couleur = SAPIN if delta > 0 else ROUGE
+            b = bouton(libelle, lambda d=delta: self._ajuster(d), couleur)
+            b.setMinimumHeight(44)
+            grille.addWidget(b, i // 3, i % 3)
+            self._boutons_delta[delta] = b
+        self.disposition.addLayout(grille)
+
+        actions = QHBoxLayout()
+        actions.addWidget(bouton("Valider", self._valider, SAPIN))
+        actions.addWidget(bouton("Annuler", self.reject, "#475569"))
+        self.disposition.addLayout(actions)
+        self._rafraichir()
+
+    def _ajuster(self, delta):
+        nouvelle = max(0, min(self.score_max, self.mise + delta))
+        if nouvelle != self.mise:
+            self.mise = nouvelle
+            self._rafraichir()
+
+    def _rafraichir(self):
+        self.affichage_mise.setText(f"Mise actuelle : {self.mise} points")
+        for delta, b in self._boutons_delta.items():
+            if delta > 0:
+                b.setEnabled(self.mise + delta <= self.score_max)
+            else:
+                b.setEnabled(self.mise + delta >= 0)
+
+    def _valider(self):
+        self.valide = True
+        self.accept()
+
+    def keyPressEvent(self, evenement):
+        if evenement.key() == Qt.Key_Escape:
+            self.reject()
+        elif evenement.key() in (Qt.Key_Return, Qt.Key_Enter):
+            self._valider()
+
+    def attendre(self):
+        self.exec()
+        self.timer.stop()
+        return self.mise if self.valide else None

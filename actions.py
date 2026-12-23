@@ -51,18 +51,11 @@ class GestionActions:
         return conso, voyelle, question, echange
 
     def choisir_lettre(self, voyelle_autorisee):
-        """Redemande tant que la saisie est refusée. None = le joueur renonce."""
+        """Affiche l'alphabet cliquable. None = le joueur renonce."""
         joueur = self.gestion_joueurs.actuel
-        quoi = "une voyelle ou une consonne" if voyelle_autorisee else "une consonne"
-        consigne = f"{joueur.nom}, propose {quoi} :"
-        while True:
-            saisie = Dialogue.saisie(self.parent, "La devinette", consigne, "lapin")
-            if saisie is None:
-                return None
-            lettre = lettre_valide(saisie, voyelle_autorisee)
-            if lettre:
-                return lettre
-            consigne = f"Il faut {quoi} (une seule lettre) :"
+        quoi = "une voyelle ou une consonne" if voyelle_autorisee else "une consonne (voyelles grisées)"
+        consigne = f"{joueur.nom}, clique sur {quoi} :"
+        return Dialogue.lettre(self.parent, "L'énigme", consigne, voyelle_autorisee, "lapin")
 
     def calcul_point(self, case, question, lettres_trouvees):
         gain = lettres_trouvees * points_par_lettre(case, question)
@@ -138,21 +131,13 @@ class GestionActions:
         joueurs = self.gestion_joueurs.joueurs
         mises = {}
         for joueur in joueurs:
-            consigne = f"{joueur.nom}, combien veux-tu miser ?\nTon score : {joueur.score:g} points"
-            while True:
-                saisie = Dialogue.saisie(self.parent, type_jeu.capitalize(), consigne, "cadeau")
-                if saisie is None:
-                    self.mises = {j: 0 for j in joueurs}
-                    Message.afficher(self.parent, "Jeu annulé",
-                                     "Aucune mise n'a été retirée.", "pingouin")
-                    return
-                try:
-                    mise = int(saisie.strip())
-                except ValueError:
-                    mise = -1
-                if 0 <= mise <= joueur.score:
-                    break
-                consigne = f"{joueur.nom}, la mise doit être un nombre entre 0 et {joueur.score:g}."
+            consigne = f"{joueur.nom}, ajuste ta mise.\nTon score : {joueur.score:g} points"
+            mise = Dialogue.mise(self.parent, type_jeu.capitalize(), consigne, joueur.score, "cadeau")
+            if mise is None:
+                self.mises = {j: 0 for j in joueurs}
+                Message.afficher(self.parent, "Jeu annulé",
+                                 "Aucune mise n'a été retirée.", "pingouin")
+                return
             mises[joueur] = self.mises[joueur] = mise
             self.actualiser_scores()
 

@@ -13,10 +13,25 @@ def lecture_excel(file):
     return devinettes
 
 
-def devinette_alea(banque, deja_jouees=()):
-    """Un thème et une devinette au hasard, sans répéter celles déjà jouées."""
-    libres = [(t, p) for t, phrases in banque.items() for p in phrases if p not in deja_jouees]
-    if not libres:
-        libres = [(t, p) for t, phrases in banque.items() for p in phrases]
+MIN_LONGUEUR = None
+MAX_LONGUEUR = 15  # ex. 60 pour limiter la longueur totale
+
+
+def devinette_alea(banque, deja_jouees=(), min_longueur=MIN_LONGUEUR, max_longueur=MAX_LONGUEUR):
+    """Un thème et une devinette au hasard selon des bornes de longueur, sans répéter."""
+    toutes = [(t, p) for t, phrases in banque.items() for p in phrases]
+
+    def dans_bornes(phrase):
+        taille = len(phrase.strip())
+        if taille < min_longueur:
+            return False
+        if max_longueur is not None and taille > max_longueur:
+            return False
+        return True
+
+    valides = [(t, p) for t, p in toutes if dans_bornes(p)]
+    pool = valides or toutes
+
+    libres = [(t, p) for t, p in pool if p not in deja_jouees] or pool
     theme = random.choice(sorted({t for t, _ in libres}))
     return theme, random.choice([p for t, p in libres if t == theme])
