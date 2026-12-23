@@ -14,7 +14,7 @@ class Roue:
         afficher_statut,
         fin_rotation,
         duree_maintien=4.0,
-        duree_freinage=2800,
+        duree_freinage=2500,
     ):
         self.root = root
         self.nombre_cases = nombre_cases
@@ -79,7 +79,7 @@ class Roue:
         progression = min(temps_ecoule / self.duree_freinage, 1.0)
 
         # Courbe de décélération : départ rapide, arrivée progressive.
-        easing = 1 - (1 - progression) ** 5
+        easing = 1 - (1 - progression) ** 3
         angle = self.angle_depart + (
             self.angle_cible - self.angle_depart
         ) * easing

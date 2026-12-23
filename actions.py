@@ -1,8 +1,8 @@
 """Actions déclenchées selon la case obtenue."""
 
 import random
-import tkinter as tk
-from tkinter import messagebox, simpledialog
+
+from dialogues import SAPIN, Dialogue, Message
 
 
 class GestionActions:
@@ -21,6 +21,13 @@ class GestionActions:
         self.actualiser_scores = actualiser_scores
         self.valeur_question = valeur_question
         self.index_question = 0
+        self.manche = 1
+        self.cases = []
+
+    def nouvelle_manche(self, numero, cases):
+        """À appeler au début de chaque manche."""
+        self.manche = numero
+        self.cases = cases
 
     def executer(self, case):
         joueur = self.gestion_joueurs.actuel
@@ -34,18 +41,13 @@ class GestionActions:
 
         if points is not None:
             joueur.ajouter_points(points)
-            messagebox.showinfo(
-                "Résultat",
-                f"{joueur.nom} gagne {points} points !",
-                parent=self.parent,
-            )
+            self._annoncer_gain(joueur, points)
 
         elif texte == "passe":
-            messagebox.showinfo(
-                "Passe",
-                f"{joueur.nom} passe son tour.",
-                parent=self.parent,
-            )
+            Message.afficher(
+                self.parent, "Tour passé",
+                f"Pas de chance, {joueur.nom} passe son tour.",
+                image="pingouin")
 
         elif texte == "echange":
             self._echanger(joueur)
@@ -57,62 +59,63 @@ class GestionActions:
             self._voyelle_ou_consonne(joueur)
 
         else:
-            messagebox.showinfo(
-                "Case obtenue",
-                f"{joueur.nom} est tombé sur : {case}",
-                parent=self.parent,
-            )
+            Message.afficher(
+                self.parent, "Case obtenue",
+                f"{joueur.nom} est tombé sur : {case}")
 
         self.actualiser_scores()
 
+    def _niveau(self, points):
+        """De 0 (petit gain) à 3 (le plus gros gain de la manche en cours)."""
+        valeurs = {int(c) for c in self.cases if str(c).strip().isdigit()}
+        valeurs = sorted(valeurs | {points})
+        if len(valeurs) == 1:
+            return 2
+        return round(3 * valeurs.index(points) / (len(valeurs) - 1))
+
+    def _annoncer_gain(self, joueur, points):
+        # plus on gagne par rapport à la manche, plus la fête est grande
+        titre, texte, image, fete = [
+            ("+ {p} points", "{n}, c'est toujours ça de pris !", "lapin", 0),
+            ("+ {p} points !", "Bravo {n}, joli lancer !", "renne", 0),
+            ("Super ! + {p} points",
+             "{n}, tout le troupeau t'applaudit !", "troupeau", 1),
+            ("JACKPOT ! + {p} points",
+             "Incroyable {n} ! Le Père Noël t'a gâté !", "traineau", 2),
+        ][self._niveau(points)]
+        Message.afficher(
+            self.parent, titre.format(p=points),
+            texte.format(n=joueur.nom),
+            image=image, couleur=SAPIN, fete=fete)
+
     def _echanger(self, joueur):
         if len(self.gestion_joueurs.joueurs) < 2:
-            messagebox.showinfo(
-                "Échange impossible",
+            Message.afficher(
+                self.parent, "Échange impossible",
                 "Il faut au moins deux joueurs pour échanger les scores.",
-                parent=self.parent,
-            )
+                image="lapin")
             return
 
-        autres = [
-            (i, j.nom)
+        # un bouton par joueur : plus besoin de taper son nom
+        options = [
+            (f"{j.nom} ({j.score})", i)
             for i, j in enumerate(self.gestion_joueurs.joueurs)
             if j is not joueur
         ]
-        correspondance = None
+        index_autre = Dialogue.choix(
+            self.parent, "Échange des scores",
+            f"{joueur.nom}, avec qui veux-tu échanger ton score ?",
+            options + [("Personne", None)])
+        if index_autre is None:
+            return
 
-        while correspondance is None:
-            choix = simpledialog.askstring(
-                "Échange des scores",
-                "Avec quel joueur échanger ?\n" +
-                "\n".join(f"- {nom}" for _, nom in autres) +
-                "\n\nSaisissez son nom :",
-                parent=self.parent,
-            )
-            if not choix:
-                return
-
-            correspondance = next(
-                ((i, nom) for i, nom in autres if nom.casefold() == choix.strip().casefold()),
-                None,
-            )
-            if correspondance is None:
-                messagebox.showwarning(
-                    "Joueur introuvable",
-                    "Le nom saisi ne correspond à aucun autre joueur.",
-                    parent=self.parent,
-                )
-
-            else:
-                index_autre, nom_autre = correspondance
-                self.gestion_joueurs.echanger_scores(
-                    self.gestion_joueurs.index_actuel, index_autre
-                )
-                messagebox.showinfo(
-                    "Échange effectué",
-                    f"{joueur.nom} et {nom_autre} ont échangé leurs scores.",
-                    parent=self.parent,
-                )
+        nom_autre = self.gestion_joueurs.joueurs[index_autre].nom
+        self.gestion_joueurs.echanger_scores(
+            self.gestion_joueurs.index_actuel, index_autre)
+        Message.afficher(
+            self.parent, "Échange effectué !",
+            f"{joueur.nom} et {nom_autre} ont échangé leurs scores.",
+            image="lapin", couleur=SAPIN)
 
     def _poser_question(self, joueur):
         question, reponse = self.QUESTIONS[
@@ -120,49 +123,39 @@ class GestionActions:
         ]
         self.index_question += 1
 
-        saisie = simpledialog.askstring(
-            "Question",
-            f"{joueur.nom}, voici votre question :\n\n{question}",
-            parent=self.parent,
-        )
+        saisie = Dialogue.saisie(
+            self.parent, f"Question pour {joueur.nom}", question,
+            image="lutin", parchemin=True)
         if saisie is None:
             return
 
         if saisie.strip().casefold() == reponse.casefold():
             joueur.ajouter_points(self.valeur_question)
-            messagebox.showinfo(
-                "Bonne réponse !",
-                f"Bonne réponse ! Vous gagnez {self.valeur_question} points.",
-                parent=self.parent,
-            )
+            Message.afficher(
+                self.parent, "Bonne réponse !",
+                f"Bravo, tu gagnes {self.valeur_question} points.",
+                image="lutin", couleur=SAPIN, fete=2)
         else:
-            messagebox.showinfo(
-                "Mauvaise réponse",
+            Message.afficher(
+                self.parent, "Mauvaise réponse",
                 f"La bonne réponse était : {reponse}.",
-                parent=self.parent,
-            )
+                image="pingouin")
 
     def _voyelle_ou_consonne(self, joueur):
-        lettre = simpledialog.askstring(
-            "Voyelle ou consonne",
-            f"{joueur.nom}, saisissez une lettre :",
-            parent=self.parent,
-        )
+        lettre = Dialogue.saisie(
+            self.parent, "Voyelle ou consonne",
+            f"{joueur.nom}, écris une lettre :", image="lapin")
         if not lettre:
             return
 
         lettre = lettre.strip().lower()
         if len(lettre) != 1 or not lettre.isalpha():
-            messagebox.showwarning(
-                "Saisie invalide",
-                "Veuillez saisir une seule lettre.",
-                parent=self.parent,
-            )
+            Message.afficher(
+                self.parent, "Oups !",
+                "Il fallait écrire une seule lettre.", image="pingouin")
             return
 
         categorie = "une voyelle" if lettre in "aeiouyàâäéèêëîïôöùûü" else "une consonne"
-        messagebox.showinfo(
-            "Résultat",
-            f"La lettre {lettre.upper()} est {categorie}.",
-            parent=self.parent,
-        )
+        Message.afficher(
+            self.parent, "Résultat",
+            f"La lettre {lettre.upper()} est {categorie}.", image="lapin")

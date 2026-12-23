@@ -8,6 +8,7 @@ import tkinter as tk
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
 import dessins
+import parchemin as deco
 from roue import Roue
 
 
@@ -20,7 +21,8 @@ ROUGE = "#B3122E"
 SAPIN = "#146B3A"
 OR = "#F2C14E"
 NEIGE = "#F7FBFF"
-ENCRE = "#1F2A37"
+ENCRE = "#3A2310"
+PARCHEMIN = "#F3E2B8"
 
 AMPOULES = ["#FF4D4D", "#FFE066", "#5CE1E6", "#7CFF6B"]
 
@@ -83,6 +85,23 @@ PAS_MS = 30
 NB_FLOCONS = 110      # à baisser si l'animation saccade
 
 
+class Animation:
+    """Les images d'un personnage, préparées seulement quand on en a besoin."""
+
+    def __init__(self, nom, echelle, nombre):
+        self.nom, self.echelle, self.nombre = nom, echelle, nombre
+        self.images = [None] * nombre
+
+    def __len__(self):
+        return self.nombre
+
+    def __getitem__(self, i):
+        if self.images[i] is None:
+            self.images[i] = ImageTk.PhotoImage(
+                dessins.image(self.nom, i, self.echelle, self.nombre))
+        return self.images[i]
+
+
 # ============================================================
 # INTERFACE PRINCIPALE
 # ============================================================
@@ -98,7 +117,7 @@ class Interface:
 
         self.nb_cases = len(cases_texte)
 
-        palette = [ROUGE, NEIGE, SAPIN, OR]
+        palette = [ROUGE, PARCHEMIN, SAPIN, OR]
 
         self.colors_cases = [
             palette[i % 4]
@@ -150,7 +169,6 @@ class Interface:
         self.canvas.bind("<Motion>", self._survol)
         self.canvas.bind("<ButtonRelease-1>", self._clic_relache)
 
-        self.actualiser_scores()
         self.ordre_sol = []
         self.item_bonhomme = None
         self._preparer_persos()
@@ -182,155 +200,9 @@ class Interface:
         )
         self.canvas.bind("<Configure>", self._redimensionner)
 
-        # Panneau de droite, posé par-dessus le décor
-        self.panneau = panneau = tk.Frame(
-            self.canvas,
-            bg=NEIGE,
-            highlightthickness=4,
-            highlightbackground=OR
-        )
-        panneau.pack_propagate(False)
-
-        # ----------------------------------------------------
-        # PANNEAU DROIT
-        # ----------------------------------------------------
-
-        bandeau = tk.Frame(
-            panneau,
-            bg=ROUGE,
-            pady=10
-        )
-
-        bandeau.pack(fill="x")
-
-        tk.Label(
-            bandeau,
-            text="❄  Au tour de  ❄",
-            font=(TITRE, 12, "italic"),
-            bg=ROUGE,
-            fg=NEIGE
-        ).pack()
-
-        self.label_joueur = tk.Label(
-            bandeau,
-            text="",
-            font=(TITRE, 22, "bold"),
-            bg=ROUGE,
-            fg=OR
-        )
-
-        self.label_joueur.pack()
-
-        corps = tk.Frame(
-            panneau,
-            bg=NEIGE,
-            padx=16,
-            pady=12
-        )
-
-        corps.pack(
-            fill="both",
-            expand=True
-        )
-
-        self._sous_titre(
-            corps,
-            "★ La hotte des scores"
-        )
-
-        self.zone_scores = tk.Frame(
-            corps,
-            bg=NEIGE
-        )
-
-        self.zone_scores.pack(
-            fill="x",
-            pady=(8, 18)
-        )
-
-        self._sous_titre(
-            corps,
-            "★ Élan du lancer"
-        )
-
-        self.jauge = tk.Canvas(
-            corps,
-            width=100,
-            height=self.px(24),
-            bg="#DCE6F0",
-            highlightthickness=0
-        )
-
-        self.jauge.pack(
-            fill="x",
-            pady=7
-        )
-
-        self.progression = self.jauge.create_rectangle(
-            0, 0, 0, 0,
-            outline=""
-        )
-
-        self.label_progression = tk.Label(
-            corps,
-            text="Maintenez le clic sur la roue pour la lancer.",
-            font=(TEXTE, 9),
-            bg=NEIGE,
-            fg="#526175",
-            wraplength=self.px(330),
-            justify="left"
-        )
-
-        self.label_progression.pack(
-            anchor="w",
-            pady=(0, 12)
-        )
-
-        # Carte de statut décorée
-        carte_statut = tk.Frame(
-            corps,
-            bg="#FFF4DC",
-            highlightthickness=2,
-            highlightbackground=OR,
-            padx=10,
-            pady=9
-        )
-
-        carte_statut.pack(
-            fill="x",
-            anchor="w",
-            pady=(5, 0)
-        )
-
-        tk.Label(
-            carte_statut,
-            text="❄  MESSAGE DE LA PARTIE  ❄",
-            font=(TITRE, 10, "bold"),
-            bg="#FFF4DC",
-            fg=ROUGE
-        ).pack(anchor="w", pady=(0, 5))
-
-        self.label_statut = tk.Label(
-            carte_statut,
-            text="En attente du premier lancer.",
-            font=(TITRE, 12, "bold"),
-            bg="#FFF4DC",
-            fg=SAPIN,
-            wraplength=self.px(330),
-            justify="left"
-        )
-
-        self.label_statut.pack(anchor="w")
-
-    def _sous_titre(self, parent, texte):
-
-        tk.Label(
-            parent,
-            text=texte,
-            font=(TITRE, 13, "bold"),
-            bg=NEIGE,
-            fg=ROUGE
-        ).pack(anchor="w")
+        # ce que le parchemin de droite affiche
+        self.statut = "En attente du premier lancer."
+        self.progres = 0.0
 
     # ========================================================
     # MISE EN PAGE ET DÉCOR
@@ -364,19 +236,15 @@ class Interface:
                  (self.centre[0] + self.taille//2, w - largeur_panneau - 20)]
 
         self.fond_decor, points = dessins.paysage(w, h, self.e, zones)
+        self._encadrer(self.fond_decor)
         self.photo_decor = ImageTk.PhotoImage(self.fond_decor)
         c.itemconfig(self.item_decor, image=self.photo_decor)
 
-        # Panneau
-        self.panneau.place(
-            x=w-largeur_panneau-20, y=haut,
-            width=largeur_panneau, height=h-haut-bas)
-
         # Roue
         dim = (self.taille, self.taille)
-        self.disque = self.disque_grand.resize(dim, Image.LANCZOS)
+        self.disque = self.disque_grand.resize(dim, Image.LANCZOS, reducing_gap=2.0)
         self.couronnes = [
-            im.resize(dim, Image.LANCZOS)
+            im.resize(dim, Image.LANCZOS, reducing_gap=2.0)
             for im in self.couronnes_grandes
         ]
 
@@ -395,10 +263,11 @@ class Interface:
         self._creer_lumieres_sapins(points)
         self._placer_bonhomme(zones[0], h)
         self._creer_neige(w, h)
+        self._dessiner_panneau()
         self._ordonner()
 
     def _ordonner(self):
-        for tag in ("filante", "sapin", "bonhomme", "roue", "guirlande", "perso", "titre", "flocon"):
+        for tag in ("filante", "sapin", "bonhomme", "roue", "guirlande", "perso", "titre", "flocon", "panneau"):
             if self.canvas.find_withtag(tag):
                 self.canvas.tag_raise(tag)
 
@@ -427,8 +296,17 @@ class Interface:
         for dx, dy, couleur in ((3, 3, ROUGE), (0, 0, NEIGE)):
             c.create_text(
                 largeur_px/2+dx*e, (78+dy)*e,
-                text="❄  La roue de Noël  ❄",
-                fill=couleur, font=(TITRE, 28, "bold"), tags="titre")
+                text="La roue de Noël", fill=couleur,
+                font=(TITRE, -self.px(40), "bold"), tags="titre")
+
+    def _encadrer(self, image):
+        """Le même cadre rouge et or que la fenêtre des joueurs."""
+        d = ImageDraw.Draw(image)
+        w, h = image.size
+        for marge, couleur, epaisseur in ((0, ROUGE, 8), (8, OR, 3)):
+            m = self.px(marge)
+            d.rectangle([m, m, w-1-m, h-1-m], outline=couleur,
+                        width=self.px(epaisseur))
 
     def _creer_lumieres_sapins(self, points):
         c = self.canvas
@@ -653,12 +531,20 @@ class Interface:
         self.images_persos = {}
 
         for cle, (nom, base, largeur, nb) in SPRITES.items():
-            dessin = getattr(dessins, nom)
-            echelle = self.px(largeur) / base
-            self.images_persos[cle] = [
-                ImageTk.PhotoImage(dessin(i/nb, echelle))
-                for i in range(nb)
-            ]
+            self.images_persos[cle] = Animation(
+                nom, self.px(largeur) / base, nb)
+
+        # on prépare le reste petit à petit, sans bloquer le jeu
+        a_faire = [(anim, i) for anim in self.images_persos.values()
+                   for i in range(len(anim))]
+
+        def preparer():
+            if a_faire:
+                anim, i = a_faire.pop(0)
+                anim[i]
+                self.root.after(40, preparer)
+
+        self.root.after(1000, preparer)
 
     def _placer_bonhomme(self, zone, h):
         self.canvas.delete("bonhomme")
@@ -785,120 +671,123 @@ class Interface:
         self.roue.arreter()
 
     # ========================================================
-    # JAUGE DE PROGRESSION
+    # JAUGE, MESSAGE ET SCORES (sur un parchemin)
     # ========================================================
 
-    def actualiser_jauge(self, progression):
+    def _ecrire(self, x, y, texte, taille, couleur, ancre="center", **plus):
+        return self.canvas.create_text(
+            x, y, text=texte, fill=couleur, anchor=ancre,
+            font=(TITRE, -self.px(taille), "bold"), tags="panneau", **plus)
 
-        progression = max(
-            0.0,
-            min(progression, 1.0)
-        )
+    def _dessiner_panneau(self):
+        if not self.taille_decor:
+            return
+        c, px, e = self.canvas, self.px, self.e
+        c.delete("panneau")
+        w, h = self.taille_decor
+
+        largeur = 340                               # en unités avant zoom
+        hauteur = max(360, round(h / e) - 225)
+        gauche, haut = w - px(largeur + 45), px(135)
+        droite, bas = gauche + px(largeur), haut + px(hauteur)
+        milieu = (gauche + droite) / 2
+
+        self.photo_panneau = ImageTk.PhotoImage(
+            deco.rouleau(largeur, hauteur, e, deco.STYLE))
+        c.create_image(gauche - px(deco.MARGE), haut - px(deco.MARGE),
+                       image=self.photo_panneau, anchor="nw", tags="panneau")
+
+        # à qui le tour, sur un ruban rouge
+        couleur_tour = deco.couleur_joueur(self.gestion_joueurs.index_actuel)
+        encre_tour = deco.encre_sur(couleur_tour)
+        self.photo_ruban = ImageTk.PhotoImage(
+            deco.pastille(largeur - 50, 68, e, couleur_tour, OR, 8))
+        c.create_image(milieu, haut + px(66), image=self.photo_ruban,
+                       tags="panneau")
+        joueurs = self.gestion_joueurs.joueurs
+        nom = self.gestion_joueurs.actuel.nom
+        self._ecrire(milieu, haut + px(48), "Au tour de", 14, encre_tour)
+        self._ecrire(milieu, haut + px(76), nom[:16], 26, encre_tour)
+
+        # les scores
+        self._ecrire(milieu, haut + px(124), "La hotte des scores", 19,
+                     deco.ROUGE_FONCE)
+        colonnes = 2 if len(joueurs) > 5 else 1
+        rangees = -(-len(joueurs) // colonnes)
+        place = hauteur - 145 - 140
+        pas = min(36, place / max(1, rangees))
+        l_col = (largeur - 44) / colonnes
+        for i, joueur in enumerate(joueurs):
+            rang, colonne = divmod(i, colonnes)
+            x = gauche + px(22 + colonne*l_col)
+            fin = x + px(l_col - 6)
+            y = haut + px(145 + pas/2 + rang*pas)
+            actuel = i == self.gestion_joueurs.index_actuel
+            if actuel:
+                c.create_rectangle(x, y - px(pas/2 - 1), fin, y + px(pas/2 - 1),
+                                   fill=deco.couleur_joueur(i), outline=OR, width=px(2),
+                                   tags="panneau")
+            r = px(min(7, pas*0.28))
+            c.create_oval(x + px(9) - r, y - r, x + px(9) + r, y + r,
+                          fill=deco.couleur_joueur(i),
+                          outline="#FFFFFF" if actuel else OR,
+                          tags="panneau")
+            taille = min(16 if colonnes == 1 else 14, pas*0.6)
+            court = 12 if colonnes == 1 else 9
+            texte = joueur.nom if len(joueur.nom) <= court \
+                else joueur.nom[:court-1] + "…"
+            self._ecrire(x + px(22), y, texte, taille,
+                         deco.encre_sur(deco.couleur_joueur(i)) if actuel
+                         else ENCRE, "w")
+            unite = " pts" if colonnes == 1 else ""
+            self._ecrire(fin - px(8), y, f"{joueur.score}{unite}", taille,
+                         deco.encre_sur(deco.couleur_joueur(i)) if actuel
+                         else deco.ROUGE_FONCE, "e")
+
+        # la jauge d'élan
+        self._ecrire(milieu, bas - px(125), "Élan du lancer", 15,
+                     deco.ROUGE_FONCE)
+        self.photo_jauge = ImageTk.PhotoImage(
+            deco.pastille(largeur - 56, 20, e, "#FFF4DC", OR))
+        c.create_image(milieu, bas - px(103), image=self.photo_jauge,
+                       tags="panneau")
+        self.boite_jauge = (gauche + px(36), bas - px(108),
+                            droite - px(36), bas - px(98))
+        self.progression = c.create_rectangle(
+            0, 0, 0, 0, outline="", tags="panneau")
+        self.actualiser_jauge(self.progres)
+
+        # le message de la partie
+        self.item_statut = self._ecrire(
+            milieu, bas - px(58), self.statut, 15, SAPIN,
+            width=px(largeur - 60), justify="center")
+
+    def actualiser_jauge(self, progression):
+        progression = max(0.0, min(progression, 1.0))
+        self.progres = progression
+        if not self.canvas.find_withtag("panneau"):
+            return
 
         if progression < 0.5:
             debut, fin, t = SAPIN, OR, progression*2
         else:
             debut, fin, t = OR, ROUGE, progression*2-1
+        rvb = tuple(
+            round(int(debut[i:i+2], 16)*(1-t) + int(fin[i:i+2], 16)*t)
+            for i in (1, 3, 5))
 
-        rvb = [
-            round(
-                int(debut[i:i+2], 16)*(1-t)
-                + int(fin[i:i+2], 16)*t
-            )
-            for i in (1, 3, 5)
-        ]
-
-        self.jauge.coords(
-            self.progression,
-            0, 0,
-            self.jauge.winfo_width()*progression,
-            self.px(24)
-        )
-
-        self.jauge.itemconfig(
-            self.progression,
-            fill="#%02x%02x%02x" % tuple(rvb)
-        )
-
-    # ========================================================
-    # MESSAGE DE STATUT
-    # ========================================================
+        x1, y1, x2, y2 = self.boite_jauge
+        self.canvas.coords(
+            self.progression, x1, y1, x1 + (x2-x1)*progression, y2)
+        self.canvas.itemconfig(
+            self.progression, fill="#%02x%02x%02x" % rvb,
+            state="normal" if progression else "hidden")
 
     def afficher_statut(self, message):
-        self.label_statut.config(text=message)
-
-    # ========================================================
-    # TABLEAU DES SCORES
-    # ========================================================
+        self.statut = message
+        if self.canvas.find_withtag("panneau"):
+            self.canvas.itemconfig(self.item_statut, text=message)
 
     def actualiser_scores(self):
-
-        for widget in self.zone_scores.winfo_children():
-            widget.destroy()
-
-        joueurs = self.gestion_joueurs.joueurs
-
-        colonnes = 2 if len(joueurs) > 5 else 1
-
-        for col in range(2):
-
-            self.zone_scores.columnconfigure(
-                col,
-                weight=int(col < colonnes),
-                uniform="c" if col < colonnes else ""
-            )
-
-        for index, joueur in enumerate(joueurs):
-
-            actuel = (
-                index == self.gestion_joueurs.index_actuel
-            )
-
-            fond = SAPIN if actuel else "#E6EEF7"
-
-            ligne = tk.Frame(
-                self.zone_scores,
-                bg=fond,
-                padx=8,
-                pady=4
-            )
-
-            ligne.grid(
-                row=index//colonnes,
-                column=index % colonnes,
-                sticky="ew",
-                padx=2,
-                pady=2
-            )
-
-            nom = (
-                joueur.nom
-                if len(joueur.nom) <= 11
-                else joueur.nom[:10]+"…"
-            )
-
-            style = (
-                TEXTE,
-                10,
-                "bold" if actuel else "normal"
-            )
-
-            tk.Label(
-                ligne,
-                text=nom,
-                font=style,
-                bg=fond,
-                fg=NEIGE if actuel else ENCRE
-            ).pack(side="left")
-
-            tk.Label(
-                ligne,
-                text=f"{joueur.score} pts",
-                font=(TEXTE, 10, "bold"),
-                bg=fond,
-                fg=OR if actuel else ROUGE
-            ).pack(side="right")
-
-        self.label_joueur.config(
-            text=self.gestion_joueurs.actuel.nom
-        )
+        self._dessiner_panneau()
+        self._ordonner()
