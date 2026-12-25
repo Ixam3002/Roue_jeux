@@ -31,6 +31,14 @@ Pas d'écran d'accueil et pas de sauvegarde dans ce mode. Par défaut : 3 joueur
 .venv/bin/ruff check .
 ```
 
+## Interface
+QML (PySide6 6.9 ou plus). Souris ou clavier : espace pour lancer la roue, lettres et Entrée dans les
+fenêtres, Échap pour annuler, F11 pour le plein écran. Sans carte graphique, le jeu se passe de la 3D.
+
+Captures d'écran sans ouvrir de fenêtre : `.venv/bin/python outils/captures.py DOSSIER`.
+
+Polices : Fredoka (licence OFL) et Mountains of Christmas (licence Apache), dans `roue_noel/polices/`.
+
 ## Manches
 1. **Énigme** : cases de points par lettre (×2), questions de culture générale (100 / 200 / 300 points).
 2. **Jeux de hasard** : blackjack, 5 dés, bataille, estimation (distance ou poids).
