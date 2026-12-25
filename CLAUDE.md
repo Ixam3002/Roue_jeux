@@ -16,8 +16,9 @@ Jeu de société en Python / PySide6 : une roue, une énigme à deviner, des jeu
   fenêtre et attend la réponse sans figer l'interface ; `dialogues.py` l'utilise, `interface.py` publie l'état.
 - `roue_noel/mini_jeux.py` : déroulement des mini-jeux (dictionnaire `etat` lu par `qml/EcranJeu.qml`).
 - `roue_noel/qml/` : l'interface. `Main.qml` assemble ; tailles en unités `Theme.u`.
-- `roue_noel/qml/monde/` : la 3D (Qt Quick 3D). `Monde.qml` (décor), `Passages.qml` (figurants devant les
-  panneaux), `Figurine.qml` (un personnage dans l'interface), `Perso.qml` (toutes les figurines debout).
+- `roue_noel/qml/monde/` : la 3D (Qt Quick 3D). `Monde.qml` (décor), `Passages.qml` (le traîneau, devant les
+  panneaux), `Sol.qml` et `Numero*.qml` (numéros au sol, simulés pas à pas par `avancer(dt)` sur les
+  trajectoires de `trajet.js`), `Figurine.qml` (un personnage dans l'interface), `Perso.qml` (toutes les figurines debout).
 - `geometrie3d.py` : volumes `Revolution`, `Tube` et `Bloc` pour le QML (`import Noel3D`).
 - `decor_roue.py`, `pinceau.py` (PIL) et `personnages.py` (secours sans 3D) : images servies par `images_qml.py`.
 - `outils/captures.py DOSSIER [nom…]` : captures d'écran sans ouvrir de fenêtre.

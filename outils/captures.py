@@ -19,7 +19,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QT_QUICK_BACKEND"] = "software" if arguments.logiciel else "rhi"
 os.environ.setdefault("QSG_RHI_BACKEND", "opengl")
 
-from PySide6.QtCore import Q_ARG, QEventLoop, QMetaObject, Qt, QTimer, qInstallMessageHandler  # noqa: E402
+from PySide6.QtCore import Q_ARG, Q_RETURN_ARG, QEventLoop, QMetaObject, Qt, QTimer, qInstallMessageHandler  # noqa: E402
 from PySide6.QtGui import QGuiApplication  # noqa: E402
 
 from roue_noel import images_mystere, mini_jeux  # noqa: E402
@@ -108,11 +108,18 @@ if not arguments.noms or "farces" in arguments.noms:
     attendre(9500)
     photo("farces_reparees")
     racine.setProperty("anime", False)
-for numero in ("traineau", "ski", "luge", "ours", "rennes", "lapins", "train", "livreurs", "famille"):
+NUMEROS = {"traineau": 8, "ski": 6, "luge": 8, "ours": 13, "rennes": 6, "lapins": 7, "train": 8, "livreurs": 15,
+           "famille": 13}               # nom : seconde intéressante
+for numero, seconde in NUMEROS.items():
     if numero in arguments.noms:            # seulement sur demande
-        appeler("lancerFigurant", numero, 0.42)
+        appeler("lancerFigurant", numero, seconde)
         attendre(700)
         photo(numero)
+if "simulation" in arguments.noms:
+    for numero in NUMEROS:
+        fini = QMetaObject.invokeMethod(racine, "simulerNumero", Qt.DirectConnection, Q_RETURN_ARG("QVariant"),
+                                        Q_ARG("QVariant", numero))
+        print("numéro", numero, "terminé" if fini else "BLOQUÉ", flush=True)
 for qui, instants in (("pere_noel", (8000, 12600, 17800)), ("lutin", (900, 4200))):
     if f"visite_{qui}" in arguments.noms:
         appeler("lancerScene", qui)

@@ -56,3 +56,11 @@
 - [x] Énigme visible pendant la proposition, la saisie de la phrase et le choix d'une lettre
 - [x] Fréquence des animations réglable (menu ♫) ; `--animation NOM` joue une animation en boucle
 - [x] Même curseur partout, y compris hors des fenêtres
+
+## Troisième passe : animations réalistes et en profondeur
+- [x] Corps articulés (genoux, coudes, buste, tête), visages expressifs, bonnets et écharpes qui flottent
+- [x] Traîneau venu de l'horizon, avec le « Ho ho ho » du Père Noël
+- [x] Ski : descente depuis la colline, virages, dérapage, puis les skis repartent tout seuls
+- [x] Luge : plus de saut ; passager éjecté dans le virage puis ramassé au passage
+- [x] Ours : se dandine, s'assoit, bâille, se gratte, éternue et expédie son pingouin
+- [x] Rennes, lapins, train, livreurs et famille arrivent aussi du fond, chacun avec son gag

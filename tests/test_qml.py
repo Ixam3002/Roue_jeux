@@ -313,6 +313,16 @@ def test_monde_3d(noms, tmp_path):
     assert all(list(tmp_path.glob(f"{nom}*.png")) for nom in noms)
 
 
+def test_chaque_numero_va_au_bout(tmp_path):
+    """Ski, luge, ours… joués en accéléré jusqu'à leur sortie, sans avertissement."""
+    resultat = subprocess.run([sys.executable, "outils/captures.py", str(tmp_path), "simulation"], timeout=55,
+                              cwd=Path(__file__).parent.parent, capture_output=True, text=True)
+    if "RHI" in resultat.stderr:
+        pytest.skip("pas de rendu OpenGL sur cette machine")
+    assert resultat.stdout.count("terminé") == 9 and "BLOQUÉ" not in resultat.stdout, resultat.stdout
+    assert "Aucun avertissement QML." in resultat.stdout, resultat.stdout
+
+
 # lance le vrai main.py, puis regarde au bout de 4 s si l'animation demandée est en train de se jouer
 LANCEUR = """
 import os, sys
