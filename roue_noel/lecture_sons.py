@@ -2,17 +2,8 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, Qt, QTimer, QUrl
+from PySide6.QtCore import QCoreApplication, QObject, QTimer, QUrl
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
-from PySide6.QtWidgets import (
-    QCheckBox,
-    QDialog,
-    QHBoxLayout,
-    QLabel,
-    QPushButton,
-    QSlider,
-    QVBoxLayout,
-)
 
 from roue_noel.chemins import SONS
 
@@ -25,13 +16,21 @@ EFFETS = {
     "grelot_rennes": "grelot_rennes.mp3",
     "pere_noel": "pere_noel.mp3",
     "bravo": "bravo.mp3",
-    "enigme_trouvee" : "enigme_trouvee.mp3",
+    "enigme_trouvee" : "Enigme_trouvee.mp3",
     "debut_manche" : "debut_manche.mp3",
     "traineau_qui_passe" : "traineau_qui_passe.mp3",
     "etoile_filante" : "son_etoile_filante.mp3",
     "perdu" : "perdu.mp3",
-    "chargement" : "loading_sound_effect_2.mp3"
+    "chargement" : "loading_sound_effect_2.mp3",
+    "saut": "saut.mp3",
+    "eternuement": "eternuements.mp3",
+    "casse": "casse.mp3",
+    "boule_neige": "boule_neige.mp3",
+    "cadeau_pop": "cadeau_pop.mp3",
+    "tchou_tchou": "tchou_tchou.mp3",
 }
+# atténuation des sons enregistrés fort ou souvent répétés
+VOLUMES = {"saut": 0.4, "casse": 0.8, "cadeau_pop": 0.9}
 
 
 class LecteurSons(QObject):
@@ -52,6 +51,14 @@ class LecteurSons(QObject):
         self._canaux = []
         self._index_canal = 0
         self._lecteurs_effets = {}      # dernier lecteur utilisé par chaque effet
+
+    @property
+    def volume_musique(self) -> float:
+        return self._volume_musique
+
+    @property
+    def volume_effets(self) -> float:
+        return self._volume_effets
 
     def _assurer_initialise(self):
         if self._initialise:
@@ -124,10 +131,14 @@ class LecteurSons(QObject):
         if chemin is None:
             return
 
-        lecteur, sortie = self._canaux[self._index_canal]
-        self._index_canal = (self._index_canal + 1) % len(self._canaux)
+        for _ in self._canaux:              # un canal libre si possible, pour ne pas couper un son long
+            lecteur, sortie = self._canaux[self._index_canal]
+            self._index_canal = (self._index_canal + 1) % len(self._canaux)
+            if lecteur.playbackState() != QMediaPlayer.PlayingState:
+                break
         self._lecteurs_effets[nom_ou_cle] = lecteur
-        sortie.setVolume(0.95 if nom_ou_cle == "pere_noel" else self._volume_effets * facteur_reduction_son)
+        sortie.setVolume(0.95 if nom_ou_cle == "pere_noel" else self._volume_effets * facteur_reduction_son
+                         * VOLUMES.get(nom_ou_cle, 1.0))
         lecteur.stop()
         lecteur.setSource(QUrl.fromLocalFile(str(chemin)))
         lecteur.play()
@@ -151,75 +162,3 @@ class LecteurSons(QObject):
 
 
 sons = LecteurSons()
-
-class FenetreVolume(QDialog):
-    """Fenêtre de réglage du volume pour une instance de LecteurSons."""
-
-    def __init__(self, son, parent=None):
-        super().__init__(parent)
-        self.son = son
-        self.setWindowTitle("Réglages du son")
-        self.setMinimumWidth(340)
-
-        layout = QVBoxLayout(self)
-        layout.setSpacing(12)
-
-        # Case couper / réactiver tout l'audio
-        self.case_actif = QCheckBox("Activer le son")
-        self.case_actif.setChecked(bool(self.son.actif))
-        self.case_actif.toggled.connect(self._basculer_actif)
-        layout.addWidget(self.case_actif)
-
-        # Volume de la musique
-        vol_musique = int(round(self.son._volume_musique * 100))
-        self.lbl_musique = QLabel(f"Musique de fond : {vol_musique} %")
-        self.slider_musique = QSlider(Qt.Horizontal)
-        self.slider_musique.setRange(0, 100)
-        self.slider_musique.setValue(vol_musique)
-        self.slider_musique.valueChanged.connect(self._changer_musique)
-        layout.addWidget(self.lbl_musique)
-        layout.addWidget(self.slider_musique)
-
-        # Volume des effets sonores
-        vol_effets = int(round(self.son._volume_effets * 100))
-        self.lbl_effets = QLabel(f"Effets sonores : {vol_effets} %")
-        self.slider_effets = QSlider(Qt.Horizontal)
-        self.slider_effets.setRange(0, 100)
-        self.slider_effets.setValue(vol_effets)
-        self.slider_effets.valueChanged.connect(self._changer_effets)
-        layout.addWidget(self.lbl_effets)
-        layout.addWidget(self.slider_effets)
-
-        # Bouton fermer
-        ligne_bas = QHBoxLayout()
-        ligne_bas.addStretch()
-        btn_fermer = QPushButton("Fermer")
-        btn_fermer.clicked.connect(self.accept)
-        ligne_bas.addWidget(btn_fermer)
-        layout.addLayout(ligne_bas)
-
-    def _basculer_actif(self, coche):
-        self.son.actif = coche
-        if not coche:
-            self.son.arreter_musique()
-        else:
-            self.son.demarrer_musique()
-
-    def _changer_musique(self, valeur):
-        self.lbl_musique.setText(f"Musique de fond : {valeur} %")
-        self.son.set_volumes(musique=valeur / 100.0)
-
-    def _changer_effets(self, valeur):
-        self.lbl_effets.setText(f"Effets sonores : {valeur} %")
-        self.son.set_volumes(effets=valeur / 100.0)
-
-
-if __name__ == "__main__":
-    import sys
-
-    from PySide6.QtWidgets import QApplication
-
-    app = QApplication(sys.argv)
-    sons.demarrer_musique()
-    sons.jouer_effet("grelot_rennes")
-    sys.exit(app.exec())
