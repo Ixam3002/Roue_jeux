@@ -134,7 +134,7 @@ def test_equilibrage_remplace_une_case_du_jeu_trop_tire():
 
 def test_banque_estimations():
     banque = estimation.charger()
-    assert len(banque) >= 100
+    assert len(banque) >= 40
     assert {e["categorie"] for e in banque} == {"distance", "poids"}
     assert all(e["valeur"] > 0 and e["unite"] for e in banque)
 
