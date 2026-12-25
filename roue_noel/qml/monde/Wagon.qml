@@ -11,9 +11,19 @@ Node {
     component Roue3: Node {
         id: roue
         property real rr: 20
+        property int cote: 1            // flanc du train : 1 ou -1
         eulerRotation.z: -wagon.route / (rr * 0.66) * 57.3
         Model { source: "#Cylinder"; eulerRotation.x: 90; scale: Qt.vector3d(roue.rr / 50, 0.1, roue.rr / 50); materials: PrincipledMaterial { baseColor: "#E2B04A"; roughness: 0.5 } }
-        Repeater3D { model: 3; Pave { required property int index; z: 5; eulerRotation.z: index * 60; l: roue.rr * 1.7; h: 4; p: 3; r: 1; teinte: "#8A3A2C" } }
+        Repeater3D { model: 3; Pave { required property int index; z: 5 * roue.cote; eulerRotation.z: index * 60; l: roue.rr * 1.7; h: 4; p: 3; r: 1; teinte: "#8A3A2C" } }
+    }
+    component Essieu: Node {        // une roue de chaque côté
+        id: essieu
+        property real rayon: 20
+        property real ecart: 42
+        y: rayon + 1
+        Trait { points: [0, 0, -essieu.ecart, 0, 0, essieu.ecart]; r: 4; teinte: "#2B2A2E" }
+        Roue3 { z: essieu.ecart; rr: essieu.rayon }
+        Roue3 { z: -essieu.ecart; rr: essieu.rayon; cote: -1 }
     }
     Node {      // locomotive
         visible: wagon.genre === "loco"
@@ -27,7 +37,7 @@ Node {
         Repeater3D { model: [[-80, -34], [-80, 34], [-28, -34], [-28, 34]]; Pave { required property var modelData; x: modelData[0]; z: modelData[1]; y: 150; l: 7; h: 56; p: 7; r: 2; teinte: "#C22A3A" } }
         Pave { x: -54; y: 182; l: 80; h: 14; p: 92; r: 7; teinte: "#F7F9FC" }
         Perso { visible: wagon.genre === "loco"; x: -58; y: 62; scale: Qt.vector3d(0.52, 0.52, 0.52); vivant: false; t: wagon.t; eulerRotation.y: 62; jambes: false; bonnet: "#2F5FA8"; manteau: "#2F5FA8"; posture: Math.sin(wagon.t * 0.8) > 0.2 ? "coucou" : "bras_baisses" }
-        Roue3 { x: -54; y: 28; z: 42; rr: 28 } Roue3 { x: 18; y: 22; z: 42; rr: 21 } Roue3 { x: 62; y: 22; z: 42; rr: 21 }
+        Repeater3D { model: [[-54, 28], [18, 21], [62, 21]]; Essieu { required property var modelData; x: modelData[0]; rayon: modelData[1]; ecart: 42 } }
     }
     Node {      // wagons
         visible: wagon.genre !== "loco"
@@ -35,7 +45,7 @@ Node {
         Pave { y: 62; l: 128; h: 48; p: 80; r: 8; teinte: wagon.caisse }
         Pave { y: 88; l: 136; h: 9; p: 88; r: 4; teinte: "#F4F0E8" }
         Pave { x: 78; y: 40; l: 40; h: 7; p: 10; r: 3; teinte: "#2B2A2E" }
-        Roue3 { x: -40; y: 21; z: 44 } Roue3 { x: 40; y: 21; z: 44 }
+        Repeater3D { model: [-40, 40]; Essieu { required property real modelData; x: modelData; rayon: 20; ecart: 44 } }
         Colis { visible: wagon.genre === "cadeaux"; x: -28; y: 84 + Math.abs(Math.sin(wagon.t * 7)) * 3; c: 48; papier: "#C22A3A" }
         Colis { visible: wagon.genre === "cadeaux"; x: 28; y: 84 + Math.abs(Math.sin(wagon.t * 7 + 1)) * 4; z: 6; c: 40; papier: "#2E7D55"; eulerRotation.y: 24 }
         Perso { visible: wagon.genre === "lutin"; y: 44; scale: Qt.vector3d(0.7, 0.7, 0.7); vivant: false; t: wagon.t; eulerRotation.y: 50; posture: Math.sin(wagon.t * 0.9) > -0.2 ? "bras_leves" : "rire"; expression: "joie"; vent: 0.35 }
