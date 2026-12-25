@@ -1,17 +1,17 @@
 """Point d'entrée du jeu : python main.py."""
 
+import random
 import sys
 
 from PySide6.QtWidgets import QApplication
 
-from actions import GestionActions
-from dialogues import SAPIN, Dialogue, Message, demander_joueurs
-from interface import Interface
-from joueur import GestionJoueurs
-from regles import meme_phrase
-import random
-from lecture_sons import sons
-from case_alea import equilibrage_case
+from roue_noel.actions import GestionActions
+from roue_noel.case_alea import equilibrage_case
+from roue_noel.dialogues import SAPIN, Dialogue, Message, demander_joueurs
+from roue_noel.interface import Interface
+from roue_noel.joueur import GestionJoueurs
+from roue_noel.lecture_sons import sons
+from roue_noel.regles import meme_phrase
 
 # Mettre True pour que la manche 1 utilise les cases de test (calcul mental).
 MODE_TEST = False
@@ -128,7 +128,7 @@ class Jeu:
 
                 if consonnes_trouvees:
                     Message.afficher(self.interface, "Bravo !",
-                                    f"Toutes les consonnes ont été trouvées !", "lutin")
+                                    "Toutes les consonnes ont été trouvées !", "lutin")
 
 
                 if lettre:
@@ -228,7 +228,7 @@ class Jeu:
         veut_proposer = Dialogue.oui_non(
                                 self.interface,
                                 "Proposition",
-                                f"veux-tu faire refaire la même manche ?",
+                                "veux-tu faire refaire la même manche ?",
                                 "lutin",
                             )
 

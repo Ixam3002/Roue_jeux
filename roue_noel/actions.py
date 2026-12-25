@@ -1,18 +1,22 @@
 """Actions déclenchées selon la case obtenue (règles de la branche « interface »)."""
 
-from pathlib import Path
 
-import images_mystere
-import Tirage_questions
-from dialogues import ROUGE, SAPIN, Dialogue, Message
-from mini_jeux import (CalculMental, ImageFloue, Memory, MiniJeu,
-                       SelectionParticipants)
-from quizz_musique import QuizzMusique
-from regles import (GAINS_HASARD, JEUX_HASARD, MINI_JEUX, NIVEAUX, POINTS_LETTRE_QUESTION,
-                    lettre_valide, points_par_lettre)
-from lecture_sons import sons
+from roue_noel import images_mystere, tirage_questions
+from roue_noel.chemins import DONNEES, RACINE
+from roue_noel.dialogues import ROUGE, SAPIN, Dialogue, Message
+from roue_noel.lecture_sons import sons
+from roue_noel.mini_jeux import CalculMental, ImageFloue, Memory, MiniJeu, SelectionParticipants
+from roue_noel.quizz_musique import QuizzMusique
+from roue_noel.regles import (
+    GAINS_HASARD,
+    JEUX_HASARD,
+    MINI_JEUX,
+    NIVEAUX,
+    POINTS_LETTRE_QUESTION,
+    points_par_lettre,
+)
 
-DOSSIER = Path(__file__).resolve().parent
+DOSSIER = RACINE
 
 
 class GestionActions:
@@ -21,8 +25,8 @@ class GestionActions:
         self.gestion_joueurs = gestion_joueurs
         self.actualiser_scores = actualiser_scores
         self.mises = {joueur: 0 for joueur in gestion_joueurs.joueurs}
-        self.question_gen = Tirage_questions.Question_G()
-        self.question_gen.lecture_excel(DOSSIER / "Questions_niveaux.xlsx")
+        self.question_gen = tirage_questions.Question_G()
+        self.question_gen.lecture_excel(DONNEES / "Questions_niveaux.xlsx")
         self.quizz_musique = QuizzMusique()
         self.images_vues = set()
 

@@ -19,12 +19,14 @@ import time
 import webbrowser
 from pathlib import Path
 
+from roue_noel.chemins import DONNEES, RACINE
+
 SPOTIFY_CLIENT_ID = "738bd51c408645fd862fb29e9d14ea56"
 SPOTIFY_CLIENT_SECRET = "66f8f92fb72d4144a40b76fc74bcde3e"
 SPOTIFY_REDIRECT_URI = "http://127.0.0.1:8888/callback/"
 SPOTIFY_PLAYLIST_ID = "https://open.spotify.com/playlist/2deB7QXrU3gWVcafQLv8qd"
 
-DOSSIER = Path(__file__).resolve().parent
+DOSSIER = RACINE
 
 
 def _ouvrir_spotify():
@@ -41,7 +43,7 @@ def _ouvrir_spotify():
 
 
 class QuizzMusique:
-    def __init__(self, fichier_historique=DOSSIER / "musiques_deja_entendues.json"):
+    def __init__(self, fichier_historique=DONNEES / "musiques_deja_entendues.json"):
         self.fichier_historique = Path(fichier_historique)
         self.deja_entendues = self._charger_historique()
         self.sp = None

@@ -2,22 +2,20 @@
 
 import math
 import random
-from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
-import decor_roue
-import dessins
-import devinette
-import parchemin as deco
-from lecture_sons import FenetreVolume, sons
-from outils_qt import lisser, pixmap, texte
-from regles import Enigme
-from roue import Roue
+from roue_noel import decor_roue, dessins, devinette
+from roue_noel import parchemin as deco
+from roue_noel.chemins import DONNEES, RACINE
+from roue_noel.lecture_sons import FenetreVolume, sons
+from roue_noel.outils_qt import lisser, pixmap, texte
+from roue_noel.regles import Enigme
+from roue_noel.roue import Roue
 
-DOSSIER = Path(__file__).resolve().parent
+DOSSIER = RACINE
 
 # Tout est placé sur une « scène » de 1600 x 900, agrandie à la taille de la fenêtre.
 L, H = 1600, 900
@@ -80,7 +78,7 @@ class Interface(QWidget):
         self.resize(1400, 800)
         self.setMouseTracking(True)
 
-        self.banque = devinette.lecture_excel(DOSSIER / "Devinettes.xlsx")
+        self.banque = devinette.lecture_excel(DONNEES / "Devinettes.xlsx")
         self.jouees = set()
         self.statut = ""
         self.progres = 0.0

@@ -1,0 +1,18 @@
+- [ ] Refaire aléatoire énigme
+- [ ] Essayer de poicher une photo sur internet pour le mini jeux image floue afin d'avoir plus d'image et d'aleatoire. Les images doivent être bien identifiable soit une célébrité soit un monument soit un personnage de fiction soit fruit ou légume soit un animal.
+- [ ] Nouveau mini jeux : mettre trois personnages de Noël au choix, lutin, rennes, Père Noël, bonhomme de neige, pingouin, bonhomme en pin d'épice, un casse noisette, avec des vêtements (écharpe, Bonnet, manteau) de couleurs et posture et faire un tirage aléatoire d'une question sur l'affichage. Par exemple quelle couleur était le bonnet du père noël ou qui faisait coucou ? Des choses comme ça. Ce nouveau jeux remplace le mini jeux calcul mental et s'appellera "souviens toi"
+- [ ] Le mini jeux memory, on change légèrement le but et de retenir la séquence mais à la fais il y a une question quelle était la forme à la nieme position. Du coup il y a maintenant que des formes qui doivent apparaître et la séquence de forme est de 10 et non de 15. Ajoute la possibilité de colorier les formes, ce paramètre doit pouvoir être ajusté dans le jeu si besoin. Si l'on désactive les couleurs alors la couleur de base est noir. Si l'on active les couleurs alors la question peut être quelle est la couleur et/ou la forme ? Soit trois possibilités de questions couleur, forme ou couleur et forme
+- [ ] Nouveau jeux hasard : estimation de la distance ou poids d'un objet ou animal. Avec un tirage aléatoire. Ce nouveau jeux remplace le jeux roue loto et le jeux s'appellera "estimation"
+- [ ] Refaire la manche 3 problème, on peut pas refaire la manche 3 après ça fin de cette manche + Si on passe à la 3eme c'est toujours le même joueur
+- [ ] Pour les mini jeux il faudrait sélectionner tous les joueurs au départ et on a la possibilité de sélectionner des joueurs si l'on souhaite.
+- [ ] Sauvegarde du jeux
+- [ ] Retour en arrière pour les mises dans la Manche jeux de hasard
+- [ ] Mettre lorsque la question voulez vous faire une proposition pour répondre à l'énigme, le joueur a 10 secondes pour réfléchir et au bout de ce temps la réponse est automatique non. Si il répond oui, il n'y a pas de temps pour écrire. 
+- [ ] Revoir les questions de culture générale et les énigmes. Le niveaux des questions est parfois pas bien évaluer. Et faire un tirage mieux aléatoire avec un fichier .json comme pour le quizz musique. Est ce que tu peux en rajouter.
+- [ ] Pour les enigmes changer la façon dont le tirage aléatoire ce fait. Faire un tirage aléatoire sur la phrase et non sur le thème. Est ce que tu peux ajouter de nouvelles énigmes. 
+- [ ] Perdre des points si tu annules l'énigme si le joueur rate sa proposition.
+- [ ] Mettre plus de points à la 1er manche
+- [ ] Mettre plus de points pour les questions 100 200 et 300 respectivement pour facile, intermédiaire et difficile
+- [ ] Faire une progression des couleurs pour la barre de chargement l'elan du lancer
+- [ ] Responsive : adapte les fenêtres à tous les écrans
+- [ ] Il y a trop de fenêtres qui servent à rien, et améliorer l'ergonomie.

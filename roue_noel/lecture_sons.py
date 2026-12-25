@@ -2,10 +2,8 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QTimer, QUrl
+from PySide6.QtCore import QCoreApplication, QObject, Qt, QTimer, QUrl
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
-
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -16,7 +14,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-DOSSIER_SONS = Path(__file__).resolve().parent / "sons"
+from roue_noel.chemins import SONS
+
+DOSSIER_SONS = SONS
 MUSIQUE_FOND = "chansons_noel_instrumentales.mp3"
 
 EFFETS = {
@@ -216,6 +216,7 @@ class FenetreVolume(QDialog):
 
 if __name__ == "__main__":
     import sys
+
     from PySide6.QtWidgets import QApplication
 
     app = QApplication(sys.argv)

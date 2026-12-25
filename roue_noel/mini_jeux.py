@@ -6,16 +6,23 @@ import threading
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
-from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QScrollArea, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
-import images_mystere
-import parchemin as deco
-from calcul_mental import generer_calculs
-from dialogues import (ENCRE, ROUGE, SAPIN, Dialogue, FenetreNoel, bouton, champ, etiquette,
-                       style_bouton)
-from outils_qt import lisser, pixmap, police, texte
-from lecture_sons import sons
+from roue_noel import images_mystere
+from roue_noel import parchemin as deco
+from roue_noel.calcul_mental import generer_calculs
+from roue_noel.dialogues import (
+    ENCRE,
+    ROUGE,
+    SAPIN,
+    Dialogue,
+    FenetreNoel,
+    bouton,
+    etiquette,
+    style_bouton,
+)
+from roue_noel.lecture_sons import sons
+from roue_noel.outils_qt import lisser, pixmap, police, texte
 
 # ---------- Tailles des polices (à modifier ici) ----------
 # Le titre des petites fenêtres et les boutons normaux se règlent dans dialogues.py.

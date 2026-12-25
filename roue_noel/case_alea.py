@@ -1,5 +1,6 @@
 import random
 
+
 def equilibrage_case(cases, compteur_cases_jeux, nb_tour, seuil_ecart=1):
     """
     Équilibre les cases de jeux sur la roue.

@@ -6,7 +6,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-import dessins
+from roue_noel import dessins
 
 # Choisissez votre modèle :
 #   "A1" guirlande lumineuse    "A2" sucres d'orge

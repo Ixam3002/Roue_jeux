@@ -1,5 +1,5 @@
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
 duree_maintien = 3000
 duree_freinage = 4200

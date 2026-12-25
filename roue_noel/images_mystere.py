@@ -5,7 +5,9 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter, ImageOps
 
-DOSSIER_IMAGES = Path(__file__).resolve().parent / "image"
+from roue_noel.chemins import IMAGES
+
+DOSSIER_IMAGES = IMAGES
 EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp")
 
 DUREE = 30                  # secondes

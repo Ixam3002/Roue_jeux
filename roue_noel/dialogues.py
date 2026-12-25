@@ -4,12 +4,21 @@ import random
 
 from PySide6.QtCore import QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QFontMetrics, QGuiApplication, QPainter
-from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-                               QPushButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QDialog,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
-import dessins
-import parchemin as deco
-from outils_qt import entier, lisser, pixmap, police, texte as ecrire
+from roue_noel import dessins
+from roue_noel import parchemin as deco
+from roue_noel.outils_qt import entier, lisser, pixmap, police
+from roue_noel.outils_qt import texte as ecrire
 
 ROUGE, SAPIN, OR, NEIGE = "#B3122E", "#146B3A", "#F2C14E", "#F7FBFF"
 CREME, ENCRE = "#FFF4DC", "#3A2310"

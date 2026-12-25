@@ -1,7 +1,8 @@
 import random
+
 from openpyxl import load_workbook
 
-from regles import simplifier
+from roue_noel.regles import simplifier
 
 
 class Question_G:

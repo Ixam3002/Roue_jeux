@@ -1,3 +1,8 @@
 config_spotify.json
 .spotify_token_cache
 __pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+sauvegarde.json
+donnees/historique.json
