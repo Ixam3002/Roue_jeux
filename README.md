@@ -27,7 +27,8 @@ Pour voir une animation en boucle (à combiner avec `--manche` pour le décor) :
 .venv/bin/python main.py --animation cheminee
 .venv/bin/python main.py --animation train --manche 3
 ```
-Passages : `traineau`, `ski`, `luge`, `ours`, `rennes`, `lapins`, `train`, `livreurs`, `famille`. Petites scènes :
+Passages : `traineau`, `ski`, `luge`, `ours`, `rennes`, `lapins`, `train`, `livreurs`, `famille`,
+`boule`, `bataille`, `sapin`. Petites scènes :
 `cheminee`, `livraison` (manches 1 et 3), `fenetre`. Lutins : `cadeau`, `farce-score`, `farce-lettre`,
 `farce-titre`, `farce-ampoules`, `farce-neige`. `toutes` lance une partie normale avec beaucoup d'animations.
 

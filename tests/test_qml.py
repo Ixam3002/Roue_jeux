@@ -306,21 +306,34 @@ def test_volumes_fermes_et_bien_orientes(maillage):
 def test_monde_3d(noms, tmp_path):
     """Le vrai rendu 3D, dans un processus à part, sans le moindre avertissement QML."""
     resultat = subprocess.run([sys.executable, "outils/captures.py", str(tmp_path), *noms], timeout=55,
-                              cwd=Path(__file__).parent.parent, capture_output=True, text=True)
+                              cwd=Path(__file__).parent.parent, capture_output=True, text=True,
+                              env={**os.environ, "QSG_RENDER_LOOP": "basic"})
     if "RHI" in resultat.stderr or "OpenGL" in resultat.stderr:
         pytest.skip("pas de rendu OpenGL sur cette machine")
     assert "Aucun avertissement QML." in resultat.stdout, resultat.stdout + resultat.stderr
     assert all(list(tmp_path.glob(f"{nom}*.png")) for nom in noms)
 
 
-def test_chaque_numero_va_au_bout(tmp_path):
-    """Ski, luge, ours… joués en accéléré jusqu'à leur sortie, sans avertissement."""
-    resultat = subprocess.run([sys.executable, "outils/captures.py", str(tmp_path), "simulation"], timeout=55,
-                              cwd=Path(__file__).parent.parent, capture_output=True, text=True)
+def _captures(dossier, nom):
+    resultat = subprocess.run([sys.executable, "outils/captures.py", str(dossier), nom], timeout=55,
+                              cwd=Path(__file__).parent.parent, capture_output=True, text=True,
+                              env={**os.environ, "QSG_RENDER_LOOP": "basic"})
     if "RHI" in resultat.stderr:
         pytest.skip("pas de rendu OpenGL sur cette machine")
-    assert resultat.stdout.count("terminé") == 9 and "BLOQUÉ" not in resultat.stdout, resultat.stdout
-    assert "Aucun avertissement QML." in resultat.stdout, resultat.stdout
+    assert "Aucun avertissement QML." in resultat.stdout, resultat.stdout + resultat.stderr[-800:]
+    return resultat.stdout
+
+
+def test_chaque_numero_va_au_bout(tmp_path):
+    """Ski, luge, ours… joués en accéléré jusqu'à leur sortie, sans avertissement."""
+    sortie = _captures(tmp_path, "simulation")
+    assert sortie.count("terminé") == 12 and "BLOQUÉ" not in sortie, sortie
+
+
+def test_aucun_numero_ne_surgit_au_centre(tmp_path):
+    """Les premières images d'un numéro ne le montrent pas à l'origine du décor."""
+    sortie = _captures(tmp_path, "apparitions")
+    assert sortie.count("discret") == 12 and "SURGIT" not in sortie, sortie
 
 
 # lance le vrai main.py, puis regarde au bout de 4 s si l'animation demandée est en train de se jouer

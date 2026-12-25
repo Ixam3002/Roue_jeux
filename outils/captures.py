@@ -109,12 +109,28 @@ if not arguments.noms or "farces" in arguments.noms:
     photo("farces_reparees")
     racine.setProperty("anime", False)
 NUMEROS = {"traineau": 8, "ski": 6, "luge": 8, "ours": 13, "rennes": 6, "lapins": 7, "train": 8, "livreurs": 15,
-           "famille": 13}               # nom : seconde intéressante
+           "famille": 13, "boule": 6, "bataille": 6, "sapin": 9}               # nom : seconde intéressante
 for numero, seconde in NUMEROS.items():
     if numero in arguments.noms:            # seulement sur demande
         appeler("lancerFigurant", numero, seconde)
         attendre(700)
         photo(numero)
+if "apparitions" in arguments.noms:         # rien ne doit surgir à l'origine du décor (QSG_RENDER_LOOP=basic)
+    def centre():
+        image = fenetre.grabWindow()
+        l, h = image.width(), image.height()
+        return image.copy(int(l * 0.485), int(h * 0.81), int(l * 0.03), int(h * 0.1))
+    def differe(a, b):                      # au-delà du grain des ombres
+        return any(abs((a >> d & 255) - (b >> d & 255)) > 30 for d in (0, 8, 16))
+    attendre(2500)                          # le décor est stable
+    for numero in NUMEROS:
+        avant = centre()
+        points = [(x, y) for x in range(0, avant.width(), 2) for y in range(0, avant.height(), 2)]
+        appeler("lancerFigurant", numero, 0)
+        premieres = [centre() for _ in range(3)]
+        ecarts = [sum(differe(avant.pixel(x, y), i.pixel(x, y)) for x, y in points) for i in premieres]
+        surgi = max(ecarts) > len(points) * 0.03
+        print("numéro", numero, "SURGIT AU CENTRE" if surgi else "discret", flush=True)
 if "simulation" in arguments.noms:
     for numero in NUMEROS:
         fini = QMetaObject.invokeMethod(racine, "simulerNumero", Qt.DirectConnection, Q_RETURN_ARG("QVariant"),

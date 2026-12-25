@@ -64,3 +64,6 @@
 - [x] Luge : plus de saut ; passager éjecté dans le virage puis ramassé au passage
 - [x] Ours : se dandine, s'assoit, bâille, se gratte, éternue et expédie son pingouin
 - [x] Rennes, lapins, train, livreurs et famille arrivent aussi du fond, chacun avec son gag
+- [x] Plus de silhouette au milieu de l'écran à l'apparition ; trois pistes d'arrivée tirées au hasard, traîneau des deux côtés
+- [x] Lutins farceurs : arrivent de l'horizon, courent, bondissent, ratent leur coup, saluent et repartent au loin
+- [x] Trois numéros de lutins : la boule de neige qui l'emporte, la bataille de boules de neige, le sapin qui s'enfuit
