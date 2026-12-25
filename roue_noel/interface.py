@@ -7,15 +7,11 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
-from roue_noel import decor_roue, dessins, devinette
+from roue_noel import decor_roue, dessins
 from roue_noel import parchemin as deco
-from roue_noel.chemins import DONNEES, RACINE
 from roue_noel.lecture_sons import FenetreVolume, sons
 from roue_noel.outils_qt import lisser, pixmap, texte
-from roue_noel.regles import Enigme
 from roue_noel.roue import Roue
-
-DOSSIER = RACINE
 
 # Tout est placé sur une « scène » de 1600 x 900, agrandie à la taille de la fenêtre.
 L, H = 1600, 900
@@ -52,6 +48,23 @@ PASSAGES = {
 }
 
 
+# Dégradé de l'élan : vert -> jaune -> orange -> rouge
+ETAPES_JAUGE = ((0.0, "#2E9D3A"), (0.35, "#F2C14E"), (0.7, "#F57C00"), (1.0, "#C1121F"))
+
+
+def couleur_jauge(progression):
+    """Couleur de la barre d'élan, en dégradé continu selon la progression (0 à 1)."""
+    progression = max(0.0, min(progression, 1.0))
+    for (p0, c0), (p1, c1) in zip(ETAPES_JAUGE, ETAPES_JAUGE[1:]):
+        if progression <= p1:
+            t = (progression - p0) / (p1 - p0)
+            a, b = QColor(c0), QColor(c1)
+            return QColor(round(a.red() + (b.red() - a.red()) * t),
+                          round(a.green() + (b.green() - a.green()) * t),
+                          round(a.blue() + (b.blue() - a.blue()) * t))
+    return QColor(ETAPES_JAUGE[-1][1])
+
+
 class _Horloge:
     """Fournit à la roue la méthode after() dont elle a besoin."""
 
@@ -64,7 +77,7 @@ class _Horloge:
 
 class Interface(QWidget):
 
-    def __init__(self, cases_texte, gestion_joueurs, callback_manche, callback_reponse):
+    def __init__(self, cases_texte, gestion_joueurs, callback_manche, callback_reponse, enigme):
         super().__init__()
         self.gestion_joueurs = gestion_joueurs
         self.callback_manche = callback_manche
@@ -74,12 +87,10 @@ class Interface(QWidget):
         self._roue_armee = False
 
         self.setWindowTitle("La roue de Noël")
-        self.setMinimumSize(1100, 650)
+        self.setMinimumSize(800, 480)
         self.resize(1400, 800)
         self.setMouseTracking(True)
 
-        self.banque = devinette.lecture_excel(DONNEES / "Devinettes.xlsx")
-        self.jouees = set()
         self.statut = ""
         self.progres = 0.0
         self.temps = 0.0
@@ -109,7 +120,7 @@ class Interface(QWidget):
                          random.choice([2, 3, 3, 4, 5]), random.uniform(0, 6.3)]
                         for _ in range(110)]
 
-        self.reinitialiser_pour_manche(cases_texte)
+        self.reinitialiser_pour_manche(cases_texte, enigme)
 
         self.recomposer = QTimer(self)  # redessine le paysage après un redimensionnement
         self.recomposer.setSingleShot(True)
@@ -125,20 +136,26 @@ class Interface(QWidget):
         cote = round(2 * RAYON * RESOLUTION)
         return pixmap(image.resize((cote, cote), decor_roue.Image.LANCZOS))
 
-    def reinitialiser_pour_manche(self, cases):
+    def reinitialiser_pour_manche(self, cases, enigme):
         sons.arreter_effet("chargement")
         sons.arreter_effet("tourner_roue")
         self.cases_texte = cases
         self.disque = self._reduire(decor_roue.disque(cases))
-        theme, phrase = devinette.devinette_alea(self.banque, self.jouees)
-        self.jouees.add(phrase)
-        self.enigme = Enigme(theme, phrase)
+        self.enigme = enigme
         self.tout_reveler = False
         self.roue = Roue(
             root=_Horloge(self), nombre_cases=len(cases), dessiner_roue=self.update,
             actualiser_jauge=self.actualiser_jauge, afficher_statut=self.afficher_statut,
             fin_rotation=self._fin_rotation_roue)
         self._roue_armee = False
+        self.update()
+
+    def changer_cases(self, cases):
+        """Redessine la roue avec de nouvelles cases (même nombre), sans toucher à la manche."""
+        if list(cases) == list(self.cases_texte):
+            return
+        self.cases_texte = list(cases)
+        self.disque = self._reduire(decor_roue.disque(self.cases_texte))
         self.update()
 
     def _fin_rotation_roue(self, index_case):
@@ -156,7 +173,6 @@ class Interface(QWidget):
         self.update()
         if trouvees:
             sons.jouer_effet("bravo")
-        print("consonnes trouvées :", consonnes_trouvees)
         return trouvees, consonnes_trouvees
 
     def reveler_phrase(self):
@@ -467,7 +483,7 @@ class Interface(QWidget):
         p.drawRoundedRect(QRectF(x + 28, y + 476, l - 56, 20), 10, 10)
         if self.progres:
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(SAPIN if self.progres < .4 else OR if self.progres < .75 else ROUGE))
+            p.setBrush(couleur_jauge(self.progres))
             p.drawRoundedRect(QRectF(x + 31, y + 479, (l - 62) * self.progres, 14), 7, 7)
         texte(p, x + 20, y + 504, l - 40, 60, self.statut, 30, SAPIN)
 

@@ -3,7 +3,7 @@
 import random
 
 from PySide6.QtCore import QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QFontMetrics, QGuiApplication, QPainter
+from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from PySide6.QtWidgets import (
     QDialog,
     QGridLayout,
@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from roue_noel import dessins
 from roue_noel import parchemin as deco
-from roue_noel.outils_qt import entier, lisser, pixmap, police
+from roue_noel.outils_qt import ech, entier, lisser, pixmap, police, zone_ecran
 from roue_noel.outils_qt import texte as ecrire
 
 ROUGE, SAPIN, OR, NEIGE = "#B3122E", "#146B3A", "#F2C14E", "#F7FBFF"
@@ -53,6 +53,7 @@ IMAGES = {
 
 
 def style_bouton(couleur, taille=TAILLE_BOUTON):
+    taille = ech(taille)
     return (f"QPushButton {{background:{couleur}; color:{deco.encre_sur(couleur)};"
             f"border:2px solid {OR}; border-radius:18px; padding:8px 18px;"
             f"font-family:Georgia; font-size:{taille}px; font-weight:bold;}}"
@@ -70,6 +71,7 @@ def bouton(libelle, action, couleur=ROUGE):
 
 
 def champ(taille=TAILLE_SAISIE):
+    taille = ech(taille)
     c = QLineEdit()
     c.setAlignment(Qt.AlignCenter)
     c.setStyleSheet(f"background:{CREME}; color:{ENCRE}; border:2px solid {OR};"
@@ -82,7 +84,7 @@ def etiquette(contenu, taille=TAILLE_TEXTE, couleur=ENCRE):
     e.setWordWrap(True)
     e.setAlignment(Qt.AlignCenter)
 
-    font = police(taille)
+    font = police(ech(taille))
     font.setBold(True)
     e.setFont(font)
 
@@ -94,13 +96,14 @@ def etiquette(contenu, taille=TAILLE_TEXTE, couleur=ENCRE):
 class FenetreNoel(QDialog):
     """Boîte de dialogue : paysage, illustration animée et parchemin."""
 
-    LARGEUR, BANDEAU = 700, 150
+    LARGEUR, BANDEAU = 700, 150      # LARGEUR : maximum, réduit sur les petits écrans
     HAUT_TEXTE = BANDEAU + 90      # sous le titre (dessiné de BANDEAU+44 à BANDEAU+84)
     BAS_TEXTE = 60                 # au-dessus du rouleau du bas
 
     def __init__(self, parent, titre, image, hauteur, couleur=ROUGE, fete=0):
         super().__init__(parent)
         self.setWindowTitle(titre)
+        self.LARGEUR = largeur_dialogue(parent)
         self.titre, self.image, self.couleur, self.fete = titre, image, couleur, fete
         self.hauteur = hauteur          # hauteur minimale, ajustée à l'affichage
         self._dimensionnee = False
@@ -119,7 +122,8 @@ class FenetreNoel(QDialog):
         self.timer.start(40)
 
         self.disposition = QVBoxLayout(self)
-        self.disposition.setContentsMargins(75, self.HAUT_TEXTE, 75, self.BAS_TEXTE)
+        marge = 75 if self.LARGEUR >= 650 else 55
+        self.disposition.setContentsMargins(marge, self.HAUT_TEXTE, marge, self.BAS_TEXTE)
         self.disposition.setSpacing(8)
 
     def showEvent(self, evenement):
@@ -135,11 +139,10 @@ class FenetreNoel(QDialog):
         self.disposition.activate()
         hauteur = max(self.hauteur, self.disposition.totalHeightForWidth(self.LARGEUR))
 
-        ecran = QGuiApplication.primaryScreen()
-        if ecran:                       # on ne dépasse pas l'écran
-            zone = ecran.availableGeometry()
-            hauteur = min(hauteur, zone.height() - 40)     # 40 : barre de titre
-            self.move(zone.left() + 100, zone.top() + max(0, (zone.height() - hauteur - 40) // 2))
+        zone = zone_ecran(self.parentWidget())      # on ne dépasse pas l'écran
+        hauteur = min(hauteur, zone.height() - 40)             # 40 : barre de titre
+        self.move(zone.left() + max(0, (zone.width() - self.LARGEUR) // 2),
+                  zone.top() + max(0, (zone.height() - hauteur - 40) // 2))
         self.hauteur = hauteur
         self.setFixedSize(self.LARGEUR, hauteur)
 
@@ -185,11 +188,16 @@ class FenetreNoel(QDialog):
         p.end()
 
 
-def _hauteur_texte(contenu, taille):
-    font = police(taille)
+def largeur_dialogue(parent=None):
+    """700 px au maximum, moins si l'écran est étroit."""
+    return max(380, min(FenetreNoel.LARGEUR, zone_ecran(parent).width() - 40))
+
+
+def _hauteur_texte(contenu, taille, parent=None):
+    font = police(ech(taille))
     font.setBold(True)
 
-    largeur = FenetreNoel.LARGEUR - 150
+    largeur = largeur_dialogue(parent) - 150
 
     zone = QFontMetrics(font).boundingRect(
         0, 0,
@@ -201,32 +209,65 @@ def _hauteur_texte(contenu, taille):
 
 
 class _Boite(FenetreNoel):
+    """Texte, saisie facultative et boutons. `delai` : compte à rebours en secondes ;
+    à zéro, la valeur `defaut` est choisie toute seule."""
 
     def __init__(self, parent, titre, contenu, image, boutons, saisie=False,
-                 couleur=ROUGE, fete=0, parchemin=False):
+                 couleur=ROUGE, fete=0, parchemin=False, delai=0, defaut=None, contenu_max=None):
         taille = TAILLE_TEXTE
-        par_ligne = 2 if any(len(b[0]) > 12 for b in boutons) else 3
-        lignes = (len(boutons) + par_ligne - 1) // par_ligne
-        hauteur = (self.BANDEAU + 170 + _hauteur_texte(contenu, taille)
+        self.par_ligne = 2 if any(len(b[0]) > 12 for b in boutons) else 3
+        lignes = (len(boutons) + self.par_ligne - 1) // self.par_ligne
+        hauteur = (self.BANDEAU + 170 + _hauteur_texte(contenu_max or contenu, taille, parent)
                    + (60 if saisie else 0) + lignes * 52)
         super().__init__(parent, titre, image, hauteur, couleur, fete)
         self.valeur = None
 
-        self.disposition.addWidget(etiquette(contenu, taille), 1)
+        self.texte = etiquette(contenu, taille)
+        self.disposition.addWidget(self.texte, 1)
         self.champ = None
         if saisie:
             self.champ = champ()
             self.champ.returnPressed.connect(lambda: self.choisir(boutons[0][1]))
             self.disposition.addWidget(self.champ)
 
-        grille = QGridLayout()
+        self.grille = QGridLayout()
+        self.disposition.addLayout(self.grille)
+        self.boutons = {}
+        self._boutons(boutons)
+        if self.champ:
+            self.champ.setFocus()
+
+        self.delai, self.defaut = delai, defaut
+        if delai:
+            self._libelle_defaut = next((b[0] for b in boutons if b[1] == defaut), None)
+            self.compte = QTimer(self)
+            self.compte.timeout.connect(self._decompter)
+            self.compte.start(1000)
+            self._afficher_delai()
+
+    def _boutons(self, boutons):
+        """(Re)construit la grille de boutons."""
+        while self.grille.count():
+            self.grille.takeAt(0).widget().deleteLater()
+        self.boutons = {}
         for i, (libelle, valeur, *reste) in enumerate(boutons):
             coul = reste[0] if reste else (SAPIN if i == 0 else ROUGE)
             b = bouton(libelle, lambda v=valeur: self.choisir(v), coul)
-            grille.addWidget(b, i // par_ligne, i % par_ligne)
-        self.disposition.addLayout(grille)
-        if self.champ:
-            self.champ.setFocus()
+            self.grille.addWidget(b, i // self.par_ligne, i % self.par_ligne)
+            self.boutons[valeur] = b
+
+    def _afficher_delai(self):
+        b = self.boutons.get(self.defaut)
+        if b and self._libelle_defaut:
+            b.setText(f"{self._libelle_defaut} ({self.delai})")
+
+    def _decompter(self):
+        self.delai -= 1
+        if self.delai <= 0:
+            self.compte.stop()
+            self.choisir(self.defaut)
+        else:
+            self._afficher_delai()
 
     def choisir(self, valeur):
         self.valeur = valeur
@@ -240,6 +281,37 @@ class _Boite(FenetreNoel):
 
     def attendre(self):
         self.exec()
+        self.timer.stop()
+        return self.valeur
+
+
+class _BoiteQuestion(_Boite):
+    """Une question ; un clic sur « Voir la réponse » affiche la réponse et la validation,
+    dans la même fenêtre."""
+
+    def __init__(self, parent, titre, enonce, reponse, image="lutin"):
+        self.enonce, self.reponse = enonce, reponse
+        super().__init__(parent, titre, enonce, image, [("Voir la réponse", "voir")],
+                         contenu_max=f"{enonce}\n\nRéponse : {reponse}")
+        self.verdict = [("Réponse correcte", True, SAPIN), ("Réponse fausse", False, ROUGE)]
+
+    def choisir(self, valeur):
+        if valeur == "voir":
+            self.texte.setText(f"{self.enonce}\n\nRéponse : {self.reponse}")
+            self._boutons(self.verdict)
+        else:
+            super().choisir(valeur)
+
+    def keyPressEvent(self, evenement):
+        if evenement.key() in (Qt.Key_Return, Qt.Key_Enter):
+            return              # pas de validation par Entrée : on évite un faux clic
+        super().keyPressEvent(evenement)
+
+    def attendre(self):
+        while True:             # Échap ne ferme pas : il faut une décision
+            self.exec()
+            if self.valeur in (True, False):
+                break
         self.timer.stop()
         return self.valeur
 
@@ -269,8 +341,15 @@ class Dialogue:
         return _Boite(parent, titre, texte, image, options).attendre()
 
     @staticmethod
-    def oui_non(parent, titre, texte, image="cadeau"):
-        return bool(Dialogue.choix(parent, titre, texte, [("Oui !", True), ("Non", False)], image))
+    def oui_non(parent, titre, texte, image="cadeau", delai=0):
+        """Oui / Non. Avec `delai` (secondes), « Non » est choisi automatiquement à la fin."""
+        return bool(_Boite(parent, titre, texte, image, [("Oui !", True), ("Non", False)],
+                           delai=delai, defaut=False).attendre())
+
+    @staticmethod
+    def question(parent, titre, enonce, reponse, image="lutin"):
+        """Question puis réponse dans la même fenêtre. True si le joueur a bien répondu."""
+        return _BoiteQuestion(parent, titre, enonce, reponse, image).attendre()
 
     @staticmethod
     def joueur(parent, titre, texte, joueurs, tous, image="lapin", annuler="Annuler"):
@@ -285,9 +364,13 @@ class Dialogue:
         return _ClavierLettres(parent, titre, texte, voyelle_autorisee, image).attendre()
 
     @staticmethod
-    def mise(parent, titre, texte, score_max, image="cadeau"):
-        """Retourne la mise choisie (0..score_max), ou None si annulé."""
-        return _BoiteMise(parent, titre, texte, score_max, image).attendre()
+    def mise(parent, titre, texte, score_max, image="cadeau", retour=False, depart=0):
+        """Retourne la mise choisie (0..score_max), RETOUR (si `retour` et que le joueur revient
+        en arrière), ou None si annulé."""
+        return _BoiteMise(parent, titre, texte, score_max, image, retour, depart).attendre()
+
+
+RETOUR = "retour"
 
 
 class Accueil(FenetreNoel):
@@ -385,16 +468,17 @@ class _BoiteMise(FenetreNoel):
 
     DELTAS = (-10, -50, 10, 20, 50, 100)
 
-    def __init__(self, parent, titre, texte, score_max, image="cadeau"):
+    def __init__(self, parent, titre, texte, score_max, image="cadeau", retour=False, depart=0):
         hauteur = self.BANDEAU + 420
         super().__init__(parent, titre, image, hauteur)
         self.score_max = max(0, int(score_max))
-        self.mise = 0
+        self.mise = max(0, min(int(depart), self.score_max))
         self.valide = False
+        self.revenir = False
         self._boutons_delta = {}
 
         self.disposition.addWidget(etiquette(texte, TAILLE_TEXTE_MISE))
-        self.affichage_mise = etiquette("Mise actuelle : 0 points", TAILLE_MISE_ACTUELLE, SAPIN)
+        self.affichage_mise = etiquette(f"Mise actuelle : {self.mise} points", TAILLE_MISE_ACTUELLE, SAPIN)
         self.disposition.addWidget(self.affichage_mise)
 
         grille = QGridLayout()
@@ -410,6 +494,8 @@ class _BoiteMise(FenetreNoel):
 
         actions = QHBoxLayout()
         actions.addWidget(bouton("Valider", self._valider, SAPIN))
+        if retour:
+            actions.addWidget(bouton("← Retour", self._retour, "#B45309"))
         actions.addWidget(bouton("Annuler", self.reject, "#475569"))
         self.disposition.addLayout(actions)
         self._rafraichir()
@@ -432,6 +518,10 @@ class _BoiteMise(FenetreNoel):
         self.valide = True
         self.accept()
 
+    def _retour(self):
+        self.revenir = True
+        self.accept()
+
     def keyPressEvent(self, evenement):
         if evenement.key() == Qt.Key_Escape:
             self.reject()
@@ -441,4 +531,6 @@ class _BoiteMise(FenetreNoel):
     def attendre(self):
         self.exec()
         self.timer.stop()
+        if self.revenir:
+            return RETOUR
         return self.mise if self.valide else None

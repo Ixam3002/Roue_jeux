@@ -1,18 +1,15 @@
-"""Mini-jeux : quiz musique en fenêtre ; memory, calcul mental et image floue en plein écran."""
+"""Mini-jeux : quiz musique en fenêtre ; memory, souviens-toi et image floue en plein écran."""
 
 import math
-import random
 import threading
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
-from roue_noel import images_mystere
+from roue_noel import images_mystere, memory_logique, souviens_toi
 from roue_noel import parchemin as deco
-from roue_noel.calcul_mental import generer_calculs
 from roue_noel.dialogues import (
-    ENCRE,
     ROUGE,
     SAPIN,
     Dialogue,
@@ -22,7 +19,10 @@ from roue_noel.dialogues import (
     style_bouton,
 )
 from roue_noel.lecture_sons import sons
-from roue_noel.outils_qt import lisser, pixmap, police, texte
+from roue_noel.outils_qt import lisser, pixmap, texte
+from roue_noel.personnages import HAUTEUR as H_PERSO
+from roue_noel.personnages import LARGEUR as L_PERSO
+from roue_noel.personnages import dessiner_personnage
 
 # ---------- Tailles des polices (à modifier ici) ----------
 # Le titre des petites fenêtres et les boutons normaux se règlent dans dialogues.py.
@@ -40,32 +40,16 @@ TAILLE_NOMS_SERIE = 30            # solution du memory écrite en toutes lettres
 # Comptes à rebours
 TAILLE_CHRONO_MUSIQUE = 150
 TAILLE_CHRONO_MEMORY = 110
-TAILLE_CHRONO_CALCUL = 64
+TAILLE_CHRONO_PRETS = 64
 TAILLE_CHRONO_IMAGE = 64          # affiche aussi la réponse de l'image
 
 # Contenu des jeux
 TAILLE_NOMBRE_MEMORY = 30         # chiffre dessiné dans une case (case de 66)
-PART_MESSAGE_CALCUL = 0.2         # « Prêts ? » : part de la hauteur de la grille
-PART_CALCUL = 0.68                # calcul : part maximale de la hauteur d'une case
-PART_CALCUL_LARGEUR = 0.12        # calcul : part maximale de la largeur d'une case
-PART_NUMERO = 0.55                # numéro : proportion de la taille du calcul
+PART_MESSAGE_PRETS = 0.2          # « Prêts ? » : part de la hauteur disponible
 
 # Boutons
 TAILLE_GROS_BOUTON = 30           # boutons des jeux en plein écran
 # ----------------------------------------------------------
-
-COULEURS = {
-    "Rouge": "#E53935", "Vert": "#2E9D3A", "Bleu": "#1E5FD8", "Jaune": "#FDE021",
-    "Noir": "#181818", "Blanc": "#FFFFFF", "Gris": "#9AA0A6"}
-
-# forme : couleur de remplissage
-FORMES = {
-    "Carré": "#000000", "Triangle": "#000000", "Rond": "#000000",
-    "Étoile": "#000000", "Cœur": "#000000", "Croix": "#000000", 
-    "Flèche": "#000000", "Sapin": "#000000" }
-
-CHIFFRES = [str(n) for n in range(1, 9)]
-
 
 def _polygone(*points):
     return QPolygonF([QPointF(x, y) for x, y in points])
@@ -161,31 +145,28 @@ def dessiner_forme(p, forme):
 
 
 class Element(QWidget):
-    """Une case du memory : couleur, forme ou nombre."""
+    """Une case du memory : une forme (noire ou colorée) avec son numéro."""
 
-    def __init__(self, valeur, categorie, cote):
+    def __init__(self, element, cote, numero):
         super().__init__()
-        self.valeur, self.categorie, self.cote = valeur, categorie, cote
-        self.setFixedSize(cote, cote)
+        self.element, self.cote, self.numero = element, cote, numero
+        self.surligne = False
+        self.setFixedSize(cote, int(cote * 1.3))
 
     def paintEvent(self, _):
         p = QPainter(self)
         lisser(p)
+        p.save()
         p.scale(self.cote / 66, self.cote / 66)     # dessin prévu en 66 x 66, agrandi
         p.setBrush(QColor("#FFFFFF"))
-        p.setPen(QPen(QColor("#C9952E"), 2))
+        p.setPen(QPen(QColor("#E53935" if self.surligne else "#C9952E"), 5 if self.surligne else 2))
         p.drawRoundedRect(QRectF(1, 1, 64, 64), 8, 8)
         p.setPen(QPen(QColor("#334155"), 2))
-        v = self.valeur
-        if self.categorie == "nombres":
-            p.setFont(police(TAILLE_NOMBRE_MEMORY))
-            p.drawText(QRectF(0, 0, 66, 66), Qt.AlignCenter, v)
-        elif self.categorie == "couleurs":
-            p.setBrush(QColor(COULEURS[v]))
-            p.drawEllipse(QRectF(11, 11, 44, 44))
-        else:
-            p.setBrush(QColor(FORMES[v]))
-            dessiner_forme(p, v)
+        p.setBrush(QColor(memory_logique.code_couleur(self.element)))
+        dessiner_forme(p, self.element.forme)
+        p.restore()
+        texte(p, 0, self.cote + 4, self.cote, self.height() - self.cote - 4, str(self.numero),
+              self.cote * .3, "#F2C14E" if not self.surligne else "#FF8A80")
         p.end()
 
 
@@ -198,15 +179,19 @@ class SelectionParticipants(FenetreNoel):
         self.joueurs = joueurs
         self.participants = []
         self.disposition.addWidget(etiquette(
-            "Qui participe ?\nLa participation coûte 50 points.", TAILLE_INFO))
+            "Tout le monde participe : décochez ceux qui ne jouent pas.\n"
+            "La participation coûte 50 points.", TAILLE_INFO))
 
         grille = QGridLayout()
         for i, joueur in enumerate(joueurs):
             b = bouton(joueur.nom, lambda: None, deco.couleur_joueur(i))
+            b.clicked.connect(lambda _=False, j=joueur, w=b: self._cocher(j, w))
             if joueur.score < 50:               # pas assez de points
                 b.setEnabled(False)
                 b.setToolTip("Il faut au moins 50 points.")
-            b.clicked.connect(lambda _=False, j=joueur, w=b: self._cocher(j, w))
+            else:                               # tout le monde participe, sauf avis contraire
+                self.participants.append(joueur)
+                b.setText(f"✔ {joueur.nom}")
             grille.addWidget(b, i // 3, i % 3)
         self.disposition.addLayout(grille)
         self.disposition.addStretch()
@@ -217,6 +202,7 @@ class SelectionParticipants(FenetreNoel):
         actions.addWidget(self.lancer)
         actions.addWidget(bouton("Annuler", self.reject))
         self.disposition.addLayout(actions)
+        self.lancer.setEnabled(bool(self.participants))
 
     def _cocher(self, joueur, b):
         if joueur in self.participants:
@@ -352,53 +338,14 @@ class MiniJeu(FenetreNoel):
         super().done(code)
 
 
-DUREE_CALCUL = 60       # secondes
-COLONNES = 4            # 40 calculs = 4 colonnes de 10
-
-
-class _Grille(QWidget):
-    """Les calculs en très gros : la taille s'adapte à l'écran."""
-
-    def __init__(self, calculs):
-        super().__init__()
-        self.calculs = calculs
-        self.mode = "attente"           # attente, calculs, termine ou reponses
-
-    def afficher(self, mode):
-        self.mode = mode
-        self.update()
+class _Prets(QWidget):
+    """Écran d'attente « Prêts ? » en très grand."""
 
     def paintEvent(self, _):
         p = QPainter(self)
         lisser(p)
-        l, h = self.width(), self.height()
-        if self.mode in ("attente", "termine"):
-            message = "Prêts ?" if self.mode == "attente" else "Temps écoulé !"
-            texte(p, 0, 0, l, h, message, h * PART_MESSAGE_CALCUL, "#FFFFFF")
-            p.end()
-            return
-
-        lignes = math.ceil(len(self.calculs) / COLONNES)
-        cl, ch = l / COLONNES, h / lignes
-        taille = min(ch * PART_CALCUL, cl * PART_CALCUL_LARGEUR)
-        taille_num = taille * PART_NUMERO          # plus petite pour le numéro
-        largeur_num = cl * .16             # zone réservée tout à gauche du carré
-
-        for i, (expression, resultat) in enumerate(self.calculs):
-            colonne, ligne = divmod(i, lignes)          # on lit de haut en bas
-            x, y = colonne * cl, ligne * ch
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor("#FFF4DC"))
-            p.drawRoundedRect(QRectF(x + 6, y + 3, cl - 12, ch - 6), 12, 12)
-
-            # Numéro tout à gauche du carré, légèrement plus petit
-            texte(p, x + 12, y, largeur_num, ch, f"{i + 1})", taille_num, "#64748B")
-
-            # Calcul dans le reste de la case
-            contenu = expression
-            if self.mode == "reponses":
-                contenu += f" = {resultat}"
-            texte(p, x + 12 + largeur_num, y, cl - 20 - largeur_num, ch, contenu, taille, ENCRE)
+        texte(p, 0, 0, self.width(), self.height(), "Prêts ?", self.height() * PART_MESSAGE_PRETS, "#FFFFFF")
+        p.end()
 
 
 class _PleinEcran(QDialog):
@@ -440,8 +387,8 @@ class _PleinEcran(QDialog):
         """Affiche « Prêts ? » ; le jeu n'apparaît qu'après un clic sur Commencer."""
         for widget in caches:
             widget.hide()
-        duree = etiquette(f"{secondes} secondes", TAILLE_CHRONO_CALCUL, "#FFFFFF")
-        prets = _Grille([])             # même affichage que le calcul mental
+        duree = etiquette(f"{secondes} secondes", TAILLE_CHRONO_PRETS, "#FFFFFF")
+        prets = _Prets()
         self.page.insertWidget(1, duree)        # juste sous le titre
         self.page.insertWidget(2, prets, 1)
 
@@ -497,84 +444,61 @@ class _PleinEcran(QDialog):
         super().done(code)
 
 
-class CalculMental(_PleinEcran):
-    """40 calculs, 30 secondes."""
-
-    def __init__(self, parent, participants, tous, pot):
-        super().__init__(parent, "Calcul mental", participants, tous, pot)
-        self.secondes = DUREE_CALCUL
-        self.compteur = etiquette(f"{DUREE_CALCUL} secondes", TAILLE_CHRONO_CALCUL, "#FFFFFF")
-        self.page.addWidget(self.compteur)
-        self.grille = _Grille(generer_calculs())
-        self.page.addWidget(self.grille, 1)
-        self._barre_boutons()
-        self.demarrer = self._gros_bouton("Commencer", self._commencer, SAPIN)
-        self.voir = self._gros_bouton("Voir les réponses", self._reponses, ROUGE)
-        self.voir.hide()
-        self.decompte.timeout.connect(self._decompter)
-
-    def _commencer(self):
-        self.demarrer.hide()
-        self.grille.afficher("calculs")
-        self.compteur.setText(f"{self.secondes} s")
-        self.decompte.start(1000)
-
-    def _decompter(self):
-        self.secondes -= 1
-        self.compteur.setText(f"{self.secondes} s")
-        if self.secondes <= 0:
-            self.decompte.stop()
-            self.grille.afficher("termine")
-            self.voir.show()
-
-    def _reponses(self):
-        self.voir.hide()
-        self.compteur.hide()
-        self.grille.afficher("reponses")
-        self._choix_gagnant()
+DUREE_MEMORY = 20           # secondes pour mémoriser la série
 
 
 class Memory(_PleinEcran):
-    """Une série à mémoriser pendant 10 secondes, affichée en très grand."""
+    """Une série de 10 formes à mémoriser, puis une question sur l'une d'elles."""
 
     def __init__(self, parent, participants, tous, pot):
         super().__init__(parent, "Memory", participants, tous, pot)
-        self.categorie = random.choice(("couleurs", "formes", "nombres"))
-        source = {"couleurs": list(COULEURS), "formes": list(FORMES),
-                  "nombres": CHIFFRES}[self.categorie]
-        longueur = 15
-        self.sequence = [random.choice(source) for _ in range(longueur)]
-        self.secondes = 15
+        self.avec_couleurs = True
+        self.secondes = DUREE_MEMORY
 
-        self.titre = etiquette(f"Mémorisez la série de {self.categorie}",
-                               TAILLE_TITRE_MEMORY, "#FFFFFF")
+        self.titre = etiquette("Mémorisez la série de formes", TAILLE_TITRE_MEMORY, "#FFFFFF")
         self.page.addWidget(self.titre)
         self.page.addStretch()
 
         # les cases prennent presque toute la largeur de l'écran
-        cote = int(min((self.largeur_ecran - 100) / longueur - 30, self.hauteur_ecran * .38))
+        self.cote = int(min((self.largeur_ecran - 100) / memory_logique.LONGUEUR - 30,
+                            self.hauteur_ecran * .30))
         self.serie = QWidget()
-        ligne = QHBoxLayout(self.serie)
-        ligne.setSpacing(30)
-        ligne.addStretch()
-        for valeur in self.sequence:
-            ligne.addWidget(Element(valeur, self.categorie, cote))
-        ligne.addStretch()
+        self.ligne = QHBoxLayout(self.serie)
+        self.ligne.setSpacing(30)
         self.page.addWidget(self.serie)
-        self.noms_serie = etiquette("   •   ".join(self.sequence),
-                                    TAILLE_NOMS_SERIE, "#FFFFFF")
-        self.noms_serie.hide()                  # affichés avec la solution
-        self.page.addWidget(self.noms_serie)
 
         self.compteur = etiquette(str(self.secondes), TAILLE_CHRONO_MEMORY, "#F2C14E")
         self.page.addWidget(self.compteur)
         self.page.addStretch()
         self._barre_boutons()
-        self.resultat = self._gros_bouton("Afficher le résultat", self._resultat, ROUGE)
+        self.bouton_couleurs = self._gros_bouton("", self._basculer_couleurs, "#475569")
+        self.resultat = self._gros_bouton("Poser la question", self._question, ROUGE)
         self.resultat.hide()
         self.decompte.timeout.connect(self._decompter)
-        self._ecran_prets(self.secondes, [self.titre, self.serie, self.compteur],
-                          lambda: self.decompte.start(1000))
+        self._nouvelle_serie()
+
+        def demarrer():
+            self.bouton_couleurs.hide()
+            self.decompte.start(1000)
+
+        self._ecran_prets(self.secondes, [self.titre, self.serie, self.compteur], demarrer)
+
+    def _nouvelle_serie(self):
+        """Tire la série (et sa question) et recrée les cases."""
+        self.sequence = memory_logique.generer_serie(self.avec_couleurs)
+        self.la_question = memory_logique.poser_question(self.sequence, self.avec_couleurs)
+        self.bouton_couleurs.setText("Couleurs : oui" if self.avec_couleurs else "Couleurs : non")
+        while self.ligne.count():
+            widget = self.ligne.takeAt(0).widget()
+            if widget:
+                widget.deleteLater()
+        self.cases = [Element(e, self.cote, i + 1) for i, e in enumerate(self.sequence)]
+        for case in self.cases:
+            self.ligne.addWidget(case)
+
+    def _basculer_couleurs(self):
+        self.avec_couleurs = not self.avec_couleurs
+        self._nouvelle_serie()
 
     def _decompter(self):
         self.secondes -= 1
@@ -588,14 +512,87 @@ class Memory(_PleinEcran):
             self.compteur.setText("Série masquée !")
             self.resultat.show()
 
-    def _resultat(self):
+    def _question(self):
         self.resultat.hide()
         self.compteur.hide()
-        self.titre.setText("La bonne série était :")
+        self.titre.setText(self.la_question.enonce)
+        self.reponse = self._gros_bouton("Voir la réponse", self._reponse, ROUGE)
+
+    def _reponse(self):
+        self.reponse.hide()
+        self.titre.setText(f"{self.la_question.enonce}\nRéponse : {self.la_question.reponse}")
+        self.cases[self.la_question.position - 1].surligne = True
         self.serie.show()
-        if self.categorie != "nombres":
-            self.noms_serie.show()
-        self._choix_gagnant()
+        self._choix_gagnant("Qui a trouvé ?")
+
+
+DUREE_SOUVIENS_TOI = 10     # secondes pour regarder la scène
+
+
+class _Scene(QWidget):
+    """Les trois personnages, alignés, aussi grands que possible."""
+
+    def __init__(self, scene):
+        super().__init__()
+        self.scene = scene
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        lisser(p)
+        echelle = min(self.height() / H_PERSO, self.width() / (L_PERSO * len(self.scene) + 40))
+        total = L_PERSO * echelle * len(self.scene) + 40 * (len(self.scene) - 1)
+        x = (self.width() - total) / 2
+        for perso in self.scene:
+            dessiner_personnage(p, perso, x, (self.height() - H_PERSO * echelle) / 2, echelle)
+            x += L_PERSO * echelle + 40
+        p.end()
+
+
+class SouvienToi(_PleinEcran):
+    """Trois personnages de Noël pendant 10 secondes, puis une question sur la scène."""
+
+    def __init__(self, parent, participants, tous, pot):
+        super().__init__(parent, "Souviens-toi", participants, tous, pot)
+        self.secondes = DUREE_SOUVIENS_TOI
+        self.scene = souviens_toi.generer_scene()
+        self.la_question = souviens_toi.poser_question(self.scene)
+
+        self.titre = etiquette("Observez bien la scène !", TAILLE_TITRE_MEMORY, "#FFFFFF")
+        self.page.addWidget(self.titre)
+        self.dessin = _Scene(self.scene)
+        place = self.dessin.sizePolicy()
+        place.setRetainSizeWhenHidden(True)
+        self.dessin.setSizePolicy(place)
+        self.page.addWidget(self.dessin, 1)
+        self.compteur = etiquette(str(self.secondes), TAILLE_CHRONO_MEMORY, "#F2C14E")
+        self.page.addWidget(self.compteur)
+        self._barre_boutons()
+        self.question = self._gros_bouton("Poser la question", self._poser, ROUGE)
+        self.question.hide()
+        self.decompte.timeout.connect(self._decompter)
+        self._ecran_prets(self.secondes, [self.titre, self.dessin, self.compteur],
+                          lambda: self.decompte.start(1000))
+
+    def _decompter(self):
+        self.secondes -= 1
+        self.compteur.setText(str(self.secondes))
+        if self.secondes <= 0:
+            self.decompte.stop()
+            self.dessin.hide()
+            self.compteur.setText("Scène masquée !")
+            self.question.show()
+
+    def _poser(self):
+        self.question.hide()
+        self.compteur.hide()
+        self.titre.setText(self.la_question.enonce)
+        self.reponse = self._gros_bouton("Voir la réponse", self._reponse, ROUGE)
+
+    def _reponse(self):
+        self.reponse.hide()
+        self.titre.setText(f"{self.la_question.enonce}\nRéponse : {self.la_question.reponse}")
+        self.dessin.show()
+        self._choix_gagnant("Qui a trouvé ?")
 
 
 class _Cadre(QWidget):

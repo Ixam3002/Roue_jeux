@@ -1,6 +1,5 @@
 """Mini-jeu Image floue : choix de l'image et calcul du flou (sans affichage)."""
 
-import random
 from pathlib import Path
 
 from PIL import Image, ImageFilter, ImageOps
@@ -20,20 +19,15 @@ FLOU_FIN = 0.015
 def lister_images(dossier=DOSSIER_IMAGES):
     if not dossier.is_dir():
         return []
-    return sorted(f for f in dossier.iterdir()
+    return sorted(f for f in dossier.rglob("*")             # sous-dossiers compris (image/internet/)
                   if f.is_file() and f.suffix.lower() in EXTENSIONS
                   and not f.name.startswith("."))
 
 
-def choisir_image(images, deja_vues):
-    """Une image pas encore vue ; quand tout a été vu, on recommence."""
-    libres = [f for f in images if f not in deja_vues]
-    if not libres:
-        deja_vues.clear()
-        libres = list(images)
-    choix = random.choice(libres)
-    deja_vues.add(choix)
-    return choix
+def choisir_image(images, historique, dossier=DOSSIER_IMAGES):
+    """Une image pas encore vue (mémorisé d'une partie à l'autre) ; quand tout a été vu, on recommence."""
+    par_nom = {str(f.relative_to(dossier)): f for f in images}
+    return par_nom[historique.tirer("images", list(par_nom))]
 
 
 def nom_reponse(fichier):

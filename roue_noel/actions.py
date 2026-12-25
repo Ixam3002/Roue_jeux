@@ -1,11 +1,10 @@
-"""Actions déclenchées selon la case obtenue (règles de la branche « interface »)."""
+"""Actions déclenchées selon la case obtenue (question, jeux de hasard, mini-jeux…)."""
 
-
-from roue_noel import images_mystere, tirage_questions
-from roue_noel.chemins import DONNEES, RACINE
-from roue_noel.dialogues import ROUGE, SAPIN, Dialogue, Message
+from roue_noel import estimation, images_mystere
+from roue_noel.dialogues import RETOUR, ROUGE, SAPIN, Dialogue, Message
 from roue_noel.lecture_sons import sons
-from roue_noel.mini_jeux import CalculMental, ImageFloue, Memory, MiniJeu, SelectionParticipants
+from roue_noel.mini_jeux import ImageFloue, Memory, MiniJeu, SelectionParticipants, SouvienToi
+from roue_noel.questions import BanqueQuestions
 from roue_noel.quizz_musique import QuizzMusique
 from roue_noel.regles import (
     GAINS_HASARD,
@@ -16,19 +15,24 @@ from roue_noel.regles import (
     points_par_lettre,
 )
 
-DOSSIER = RACINE
+MISE_MINI_JEU = 50
+POT_BASE_MINI_JEU = 200
+GAIN_MODAL_MIN = 300        # en dessous, le gain s'affiche dans la barre d'état (pas de fenêtre)
 
 
 class GestionActions:
-    def __init__(self, parent, gestion_joueurs, actualiser_scores):
+    def __init__(self, parent, gestion_joueurs, actualiser_scores, historique):
         self.parent = parent
         self.gestion_joueurs = gestion_joueurs
         self.actualiser_scores = actualiser_scores
+        self.historique = historique
         self.mises = {joueur: 0 for joueur in gestion_joueurs.joueurs}
-        self.question_gen = tirage_questions.Question_G()
-        self.question_gen.lecture_excel(DONNEES / "Questions_niveaux.xlsx")
+        self.banque_questions = BanqueQuestions(historique)
+        self.banque_estimations = estimation.charger()
         self.quizz_musique = QuizzMusique()
-        self.images_vues = set()
+
+    def _statut(self, message):
+        self.parent.afficher_statut(message)
 
     def executer(self, case):
         """Renvoie (le joueur peut proposer une lettre, voyelle autorisée,
@@ -55,11 +59,16 @@ class GestionActions:
         self.actualiser_scores()
         return conso, voyelle, question, echange
 
-    def choisir_lettre(self, voyelle_autorisee):
+    def choisir_lettre(self, voyelle_autorisee, apres_question=False, case=""):
         """Affiche l'alphabet cliquable. None = le joueur renonce."""
         joueur = self.gestion_joueurs.actuel
         quoi = "une voyelle ou une consonne" if voyelle_autorisee else "une consonne (voyelles grisées)"
         consigne = f"{joueur.nom}, clique sur {quoi} :"
+        if case.isdigit():
+            consigne = f"Case {case} points par lettre.\n{consigne}"
+        if apres_question:
+            consigne = (f"Bonne réponse ! {consigne}\n"
+                        f"+ {POINTS_LETTRE_QUESTION} points à chaque apparition.")
         return Dialogue.lettre(self.parent, "L'énigme", consigne, voyelle_autorisee, "lapin")
 
     def calcul_point(self, case, question, lettres_trouvees):
@@ -71,13 +80,15 @@ class GestionActions:
             self._annoncer_gain(joueur, gain)
 
     def _annoncer_gain(self, joueur, gain):
+        if gain < GAIN_MODAL_MIN:               # petit gain : pas de fenêtre en plus
+            self._statut(f"{joueur.nom} : + {gain:g} points")
+            return
         titre, texte, image, fete = (
-            ("+ {p} points", "{n}, c'est toujours ça de pris !", "lapin", 0) if gain < 150 else
-            ("+ {p} points !", "Bravo {n}, joli lancer !", "renne", 0) if gain < 300 else
+            ("+ {p} points !", "Bravo {n}, joli lancer !", "renne", 0) if gain < 400 else
             ("Super ! + {p} points", "{n}, tout le troupeau t'applaudit !", "troupeau", 1)
-            if gain < 600 else
+            if gain < 800 else
             ("JACKPOT ! + {p} points", "Incroyable {n} ! Le Père Noël t'a gâté !", "traineau", 2))
-        Message.afficher(self.parent, titre.format(p=gain), texte.format(n=joueur.nom),
+        Message.afficher(self.parent, titre.format(p=f"{gain:g}"), texte.format(n=joueur.nom),
                          image, SAPIN, fete)
 
     def echanger(self, joueur):
@@ -97,7 +108,7 @@ class GestionActions:
                          f"{joueur.nom} et {autre.nom} ont échangé leurs scores.", "lapin", SAPIN)
 
     def _poser_question(self, joueur):
-        """Niveau au choix, puis la réponse est validée à l'oral. True si correcte."""
+        """Niveau au choix, puis question et réponse dans la même fenêtre. True si correcte."""
         niveau = None
         while niveau is None:
             niveau = Dialogue.choix(
@@ -106,57 +117,68 @@ class GestionActions:
                 [(f"{libelle} (+{points})", cle, couleur) for (cle, (libelle, points)), couleur
                  in zip(NIVEAUX.items(), (SAPIN, "#B45309", ROUGE))], "lutin")
         libelle, points = NIVEAUX[niveau]
-        theme, question, reponse = self.question_gen.tirage_question(niveau)
-        titre = f"{libelle} : {points} points"
-        enonce = f"{theme}\n\n{question}"
-
-        while not Dialogue.choix(self.parent, titre, enonce,
-                                 [("Voir la réponse", True)], "lutin"):
-            pass
-        correcte = None
-        while correcte is None:
-            correcte = Dialogue.choix(
-                self.parent, titre, f"{enonce}\n\nRéponse : {reponse}",
-                [("Réponse correcte", True, SAPIN), ("Réponse fausse", False, ROUGE)], "lutin")
-
+        theme, question, reponse = self.banque_questions.tirage_question(niveau)
+        correcte = Dialogue.question(self.parent, f"{libelle} : {points} points",
+                                     f"{theme}\n\n{question}", reponse)
         if not correcte:
             sons.jouer_effet("perdu")
-            Message.afficher(self.parent, "Mauvaise réponse",
-                             f"La bonne réponse était : {reponse}", "pingouin")
+            self._statut(f"Réponse fausse : c'était « {reponse} »")
             return False
         joueur.ajouter_points(points)
         self.actualiser_scores()
-        Message.afficher(self.parent, f"Bonne réponse ! + {points} points",
-                         "Propose maintenant une lettre : "
-                         f"+ {POINTS_LETTRE_QUESTION} points à chaque apparition.",
-                         "lutin", SAPIN, 2)
+        self._statut(f"Bonne réponse ! + {points} points")
         return True
+
+    # ---------- jeux de hasard ----------
+
+    def _recueillir_mises(self, type_jeu, joueurs):
+        """Une mise par joueur, avec retour possible vers le joueur précédent. None = annulé."""
+        mises, i = {}, 0
+        while i < len(joueurs):
+            joueur = joueurs[i]
+            consigne = f"{joueur.nom}, ajuste ta mise.\nTon score : {joueur.score:g} points"
+            mise = Dialogue.mise(self.parent, type_jeu.capitalize(), consigne, joueur.score,
+                                 "cadeau", retour=i > 0, depart=mises.get(joueur, 0))
+            if mise is None:
+                return None
+            if mise == RETOUR:
+                i -= 1
+                self.mises[joueurs[i]] = 0
+            else:
+                mises[joueur] = self.mises[joueur] = mise
+                i += 1
+            self.actualiser_scores()
+        return mises
 
     def jeux_hasard(self, type_jeu):
         """Organise les mises, puis distribue les gains selon le classement."""
         joueurs = self.gestion_joueurs.joueurs
-        mises = {}
-        for joueur in joueurs:
-            consigne = f"{joueur.nom}, ajuste ta mise.\nTon score : {joueur.score:g} points"
-            mise = Dialogue.mise(self.parent, type_jeu.capitalize(), consigne, joueur.score, "cadeau")
-            if mise is None:
-                self.mises = {j: 0 for j in joueurs}
-                Message.afficher(self.parent, "Jeu annulé",
-                                 "Aucune mise n'a été retirée.", "pingouin")
-                return
-            mises[joueur] = self.mises[joueur] = mise
+        mises = self._recueillir_mises(type_jeu, joueurs)
+        if mises is None:
+            self.mises = {j: 0 for j in joueurs}
             self.actualiser_scores()
+            Message.afficher(self.parent, "Jeu annulé",
+                             "Aucune mise n'a été retirée.", "pingouin")
+            return
 
         for joueur, mise in mises.items():
             joueur.retirer_points(mise)
         self.actualiser_scores()
 
-        restants, resultats = list(joueurs), []
-        for place, multiplicateur in GAINS_HASARD:
+        if type_jeu == "estimation":
+            classement = self._jouer_estimation(joueurs)
+        else:
+            classement = self._classement_manuel(joueurs)
+        self._distribuer_gains(mises, classement, joueurs)
+
+    def _classement_manuel(self, joueurs):
+        """Le groupe désigne qui a fini premier, deuxième, troisième. [(place, joueur)]."""
+        restants, classement = list(joueurs), []
+        for place, (nom_place, _mult) in enumerate(GAINS_HASARD):
             if not restants:
                 break
             gagnant = Dialogue.joueur(
-                self.parent, "Résultat du jeu", f"Qui a fini {place} ?", restants, joueurs,
+                self.parent, "Résultat du jeu", f"Qui a fini {nom_place} ?", restants, joueurs,
                 "troupeau", annuler="Interrompre")
             if gagnant is None:
                 Message.afficher(self.parent, "Classement interrompu",
@@ -164,19 +186,60 @@ class GestionActions:
                                  "pingouin")
                 break
             restants.remove(gagnant)
-            gain = mises[gagnant] * multiplicateur
-            gagnant.ajouter_points(gain)
-            resultats.append(f"{place.capitalize()} : {gagnant.nom}\n"
-                             f"mise {mises[gagnant]:g} × {multiplicateur:g} = {gain:g} points")
+            classement.append((place, gagnant))
+        return classement
+
+    def _jouer_estimation(self, joueurs):
+        """Chacun donne son estimation ; le plus proche gagne. [(place, joueur)]."""
+        sujet = estimation.tirer(self.banque_estimations, self.historique)
+        unite = sujet["unite"]
+        estimations = {}
+        for joueur in joueurs:
+            while True:
+                saisie = Dialogue.saisie(
+                    self.parent, "Estimation",
+                    f"{sujet['question']}\n\n{joueur.nom}, ton estimation (en {unite}) :", "bonhomme")
+                if saisie is None:              # le joueur renonce : il perd sa mise
+                    break
+                nombre = estimation.lire_nombre(saisie)
+                if nombre is not None:
+                    estimations[joueur] = nombre
+                    break
+        reel = sujet["valeur"]
+        classement = estimation.classer(reel, estimations)
+        lignes = [f"Réponse : {estimation.formater(reel, unite)}", ""]
+        for place, joueur, ecart in classement:
+            lignes.append(f"{joueur.nom} : {estimation.formater(estimations[joueur], unite)} "
+                          f"(écart {estimation.formater(ecart, unite)})")
+        for joueur in joueurs:
+            if joueur not in estimations:
+                lignes.append(f"{joueur.nom} : pas d'estimation")
+        Message.afficher(self.parent, "Estimation : la réponse", "\n".join(lignes), "bonhomme", SAPIN)
+        return [(place, joueur) for place, joueur, _ecart in classement]
+
+    def _distribuer_gains(self, mises, classement, joueurs):
+        resultats, classes = [], set()
+        for place, joueur in classement:
+            if place >= len(GAINS_HASARD):
+                continue
+            nom_place, multiplicateur = GAINS_HASARD[place]
+            gain = mises[joueur] * multiplicateur
+            joueur.ajouter_points(gain)
+            classes.add(joueur)
+            resultats.append(f"{nom_place.capitalize()} : {joueur.nom}\n"
+                             f"mise {mises[joueur]:g} × {multiplicateur:g} = {gain:g} points")
+        perdants = [j for j in joueurs if j not in classes]
 
         self.mises = {j: 0 for j in joueurs}
         self.actualiser_scores()
         if resultats:
-            if restants:
-                resultats.append(", ".join(j.nom for j in restants) + " : mise perdue (× 0)")
+            if perdants:
+                resultats.append(", ".join(j.nom for j in perdants) + " : mise perdue (× 0)")
             sons.jouer_effet("bravo")
             Message.afficher(self.parent, "Le podium", "\n\n".join(resultats),
                              "troupeau", SAPIN, 2)
+
+    # ---------- mini-jeux ----------
 
     def mini_jeux(self, type_jeu):
         """Fait participer les volontaires (50 points chacun), puis attribue le pot."""
@@ -199,17 +262,17 @@ class GestionActions:
             return
 
         for joueur in participants:
-            joueur.retirer_points(50)
-        self.mises = {j: (50 if j in participants else 0) for j in joueurs}
+            joueur.retirer_points(MISE_MINI_JEU)
+        self.mises = {j: (MISE_MINI_JEU if j in participants else 0) for j in joueurs}
         self.actualiser_scores()
-        pot = len(participants) * 50 + 200
+        pot = len(participants) * MISE_MINI_JEU + POT_BASE_MINI_JEU
 
-        if type_jeu == "calcul mental":
-            fenetre = CalculMental(self.parent, participants, joueurs, pot)
+        if type_jeu == "souviens toi":
+            fenetre = SouvienToi(self.parent, participants, joueurs, pot)
         elif type_jeu == "memory":
             fenetre = Memory(self.parent, participants, joueurs, pot)
         elif type_jeu == "image floue":
-            fichier = images_mystere.choisir_image(images, self.images_vues)
+            fichier = images_mystere.choisir_image(images, self.historique)
             try:
                 fenetre = ImageFloue(self.parent, participants, joueurs, pot, fichier)
             except OSError:                 # fichier abîmé : on rembourse
@@ -226,7 +289,7 @@ class GestionActions:
 
         if gagnants is None:                # abandon : on rembourse
             for joueur in participants:
-                joueur.ajouter_points(50)
+                joueur.ajouter_points(MISE_MINI_JEU)
             self.actualiser_scores()
             return
 
