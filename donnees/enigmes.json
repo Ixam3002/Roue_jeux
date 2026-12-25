@@ -1,0 +1,854 @@
+[
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Avoir un chat dans la gorge"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Être dans de beaux draps"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Couper les cheveux en quatre"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Prendre ses jambes à son cou"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Poser un lapin"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Avoir la pêche"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Donner sa langue au chat"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Se creuser la tête"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Être au bout du rouleau"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Avoir le bras long"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Faire la sourde oreille"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Casser du sucre sur le dos de quelqu'un"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Avoir un coup de foudre"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Mettre de l'eau dans son vin"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Chercher midi à quatorze heures"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Avoir le cœur sur la main"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Prendre le taureau par les cornes"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Faire la grasse matinée"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Être comme un poisson dans l'eau"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Ne pas avoir inventé le fil à couper le beurre"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je travaille dur pour que mon chat ait une belle vie"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Le régime commence toujours lundi"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je suis venu, j'ai vu, j'ai oublié pourquoi"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Le silence est d'or, sauf quand on a des enfants"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je ne suis pas paresseux, je suis en mode économie d'énergie"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Mon lit et moi, c'est une grande histoire d'amour"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je fais du sport en changeant les chaînes de la télévision"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "L'âge n'est qu'un chiffre, mais le dos le sait"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je ne ronfle pas, je rêve que je suis une moto"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Il y a toujours une place pour le dessert"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je suis multitâche : je peux écouter et ne rien comprendre"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Le problème avec les vacances, c'est qu'elles finissent"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je dépense donc je suis"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "La patience est une vertu que je n'ai pas"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je suis en pleine forme… de quoi, je ne sais pas"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Il y a le soleil, la mer et les vacances"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Perdu dans les rues d'une ville inconnue"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Une valise trop pleine pour partir en vacances"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Le meilleur souvenir reste celui qu'on partage"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Les vacances commencent quand on ferme la porte de la maison"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Un petit apéritif avec vue sur la mer"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Partir loin pour revenir avec des souvenirs"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Le sable dans les chaussures et le soleil dans la tête"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Le GPS a encore perdu le nord"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Il faut toujours une première fois pour découvrir le monde"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "On ne parle pas la bouche pleine"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le bonheur tient parfois dans une assiette"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Une bonne recette vaut mieux qu'un long discours"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le fromage, c'est la vie"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Il reste toujours une petite place pour le chocolat"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "La gourmandise est un joli défaut"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Un repas sans dessert est une journée inachevée"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Trop de cuisiniers gâtent la sauce"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le meilleur ingrédient, c'est l'amour"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Je cuisine comme je peux, mais je mange comme un roi"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "La famille, c'est là où la vie commence et où l'amour ne finit jamais"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Les amis sont la famille que l'on choisit"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "L'amour n'a pas d'âge"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Les meilleurs moments sont ceux passés ensemble"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Une maman sait toujours tout"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Les enfants grandissent mais restent toujours nos bébés"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Les souvenirs ne prennent jamais une ride"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "On choisit ses amis mais pas sa famille"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Un fou rire vaut tous les médicaments"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Vieillir ensemble, c'est collectionner les souvenirs"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Rien ne sert de courir, il faut partir à point"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Qui vivra verra"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "À cœur vaillant rien d'impossible"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "L'union fait la force"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Il vaut mieux être seul que mal accompagné"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Maxime sur le bateau, L'Hippopotame il est passé"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Tomber dans les pommes au mauvais moment"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Mettre les pieds dans le plat"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Reprendre du poil de la bête"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Tourner autour du pot sans répondre"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Raconter des salades à tout le monde"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Ne pas être sorti de l'auberge"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Faire d'une pierre deux coups"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Quand le chat n'est pas là les souris dansent"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Il ne faut pas vendre la peau de l'ours"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Les murs ont parfois des oreilles"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Il pleut des cordes depuis ce matin"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Jeter l'éponge avant la fin"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Partir sur les chapeaux de roues"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Un tiens vaut mieux que deux tu l'auras"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Mon cerveau est en pause café"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je suis organisé dans mon désordre"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "J'ai une mémoire de poisson rouge"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je parle couramment le langage du silence"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Mon canapé connaît tous mes secrets"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je suis en retard mais avec élégance"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Le matin est une épreuve de courage"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je cherche mes lunettes alors que je les porte"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Mon compte en banque fait la tête"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je fais des économies en restant chez moi"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je ne suis pas lent je savoure le moment"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Mon réveil et moi sommes en conflit"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je réfléchis donc je prends mon temps"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "J'ai toujours raison sauf quand j'ai tort"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Le chocolat résout presque tous les problèmes"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je voulais être raisonnable mais le gâteau est arrivé"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Les voyages forment la jeunesse et les souvenirs"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Le soleil brille toujours après la pluie"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Une journée à la plage vaut mille réunions"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Je prends la route avec des rêves plein la tête"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Les plus beaux détours font les meilleurs souvenirs"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Un billet aller simple vers le bonheur"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Le voyage commence au bout de la rue"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "J'ai oublié le maillot mais pas la crème solaire"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "On n'est jamais perdu avec une bonne carte"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le bonheur est fait de petits plaisirs sucrés"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Une part de gâteau ne se refuse jamais"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le dîner est prêt quand tout le monde a faim"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le secret est toujours dans la sauce"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Un bon repas rassemble les meilleurs amis"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le dimanche sent bon les crêpes maison"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le chocolat est une réponse à bien des questions"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Les calories ne comptent pas le week-end"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Une pomme par jour éloigne le médecin"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Qui veut goûter ma dernière recette secrète"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Les vrais amis se reconnaissent dans les tempêtes"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Un sourire partagé illumine toute la journée"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "À plusieurs on rit toujours beaucoup plus fort"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Les petits bonheurs font les grandes familles"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Une maison devient un foyer grâce aux rires"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Les meilleurs cadeaux ne sont pas dans les magasins"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Le bonheur grandit quand on le partage"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Un ami fidèle vaut de l'or"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Ensemble on va toujours un peu plus loin"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Après la pluie vient toujours le beau temps"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Petit à petit l'oiseau fait son nid"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Il faut battre le fer pendant qu'il est chaud"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Tout vient à point à qui sait attendre"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Les apparences sont parfois trompeuses"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "À l'impossible nul n'est tenu"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Le hasard fait parfois très bien les choses"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Il n'y a pas de fumée sans feu"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Qui ne tente rien n'a rien"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Les paroles s'envolent les écrits restent"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "Que le spectacle commence dans la bonne humeur"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "Vers l'infini et au-delà des étoiles"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "On ne laisse pas bébé dans un coin"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "Le monde appartient à ceux qui se lèvent tôt"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Faites vos jeux rien ne va plus maintenant"
+ },
+ {
+  "theme": "Blagues et devinettes",
+  "phrase": "Un escargot arrive toujours avec sa maison"
+ },
+ {
+  "theme": "Blagues et devinettes",
+  "phrase": "Le comble du jardinier est de raconter des salades"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Le Père Noël passe par la cheminée"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Les enfants sages reçoivent des cadeaux"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Une bûche glacée pour le dessert de Noël"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Les rennes tirent le traîneau dans la nuit"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Chanter des chants de Noël autour du sapin"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "La messe de minuit à l'église du village"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Un bonhomme de neige avec un nez en carotte"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Des guirlandes lumineuses sur tout le balcon"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Le calendrier de l'Avent et ses chocolats"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Du vin chaud pour réchauffer les invités"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Papillotes et marrons chauds sur le marché de Noël"
+ },
+ {
+  "theme": "Noël",
+  "phrase": "Mettre les chaussons devant la cheminée"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Poser un lapin à quelqu'un"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Tomber dans les pommes"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Avoir le cafard"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Appeler un chat un chat"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Revenons à nos moutons"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Mettre son grain de sel partout"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Avoir un poil dans la main"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Ce n'est pas la mer à boire"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Se jeter dans la gueule du loup"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Les carottes sont cuites pour lui"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Passer du coq à l'âne"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Être à côté de la plaque"
+ },
+ {
+  "theme": "Expressions et dictons",
+  "phrase": "Avoir la tête dans les nuages"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Qui sème le vent récolte la tempête"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "L'habit ne fait pas le moine"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Pierre qui roule n'amasse pas mousse"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Chat échaudé craint l'eau froide"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Tous les chemins mènent à Rome"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Rien ne sert de courir il faut partir à point"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "Après la pluie vient le beau temps"
+ },
+ {
+  "theme": "Proverbes et citations",
+  "phrase": "La nuit porte conseil à tout le monde"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Mon chat dort plus que moi et il ne paie pas de loyer"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Le lundi matin est une injustice nationale"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "J'ai trois réveils et je me lève avec le quatrième"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Mon aspirateur robot a pris la fuite sous le canapé"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Je ne suis pas en retard ma montre est en vacances"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Le wifi tombe toujours en panne au pire moment"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Ma plante verte a plus de succès que mes amis"
+ },
+ {
+  "theme": "Humour et phrases décalées",
+  "phrase": "Le frigo est vide mais je l'ouvre quand même toutes les cinq minutes"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Une crêpe au sucre pour la Chandeleur"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Un croissant tout chaud à la boulangerie du coin"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "La fondue savoyarde se mange en famille"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Un gratin dauphinois bien doré au four"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "De la mousse au chocolat pour le dessert"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Une tarte tatin renversée avec de la crème fraîche"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Le camembert coule dans mon assiette"
+ },
+ {
+  "theme": "Cuisine et gourmandise",
+  "phrase": "Une galette des rois avec sa fève"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Des vacances au bord de la mer avec toute la famille"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Une randonnée en montagne avec un pique-nique"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Un week-end à Paris pour visiter la tour Eiffel"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Bronzer sur la plage en écoutant les vagues"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Prendre le train pour partir en vacances"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Un road trip à travers toute la Bretagne"
+ },
+ {
+  "theme": "Vacances et voyages",
+  "phrase": "Des glaces à l'italienne sur la promenade"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Les amis se retrouvent autour d'un bon repas"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Un câlin de grand-mère vaut tous les trésors"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "La famille se réunit pour les fêtes de fin d'année"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Mon meilleur ami me connaît par cœur"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Un bouquet de fleurs pour la fête des mères"
+ },
+ {
+  "theme": "Amour, famille et amitié",
+  "phrase": "Des amis pour la vie et des souvenirs pour toujours"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "Le Roi Lion et la chanson Hakuna Matata"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "Harry Potter prend le Poudlard Express"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "Les Minions adorent les bananes"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "La Reine des neiges et son bonhomme de neige"
+ },
+ {
+  "theme": "Cinéma et télévision",
+  "phrase": "Astérix et Obélix contre les Romains"
+ }
+]

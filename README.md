@@ -1,55 +1,50 @@
 # La roue de Noël
 
+Jeu de société : une roue, une énigme à deviner, des jeux de hasard et des mini-jeux.
+
 ## Lancer le jeu
 ```
-pip install -r requirements.txt
-python main.py
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python main.py
 ```
-Python 3.9 ou plus récent.
+Python 3.10 ou plus récent. La partie est sauvegardée à chaque tour (`sauvegarde.json`) : au
+lancement, le jeu propose de la reprendre.
+
+## Démarrer directement à une manche (test)
+```
+.venv/bin/python main.py --manche 3
+.venv/bin/python main.py --manche 2 --joueurs Ana,Ben --score 1000
+```
+Pour lancer un seul jeu tout de suite (jeux de hasard : `blackjack`, `5 dés`, `bataille`, `estimation` ;
+mini-jeux : `quizz musique`, `memory`, `image floue`, `souviens toi`) :
+```
+.venv/bin/python main.py --jeu "souviens toi"
+.venv/bin/python main.py --jeu estimation --joueurs Ana,Ben
+```
+Pas d'écran d'accueil et pas de sauvegarde dans ce mode. Par défaut : 3 joueurs à 500 points.
+
+## Tests
+```
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pytest
+.venv/bin/ruff check .
+```
+
+## Manches
+1. **Énigme** : cases de points par lettre (×2), questions de culture générale (100 / 200 / 300 points).
+2. **Jeux de hasard** : blackjack, 5 dés, bataille, estimation (distance ou poids).
+3. **Mini-jeux** : quizz musique, memory (10 formes, couleurs en option), souviens-toi, image floue.
+
+Une proposition d'énigme fausse ou annulée coûte 100 points.
+
+## Données (`donnees/`)
+- `enigmes.json`, `questions.json`, `estimations.json` : à compléter à la main, le format se lit dans les fichiers.
+- `historique.json` (ignoré par Git) : ce qui a déjà été tiré, pour ne rien répéter d'une partie à l'autre.
+
+## Image floue
+Le nom du fichier est la réponse. Dossier `image/` (et sous-dossiers). Pour télécharger d'autres images
+depuis Wikipédia dans `image/internet/` : `.venv/bin/python outils/telecharger_images.py`.
 
 ## Spotify (quiz musique)
-Les identifiants sont dans `config_spotify.json`, ignoré par Git. Ils étaient écrits
-dans le code déposé sur GitHub : **régénérez le Client Secret** sur
-developer.spotify.com/dashboard puis collez le nouveau dans ce fichier.
-Le modèle vide est `config_spotify.exemple.json`.
-
-## Origine des fichiers
-« interface » = branche des règles ; « noël » = branche de l'interface de Noël.
-
-| Fichier | Origine | Changement |
-|---|---|---|
-| joueur.py | interface | aucun (score de départ : 500) |
-| calcul_mental.py | interface | aucun |
-| Devinettes.xlsx, Questions.xlsx, musiques_deja_entendues.json | interface | aucun |
-| devinette.py | interface | évite de rejouer une devinette |
-| Tirage_questions.py | interface | recommence quand tout a été posé |
-| quizz_musique.py | interface | identifiants sortis du code, chemins fixes |
-| actions.py | interface | fenêtres Qt de Noël |
-| mini_jeux.py | interface (interface_mini_jeux.py) | réécrit en Qt |
-| dessins.py, parchemin.py | noël | aucun |
-| roue.py | noël | aucun |
-| decor_roue.py | noël (interface.py) | dessin de la roue isolé |
-| interface.py | noël + interface | réécrit en Qt, avec la zone devinette |
-| dialogues.py | noël | réécrit en Qt |
-| main.py | interface | tours et manches, avec l'accueil de Noël |
-| regles.py, outils_qt.py | nouveaux | règles sans affichage, outils Qt |
-
-Non repris : test.py et les 5 questions d'exemple de la branche noël.
-
-## Différences avec la branche « interface »
-- La devinette est tirée au sort dans Devinettes.xlsx (au lieu de « maxime »).
-- La manche 1 utilise ses vraies cases. Pour les cases de test : `MODE_TEST = True` dans main.py.
-- Les lettres déjà proposées sont remises à zéro à chaque manche.
-- Les accents sont ignorés (E révèle É) et la ponctuation est visible d'office.
-- Une réponse est acceptée sans tenir compte des accents ni de l'article (« la », « une »…).
-- Une saisie invalide est redemandée ; « Annuler » ne fait plus planter le jeu.
-- Le gagnant d'un mini-jeu ou d'un classement se choisit avec un bouton.
-- Au maximum 10 joueurs.
-
-## Questions
-Lues dans `Questions_niveaux.xlsx` (niveaux facile / intermédiaire / difficile : +50 / +100 / +200).
-Chaque apparition de la lettre proposée ensuite vaut +100.
-
-## Mini-jeu « Image floue »
-Mettre les images dans le dossier `image` ; le nom du fichier est la réponse.
-La durée et la force du flou se règlent en haut de `images_mystere.py`.
+Voir `CONFIGURATION_SPOTIFY.txt` et `config_spotify.exemple.json`.
