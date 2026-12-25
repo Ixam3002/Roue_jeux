@@ -53,7 +53,7 @@ View3D {
     function toucher(x, y) {
         if (libre) return
         const p = mapFrom3DScene(caisse.scenePosition)
-        if (Math.abs(p.x - x) < height * 0.3 && Math.abs(p.y - y) < height * 0.16) bond.restart()
+        if (Math.abs(p.x - x) < height * 0.3 && Math.abs(p.y - y) < height * 0.16) { bond.restart(); pont.jouerSon("saut") }
     }
 
     visible: numero !== ""

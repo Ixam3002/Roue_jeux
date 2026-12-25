@@ -29,7 +29,7 @@ Pour voir une animation en boucle (à combiner avec `--manche` pour le décor) :
 ```
 Passages : `traineau`, `ski`, `luge`, `ours`, `rennes`, `lapins`, `train`, `livreurs`, `famille`,
 `boule`, `bataille`, `sapin`. Petites scènes :
-`cheminee`, `livraison` (manches 1 et 3), `fenetre`. Lutins : `cadeau`, `farce-score`, `farce-lettre`,
+`etoiles` (filantes), `cheminee`, `livraison` (manches 1 et 3), `fenetre`. Lutins : `cadeau`, `farce-score`, `farce-lettre`,
 `farce-titre`, `farce-ampoules`, `farce-neige`. `toutes` lance une partie normale avec beaucoup d'animations.
 
 Pas d'écran d'accueil et pas de sauvegarde dans ce mode. Par défaut : 3 joueurs à 500 points.

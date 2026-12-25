@@ -18,7 +18,7 @@ from roue_noel.regles import JEUX_HASARD, MINI_JEUX
 # animations que l'on peut voir directement avec --animation
 ANIMATIONS = ("traineau", "ski", "luge", "ours", "rennes", "lapins", "train", "livreurs", "famille",
               "boule", "bataille", "sapin",
-              "cheminee", "livraison", "fenetre", "cadeau",
+              "cheminee", "livraison", "fenetre", "cadeau", "etoiles",
               "farce-score", "farce-lettre", "farce-titre", "farce-ampoules", "farce-neige", "toutes")
 
 

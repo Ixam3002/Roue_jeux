@@ -33,7 +33,7 @@ Item {
         return lutin.createObject(farces, { x: x, y: y, genre: g, deLoin: deLoin })
     }
     function liberer(g) { enCours = enCours.filter(e => e !== g) }
-    function impact() { impactFlocon.createObject(boules, { x: (0.12 + Math.random() * 0.76) * width, y: (0.12 + Math.random() * 0.5) * height }) }
+    function impact() { pont.jouerSon("boule_neige"); impactFlocon.createObject(boules, { x: (0.12 + Math.random() * 0.76) * width, y: (0.12 + Math.random() * 0.5) * height }) }
 
     Component {
         id: cadeau
@@ -53,7 +53,7 @@ Item {
             SequentialAnimation {
                 id: ouverture
                 NumberAnimation { target: boite; property: "scale"; to: 1.5; duration: 260; easing.type: Easing.InQuad }
-                ScriptAction { script: farces.farceur(colis.x, colis.arrivee) }
+                ScriptAction { script: { pont.jouerSon("cadeau_pop"); farces.farceur(colis.x, colis.arrivee) } }
                 NumberAnimation { target: boite; property: "scale"; to: 0; duration: 180 }
                 ScriptAction { script: colis.destroy() }
             }

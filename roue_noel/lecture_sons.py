@@ -21,8 +21,16 @@ EFFETS = {
     "traineau_qui_passe" : "traineau_qui_passe.mp3",
     "etoile_filante" : "son_etoile_filante.mp3",
     "perdu" : "perdu.mp3",
-    "chargement" : "loading_sound_effect_2.mp3"
+    "chargement" : "loading_sound_effect_2.mp3",
+    "saut": "saut.mp3",
+    "eternuement": "eternuements.mp3",
+    "casse": "casse.mp3",
+    "boule_neige": "boule_neige.mp3",
+    "cadeau_pop": "cadeau_pop.mp3",
+    "tchou_tchou": "tchou_tchou.mp3",
 }
+# atténuation des sons enregistrés fort ou souvent répétés
+VOLUMES = {"saut": 0.4, "casse": 0.8, "cadeau_pop": 0.9}
 
 
 class LecteurSons(QObject):
@@ -123,10 +131,14 @@ class LecteurSons(QObject):
         if chemin is None:
             return
 
-        lecteur, sortie = self._canaux[self._index_canal]
-        self._index_canal = (self._index_canal + 1) % len(self._canaux)
+        for _ in self._canaux:              # un canal libre si possible, pour ne pas couper un son long
+            lecteur, sortie = self._canaux[self._index_canal]
+            self._index_canal = (self._index_canal + 1) % len(self._canaux)
+            if lecteur.playbackState() != QMediaPlayer.PlayingState:
+                break
         self._lecteurs_effets[nom_ou_cle] = lecteur
-        sortie.setVolume(0.95 if nom_ou_cle == "pere_noel" else self._volume_effets * facteur_reduction_son)
+        sortie.setVolume(0.95 if nom_ou_cle == "pere_noel" else self._volume_effets * facteur_reduction_son
+                         * VOLUMES.get(nom_ou_cle, 1.0))
         lecteur.stop()
         lecteur.setSource(QUrl.fromLocalFile(str(chemin)))
         lecteur.play()

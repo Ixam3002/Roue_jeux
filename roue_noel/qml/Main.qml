@@ -5,7 +5,7 @@ Item {
     id: racine
 
     property bool anime: true
-    readonly property bool animationEnCours: farces.enVol || nbFarces > 0 || !(passages.item?.libre ?? true) || !(decor.monde?.sol.libre ?? true) || (decor.monde?.animee ?? false)
+    readonly property bool animationEnCours: !etoiles.libre || farces.enVol || nbFarces > 0 || !(passages.item?.libre ?? true) || !(decor.monde?.sol.libre ?? true) || (decor.monde?.animee ?? false)
     readonly property bool reglagesOuverts: reglages.active
     readonly property int nbFarces: farces.enCours.length
     readonly property bool enJeu: pont.jeu.genre !== undefined
@@ -25,7 +25,8 @@ Item {
     Keys.onReleased: e => { if (e.key === Qt.Key_Space && !e.isAutoRepeat) pont.relacherRoue() }
 
     // pour les captures et les tests
-    function lancerFigurant(nom, secondes) { if (nom === "traineau") { if (passages.item) passages.item.lancer(nom, secondes) } else if (decor.monde) decor.monde.sol.lancer(nom, secondes) }
+    function lancerFigurant(nom, secondes) {
+        if (nom === "etoiles") { etoiles.lancer(); return } if (nom === "traineau") { if (passages.item) passages.item.lancer(nom, secondes) } else if (decor.monde) decor.monde.sol.lancer(nom, secondes) }
     function lancerFarce(genre) { farces.farceur((0.3 + Math.random() * 0.4) * width, height * 0.95, genre, true) }
     function ouvrirReglages() { reglages.active = true }
     function simulerNumero(nom) {           // joue un numéro en accéléré ; renvoie vrai s'il se termine
@@ -88,7 +89,8 @@ Item {
             if (decor.monde) decor.monde.toucher(point.position.x, point.position.y)
         }
     }
-    Animateur { actif: racine.calme; passages: passages.item; monde: decor.monde; farces: farces }
+    Animateur { actif: racine.calme; passages: passages.item; monde: decor.monde; farces: farces; etoiles: etoiles }
+    EtoilesFilantes { id: etoiles; anchors.fill: parent }
     Farces { id: farces; anchors.fill: parent; scores: scores; enigme: enigme; roue: roue; titre: titre; permis: racine.calme }
 
     Row {

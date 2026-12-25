@@ -132,10 +132,13 @@ if "apparitions" in arguments.noms:         # rien ne doit surgir à l'origine d
         surgi = max(ecarts) > len(points) * 0.03
         print("numéro", numero, "SURGIT AU CENTRE" if surgi else "discret", flush=True)
 if "simulation" in arguments.noms:
+    joues = []
+    sons.jouer_effet = lambda nom, **_options: joues.append(nom)
     for numero in NUMEROS:
         fini = QMetaObject.invokeMethod(racine, "simulerNumero", Qt.DirectConnection, Q_RETURN_ARG("QVariant"),
                                         Q_ARG("QVariant", numero))
-        print("numéro", numero, "terminé" if fini else "BLOQUÉ", flush=True)
+        print("numéro", numero, "terminé" if fini else "BLOQUÉ", "sons:" + ",".join(joues), flush=True)
+        joues.clear()
 for qui, instants in (("pere_noel", (8000, 12600, 17800)), ("lutin", (900, 4200))):
     if f"visite_{qui}" in arguments.noms:
         appeler("lancerScene", qui)

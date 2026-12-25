@@ -74,7 +74,7 @@ FocusScope {
     }
     SequentialAnimation {
         id: explosion
-        ScriptAction { script: { pont.jouerSon("bravo"); pont.fete(2) } }
+        ScriptAction { script: { pont.jouerSon("cadeau_pop"); pont.jouerSon("bravo"); pont.fete(2) } }
         ParallelAnimation {
             NumberAnimation { target: tirage; property: "boum"; from: 0.001; to: 1; duration: 1700; easing.type: Easing.OutQuad }
             SequentialAnimation {

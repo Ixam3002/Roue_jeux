@@ -130,7 +130,7 @@ View3D {
         scale: Qt.vector3d(0.5, 0.5, 0.5); vivant: false; t: monde.temps; espece: "bonhomme_neige"; habille: false; bonnet: "#2E7D55"; echarpe: "#C22A3A"; posture: "coucou"
     }
 
-    Sol { id: sol; collines: monde.collines; teinteTraces: Qt.darker(monde.pal.sol, 1.16); onSon: nom => pont.jouerSon(nom); onEcran: monde.ecranTouche() }
+    Sol { id: sol; collines: monde.collines; teinteTraces: Qt.darker(monde.pal.sol, 1.16); onSon: nom => pont.jouerSon(nom); onSilence: nom => pont.arreterSon(nom); onEcran: monde.ecranTouche() }
 
     // --- le visiteur ---
     Perso {

@@ -66,7 +66,7 @@ Numero {
             ami.eulerRotation = Qt.vector3d(-pente(x, z, cap), cap, gite * 0.5 - panique * 26)
             copain.expression = panique > 0.35 ? "peur" : "joie"
             copain.pose = { y: -34, jgx: -80, jdx: -80 + panique * 40, jgg: 14, jdg: 14, jgz: 16, jdz: 16 + panique * 24, gx: panique > 0.35 ? Math.sin(t * 24) * 50 : 0, dx: panique > 0.35 ? -Math.sin(t * 24) * 50 : 0, gz: 128 + Math.sin(t * 11) * 14, dz: 128 - Math.sin(t * 11) * 14, bouche: 0.6 + 0.4 * panique, busteZ: gite * 2, teteX: -10 }
-            if (d > ejection) { passager = "glisse"; depuis = 0; dp = ou0; vp = v * 1.05; tourne = cap; sol.gerbe.eclater(14, x, y, z, 150, 11) }
+            if (d > ejection) { sol.son("saut"); passager = "glisse"; depuis = 0; dp = ou0; vp = v * 1.05; tourne = cap; sol.gerbe.eclater(14, x, y, z, 150, 11) }
         } else if (passager === "glisse") {         // à plat ventre, en tournoyant, de moins en moins vite
             const q = Trajet.suivre(glissade, dp), reste = glissade.longueur - dp, h = sol.hauteur(q.x, q.z)
             vp = Math.max(24, Math.min(vp, Math.sqrt(2 * 150 * Math.max(0, reste)) + 20))
@@ -88,7 +88,7 @@ Numero {
             if (secoue && Math.random() < dt * 40) sol.gerbe.eclater(1, q[0], 60, q[2], 110, 6)
             copain.expression = depuis < 1.4 ? "sonne" : "effort"
             copain.pose = { busteZ: secoue * 12, teteZ: -secoue * 18, gz: 30 + Math.abs(secoue) * 40, dz: 30 + Math.abs(secoue) * 40, teteY: depuis > 1.5 ? -58 * cote : 0, gx: depuis > 1.5 ? -24 : 0, dx: depuis > 1.5 ? -24 : 0, gc: -50, dc: -50 }
-            if (Math.hypot(q[0] - x, q[2] - z) < 62) { passager = "ramasse"; depuis = 0; sol.gerbe.eclater(18, q[0], 10, q[2], 190, 12) }
+            if (Math.hypot(q[0] - x, q[2] - z) < 62) { sol.son("boule_neige"); passager = "ramasse"; depuis = 0; sol.gerbe.eclater(18, q[0], 10, q[2], 190, 12) }
         } else {                                    // ramassé : culbute et finit la tête en bas, pattes en l'air
             const k = Math.min(1, depuis / 0.45), q = Trajet.lieu(glissade, glissade.longueur), e = 1 - Math.pow(1 - k, 2)
             const bx = x + siege[0], bz = z + siege[2]

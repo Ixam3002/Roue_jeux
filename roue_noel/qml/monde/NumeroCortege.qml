@@ -25,17 +25,21 @@ Numero {
     property real avance: 0                 // le petit dernier rattrape ou double les autres
     property real gag: -1
     property real pasTrace: 0
+    property bool siffle: false
 
     function avancer(dt) {
         t += dt
         const proche = Trajet.lieu(route, d)[2]             // les gags attendent d'être au premier plan
         if (troupe === "lapins" && !pauseFaite && proche > 260) { pauseFaite = true; pause = 2.0 }      // figés, oreilles dressées
+        if (troupe === "train" && !siffle && proche > -1000) { siffle = true; sol.son("tchou_tchou") }     // il va sortir de derrière les panneaux
+        if (pause > 0 && pause <= dt) sol.son("saut")
         pause = Math.max(0, pause - dt)
         const vif = troupe === "lapins" && pauseFaite ? 1.45 : 1
         if (troupe !== "lapins") d += v * dt
         else if (pause <= 0) d += allure * vif * 1.35 * Math.max(0, Math.sin(t * 7)) * dt
         if (gag < 0 && proche > 130 && (troupe === "famille" || troupe === "rennes")) gag = 0
         if (gag >= 0) {
+            if (troupe === "famille" && gag < 0.5 && gag + dt >= 0.5) sol.son("saut")
             gag += dt
             if (troupe === "famille") avance += (gag < 0.5 ? 0 : 170 * (1 - Trajet.doux(gag, 1.6, 3.6))) * dt
             else avance += (gag < 1.4 ? -150 : gag < 4.2 ? 125 : 0) * dt

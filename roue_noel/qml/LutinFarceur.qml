@@ -29,6 +29,7 @@ Item {
     function sauter(cible, hauteur = 120, duree = 520) {        // `cible` : fonction donnant le point d'arrivée
         return () => {
             const p = cible()
+            pont.jouerSon("saut")
             vol.x0 = x; vol.y0 = y; vol.x1 = p.x; vol.y1 = p.y; vol.h = hauteur * Theme.u; vol.duree = duree
             cap = Math.max(-62, Math.min(62, (p.x - x) / Theme.u * 0.4))
             vol.restart()
@@ -54,7 +55,7 @@ Item {
         if (genre === "score") {            // il tire, tire… la ligne lâche et lui avec
             ligne = Math.floor(Math.random() * pont.joueurs.length)
             return [...guet, ...approcher(() => f.scores.place(ligne)), pose("tire", -58), dire("Hhhnnn…"), () => traction.restart(),
-                () => { f.scores.tiree = -1; f.scores.farce = ligne; force = 0; suivant() }, pose("chute", -30), dire("Oh !"),
+                () => { f.scores.tiree = -1; f.scores.farce = ligne; pont.jouerSon("casse"); force = 0; suivant() }, pose("chute", -30), dire("Oh !"),
                 sauter(() => Qt.point(x + 60 * Theme.u, y + 46 * Theme.u), 90, 460), pose("sonne", -14), pause(1200), pose("secoue"), pause(600), ...rire]
         }
         if (genre === "lettre") {           // trampoline, jusqu'à ce que la lettre cède
@@ -63,16 +64,16 @@ Item {
             const dessus = () => { const p = f.enigme.place(tuile); return Qt.point(p.x, p.y - f.enigme.pavage.cote * 0.42) }
             const pilon = [() => { f.enigme.secouee = tuile; suivant() }, pause(110), () => { f.enigme.secouee = null; suivant() }]
             return [...guet, ...approcher(dessus), ...pilon, pose("saute"), sauter(dessus, 90, 420), ...pilon, sauter(dessus, 150, 520), ...pilon, pose("chute"), sauter(dessus, 230, 680), ...pilon,
-                () => { f.enigme.farce = tuile; suivant() }, pose("danse"), dire("Quelle lettre ?"), pause(1900), ...rire]
+                () => { f.enigme.farce = tuile; pont.jouerSon("casse"); suivant() }, pose("danse"), dire("Quelle lettre ?"), pause(1900), ...rire]
         }
         if (genre === "titre") {            // de lettre en lettre, puis la danse de la victoire
-            const l = [...guet, ...approcher(() => f.titre.place(1)), () => { f.titre.cassees = 1; suivant() }]
-            for (let n = 2; n <= 4; n++) l.push(pose("saute"), sauter(() => f.titre.place(n), 60, 380), () => { f.titre.cassees = n; suivant() })
+            const l = [...guet, ...approcher(() => f.titre.place(1)), () => { f.titre.cassees = 1; pont.jouerSon("casse"); suivant() }]
+            for (let n = 2; n <= 4; n++) l.push(pose("saute"), sauter(() => f.titre.place(n), 60, 380), () => { f.titre.cassees = n; pont.jouerSon("casse"); suivant() })
             return [...l, pose("danse"), pause(1700), ...rire]
         }
         if (genre === "ampoules")           // il dévisse… sans avoir coupé le courant
             return [...guet, ...approcher(() => f.roue.mapToItem(null, f.roue.width * 0.86, f.roue.height * 0.24)), regler("force", 0.35), pose("tire", -40), dire("Et je tourne…"), () => devisse.restart(),
-                regler("force", 0), pose("electrocute"), dire("Bzzzzt !"), regler("jus", true), pause(1000), regler("jus", false), regler("suie", true), () => { poussiere.restart(); suivant() },
+                regler("force", 0), pose("electrocute"), () => { pont.jouerSon("casse"); suivant() }, dire("Bzzzzt !"), regler("jus", true), pause(1000), regler("jus", false), regler("suie", true), () => { poussiere.restart(); suivant() },
                 pose("sonne", 10), dire("Ouille…"), pause(1500), pose("secoue"), pause(650), regler("suie", false), ...rire]
         const lancers = []                  // neige : il tasse, arme, lance vers la vitre
         for (let i = 0; i < 4; i++) lancers.push(pose("ramasse", 24), pause(480), regler("force", 0), pose("vise", i % 2 ? 24 : -24), () => tir.restart())

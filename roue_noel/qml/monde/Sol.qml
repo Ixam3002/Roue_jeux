@@ -13,6 +13,7 @@ Node {
     property alias teinteTraces: traces.teinte
     property bool ralenti: false
     signal son(string nom)
+    signal silence(string nom)
     signal ecran                            // une boule de neige s'écrase sur l'écran
 
     function hauteur(x, z) {
@@ -33,7 +34,7 @@ Node {
         if (nom === "rennes") son("grelot_rennes")
     }
     property bool termine: false
-    function arreter() { termine = false; numero = "" }
+    function arreter() { termine = false; if (numero === "train") silence("tchou_tchou"); numero = "" }
     function toucher(point) {                   // `point` : fonction qui projette à l'écran ; renvoie la position du numéro
         return scene.item ? point(Qt.vector3d(scene.item.lieu.x, scene.item.lieu.y + 60, scene.item.lieu.z)) : null
     }

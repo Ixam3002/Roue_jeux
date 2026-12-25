@@ -67,3 +67,6 @@
 - [x] Plus de silhouette au milieu de l'écran à l'apparition ; trois pistes d'arrivée tirées au hasard, traîneau des deux côtés
 - [x] Lutins farceurs : arrivent de l'horizon, courent, bondissent, ratent leur coup, saluent et repartent au loin
 - [x] Trois numéros de lutins : la boule de neige qui l'emporte, la bataille de boules de neige, le sapin qui s'enfuit
+- [x] Étoiles filantes dans le ciel, avec leur son
+- [x] Sons des animations : saut, éternuement, casse, boule de neige, cadeau qui s'ouvre, train
+- [x] Train : roues des deux côtés

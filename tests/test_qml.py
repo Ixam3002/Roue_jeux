@@ -184,6 +184,28 @@ def test_farces_ne_touchent_pas_a_la_partie(fenetre, jeu, pont):
     assert (pont.valeur("joueurs"), pont.valeur("enigme"), jeu.etat()) == avant
 
 
+def test_sons_des_farces_et_des_etoiles(fenetre, jeu, pont, monkeypatch):
+    """Cadeau qui s'ouvre, bonds, lettres cassées, boules de neige et étoiles filantes s'entendent."""
+    joues = []
+    monkeypatch.setattr("roue_noel.pont.sons.jouer_effet", lambda nom, **_options: joues.append(nom))
+    racine = fenetre.rootObject()
+    racine.setProperty("anime", True)
+    QMetaObject.invokeMethod(racine, "lancerFigurant", Qt.DirectConnection, Q_ARG("QVariant", "etoiles"), Q_ARG("QVariant", 0))
+    assert joues == ["etoile_filante"] and racine.property("animationEnCours")
+    for genre in ("titre", "neige"):
+        QMetaObject.invokeMethod(racine, "lancerFarce", Qt.DirectConnection, Q_ARG("QVariant", genre))
+    for _ in range(100):
+        QTest.qWait(100)
+        if joues.count("casse") == 4 and joues.count("boule_neige") == 4:
+            break
+    assert joues.count("casse") == 4 and joues.count("boule_neige") == 4 and "saut" in joues
+
+
+def test_chaque_effet_a_son_fichier():
+    from roue_noel.lecture_sons import DOSSIER_SONS, EFFETS
+    assert [f for f in EFFETS.values() if not (DOSSIER_SONS / f).is_file()] == []
+
+
 def test_fermer_la_fenetre_debloque_la_partie(fenetre, pont):
     QTimer.singleShot(200, fenetre.close)
     with pytest.raises(FenetreFermee):
@@ -328,6 +350,12 @@ def test_chaque_numero_va_au_bout(tmp_path):
     """Ski, luge, ours… joués en accéléré jusqu'à leur sortie, sans avertissement."""
     sortie = _captures(tmp_path, "simulation")
     assert sortie.count("terminé") == 12 and "BLOQUÉ" not in sortie, sortie
+    joues = {ligne.split()[1]: ligne.split("sons:")[1].split(",") for ligne in sortie.splitlines() if "sons:" in ligne}
+    assert joues["traineau"] == ["pere_noel", "traineau_qui_passe"] or joues["traineau"] == ["traineau_qui_passe", "pere_noel"]
+    assert joues["ours"] == ["eternuement"] and joues["train"] == ["tchou_tchou"] and joues["rennes"] == ["grelot_rennes"]
+    assert joues["luge"] == ["saut", "boule_neige"] and joues["sapin"] == ["saut", "casse"]
+    assert joues["boule"] == ["boule_neige"] and joues["bataille"] == ["boule_neige"] * 4
+    assert joues["lapins"] == ["saut"] and joues["famille"] == ["saut"]
 
 
 def test_aucun_numero_ne_surgit_au_centre(tmp_path):

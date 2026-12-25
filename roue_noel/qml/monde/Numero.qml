@@ -19,7 +19,7 @@ Node {
         const a = cap * Math.PI / 180, dx = Math.sin(a) * 25, dz = Math.cos(a) * 25
         return Math.atan2(sol.hauteur(x + dx, z + dz) - sol.hauteur(x - dx, z - dz), 50) * 180 / Math.PI
     }
-    function toucher() { bond.restart() }
+    function toucher() { bond.restart(); sol.son("saut") }
     SequentialAnimation { id: bond
         NumberAnimation { target: numero; property: "saut"; to: 60; duration: 240; easing.type: Easing.OutQuad }
         NumberAnimation { target: numero; property: "saut"; to: 0; duration: 380; easing.type: Easing.OutBounce } }

@@ -9,6 +9,7 @@ Timer {
     property var passages: null         // le traîneau, devant les panneaux (Passages.qml)
     property var monde: null
     property var farces: null
+    property var etoiles: null
     property var programme: []
     readonly property int niveau: pont.animations
     readonly property bool demo: pont.demo !== ""
@@ -28,7 +29,8 @@ Timer {
 
     function rejouer(nom) {
         if (!monde || !passages || !passages.libre || !monde.sol.libre || monde.animee || farces.enCours.length || farces.enVol) return
-        if (nom.startsWith("farce-")) farces.farceur((0.3 + Math.random() * 0.4) * farces.width, farces.height * 0.95, nom.slice(6), true)
+        if (nom === "etoiles") etoiles.lancer()
+        else if (nom.startsWith("farce-")) farces.farceur((0.3 + Math.random() * 0.4) * farces.width, farces.height * 0.95, nom.slice(6), true)
         else if (nom === "cadeau") farces.lacher(farces.width * 0.45, -80 * Theme.u)
         else if (nom === "cheminee") monde.visite("pere_noel")
         else if (nom === "livraison") monde.visite("lutin")
@@ -38,6 +40,7 @@ Timer {
     }
     function jouer() {
         const festival = niveau === 4, hasard = Math.random()
+        if (hasard > 0.85) { etoiles.lancer(); if (!festival) return }
         if (!monde || !passages) return
         if (festival && hasard < 0.25 && farces.enCours.length < 2) { farces.lacher((0.15 + Math.random() * 0.7) * farces.width, -80 * Theme.u); return }
         if (farces.enCours.length === 0 && !festival && Math.random() < 0.08) { farces.farceur((0.3 + Math.random() * 0.4) * farces.width, farces.height * 0.95, "", true); return }

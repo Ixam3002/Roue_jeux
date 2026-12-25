@@ -65,6 +65,7 @@ Numero {
                 pose.teteZ = -46 + (boum ? -52 * b : inspire * 62); pose.gueule = boum ? b : inspire * 0.7; pose.tangage = 50 + (boum ? -30 * b : inspire * 9); pose.teteY = -8
                 corps.yeux = boum ? 0.1 + 1.3 * T.doux(depuis, 3.3, 3.6) : 1 - inspire * 0.92
                 if (boum && !vol) {
+                    sol.son("eternuement")
                     const n = nez.scenePosition
                     for (let i = 0; i < 34; i++) sol.gerbe.lancer(n.x, n.y, n.z, (Math.random() - 0.2) * 330 * sens, 60 + Math.random() * 190, 160 + Math.random() * 330, 5 + Math.random() * 9)
                     const o = pingouin.scenePosition

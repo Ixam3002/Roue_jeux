@@ -14,6 +14,7 @@ Numero {
     property real fuite: 0
 
     function balle(de, a, duree, r, effet) { balles.push({ de: de, a: a, t: 0, d: duree, r: r, effet: effet, h: 60 + r * 3 }) }
+    function touche(n, x, y, z, force, r) { sol.gerbe.eclater(n, x, y, z, force, r); sol.son("boule_neige") }
     function a_(instant, n, action) { if (etape === n && t >= instant) { etape++; action() } }
     function avancer(dt) {
         t += dt
@@ -61,9 +62,9 @@ Numero {
 
         const main = [xa, 74, za], bouge = [xb, 70, zb]
         a_(1.15, 0, () => sol.gerbe.eclater(16, B[0], 0, B[1], 170, 11))
-        a_(3.22, 1, () => balle(main, [B[0] + 26, 22, B[1] - 60], 0.62, 6, () => sol.gerbe.eclater(7, B[0] + 26, 0, B[1] - 60, 110, 7)))
-        a_(4.94, 2, () => balle(bouge, [A[0], 82, A[1]], 0.42, 6.5, () => sol.gerbe.eclater(11, A[0], 70, A[1] + 8, 150, 7)))
-        a_(11.05, 3, () => balle([A[0], 132, A[1]], [B[0], 40, B[1]], 0.72, 21, () => { sol.gerbe.eclater(26, B[0], 24, B[1], 230, 15); muret.visible = false }))
+        a_(3.22, 1, () => balle(main, [B[0] + 26, 22, B[1] - 60], 0.62, 6, () => touche(7, B[0] + 26, 0, B[1] - 60, 110, 7)))
+        a_(4.94, 2, () => balle(bouge, [A[0], 82, A[1]], 0.42, 6.5, () => touche(11, A[0], 70, A[1] + 8, 150, 7)))
+        a_(11.05, 3, () => balle([A[0], 132, A[1]], [B[0], 40, B[1]], 0.72, 21, () => { touche(26, B[0], 24, B[1], 230, 15); muret.visible = false }))
         a_(14.52, 4, () => balle(bouge, [A[0], 250, 1500], 0.75, 7.5, () => sol.ecran()))     // ratée… pour l'écran
         for (const b of balles) b.t += dt
         balles.filter(b => b.t >= b.d).forEach(b => b.effet())

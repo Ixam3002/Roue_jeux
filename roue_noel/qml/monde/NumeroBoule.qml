@@ -50,7 +50,7 @@ Numero {
             lutin.joue("chute", "peur")
             if (Math.random() < dt * 34) sol.gerbe.projeter(1, s.x - dx * r, y, s.z - dz * r, -dx, -dz, 120, 130, 9)
             if (d >= route.longueur - 4) {      // BOUM
-                passer("boum"); boule.visible = false
+                sol.son("boule_neige"); passer("boum"); boule.visible = false
                 sol.gerbe.eclater(30, s.x, y + 25, s.z, 250, 21); sol.gerbe.projeter(16, s.x, y + 30, s.z, 0, 1, 330, 210, 17)
             }
         } else {

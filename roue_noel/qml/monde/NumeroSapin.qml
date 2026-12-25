@@ -15,6 +15,7 @@ Numero {
     property real retard: 0
     property bool plante: false
     property bool tombe: false
+    property bool monte: false
 
     function placer(o, x, y, z, cap, rx = 0, rz = 0) { o.position = Qt.vector3d(x, y, z); o.eulerRotation = Qt.vector3d(rx, cap, rz) }
     function avancer(dt) {
@@ -40,6 +41,7 @@ Numero {
         // --- plantation ---
         const z = 350, dresse = Trajet.doux(t, 0.3, 1.3)
         const secousse = t > 1.3 && t < 1.7 ? Math.sin(t * 60) * 3 * (1.7 - t) : 0
+        if (!monte && t > 2.6) { monte = true; sol.son("saut") }
         if (!plante && t > 1.25) { plante = true; sol.gerbe.eclater(18, cx, 0, z - 20, 190, 12) }
         // --- c monte sur les épaules de b ; a tient le sapin de l'autre côté… et pousse un peu trop ---
         const k = e / 0.56, h = 78, m1 = Trajet.doux(t, 1.4, 2.3), m2 = Trajet.doux(t, 2.6, 3.2), tangue = Math.sin(t * 3.7) * Trajet.doux(t, 3.0, 4.6)
@@ -60,7 +62,7 @@ Numero {
             else if (t < 6.1) c.joue("porteHaut", "effort"); else c.joue(t < 7.3 ? "danse" : "chute", t < 7.3 ? "joie" : "peur")
         } else if (sortie === 0) {              // tout s'écroule
             for (const o of [b, c]) { o.joue("chute", "peur"); placer(o, o.x + 50 * sens * dt, Math.max(8, o.y - 260 * dt), o.z + 20 * dt, o.eulerRotation.y, -80 * Trajet.doux(t, 7.75, 8.3)) }
-            if (!tombe && t > 8.5) { tombe = true; sol.gerbe.eclater(34, cx - 60 * sens, 6, z + 16, 270, 16) }
+            if (!tombe && t > 8.5) { tombe = true; sol.son("casse"); sol.gerbe.eclater(34, cx - 60 * sens, 6, z + 16, 270, 16) }
         }
         // --- le sapin tombe sur eux, puis se relève sur leurs jambes ; a court derrière ---
         const releve = Trajet.doux(t, 10.4, 11.3)

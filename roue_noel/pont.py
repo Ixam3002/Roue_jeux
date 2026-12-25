@@ -190,6 +190,10 @@ class Pont(QObject):
     def jouerSon(self, nom):
         sons.jouer_effet(nom)
 
+    @Slot(str)
+    def arreterSon(self, nom):
+        sons.arreter_effet(nom)
+
     @Slot(bool, float, float)
     def reglerSon(self, actif, musique, effets):
         sons.set_volumes(musique, effets)
