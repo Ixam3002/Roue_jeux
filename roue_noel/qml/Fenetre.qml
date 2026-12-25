@@ -5,7 +5,12 @@ FocusScope {
     id: fenetre
 
     required property var f
-    readonly property real maxCarte: Math.min(Theme.portrait ? 840 * Theme.u : 880 * Theme.u, width - 24 * Theme.u)
+    property rect zoneEnigme                // place du panneau de l'énigme à l'écran
+    readonly property bool aCote: (f.enigme ?? false) && zoneEnigme.width > 0
+    readonly property bool gauche: aCote && !Theme.portrait     // à gauche de l'énigme ; en portrait, au-dessus
+    readonly property real largeurLibre: gauche ? zoneEnigme.x : width
+    readonly property real basLibre: aCote && Theme.portrait ? zoneEnigme.y - 24 * Theme.u : height
+    readonly property real maxCarte: Math.min(880 * Theme.u, largeurLibre - 44 * Theme.u)
 
     function repondre(reponse) { pont.repondre(f.numero, reponse) }
 
@@ -13,10 +18,15 @@ FocusScope {
     focus: true
     Keys.onEscapePressed: pont.annuler(f.numero)
 
-    Rectangle {
+    Item {              // voile sombre, percé à l'endroit de l'énigme
         id: voile
         anchors.fill: parent
-        color: "#B0050B1C"
+        readonly property rect trou: fenetre.aCote ? fenetre.zoneEnigme : Qt.rect(0, 0, 0, 0)
+        component Ombre: Rectangle { color: "#B0050B1C" }
+        Ombre { width: parent.width; height: voile.trou.y }
+        Ombre { y: voile.trou.y; width: voile.trou.x; height: voile.trou.height }
+        Ombre { x: voile.trou.x + voile.trou.width; y: voile.trou.y; width: parent.width - x; height: voile.trou.height }
+        Ombre { y: voile.trou.y + voile.trou.height; width: parent.width; height: parent.height - y }
         MouseArea { anchors.fill: parent; hoverEnabled: true; preventStealing: true; onWheel: w => { w.accepted = true }
         Moufle { active: false } }
         NumberAnimation on opacity { from: 0; to: 1; duration: 220 }
@@ -26,8 +36,8 @@ FocusScope {
         id: carte
         width: fenetre.maxCarte
         height: colonne.height + 60 * Theme.u
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(tete.height - 8 * Theme.u, (parent.height - height + tete.height * 0.6) / 2)
+        x: (fenetre.largeurLibre - width) / 2
+        y: Math.max(tete.height - 8 * Theme.u, (fenetre.basLibre - height + tete.height * 0.6) / 2)
         bord: Theme.or
 
         transform: Rotation {
@@ -46,7 +56,7 @@ FocusScope {
             readonly property bool large: ["traineau", "troupeau"].includes(modele)
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.top; bottomMargin: (large ? -26 : -14) * Theme.u }
             modele: ({ renne: "renne", bonhomme: "bonhomme_neige" })[fenetre.f.image] ?? fenetre.f.image ?? "cadeau"
-            width: (large ? 460 : 210) * Theme.u; height: 170 * Theme.u
+            width: (large ? 460 : 210) * Theme.u; height: (fenetre.aCote && Theme.portrait ? 115 : 170) * Theme.u
             visible: !Theme.logiciel
         }
         Column {
@@ -57,7 +67,7 @@ FocusScope {
             Texte { width: parent.width; text: fenetre.f.titre; font.family: Theme.titre; taille: 46; color: Theme.or }
             Flickable {
                 id: defilement
-                readonly property real place: fenetre.height - tete.height - contenu.height - 190 * Theme.u
+                readonly property real place: fenetre.basLibre - tete.height - contenu.height - 150 * Theme.u
                 visible: enonce.text.length > 0
                 width: parent.width; height: Math.min(enonce.height, Math.max(60 * Theme.u, place))
                 contentHeight: enonce.height; clip: contentHeight > height

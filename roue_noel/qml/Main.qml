@@ -5,6 +5,8 @@ Item {
     id: racine
 
     property bool anime: true
+    readonly property bool animationEnCours: farces.enVol || nbFarces > 0 || (passages.item !== null && !passages.libre) || (decor.monde?.animee ?? false)
+    readonly property bool reglagesOuverts: reglages.active
     readonly property int nbFarces: farces.enCours.length
     readonly property bool enJeu: pont.jeu.genre !== undefined
     readonly property bool fenetreOuverte: pont.fenetre.numero !== undefined
@@ -25,6 +27,7 @@ Item {
     // pour les captures et les tests
     function lancerFigurant(nom, depart) { if (passages.item) passages.item.lancer(nom, depart) }
     function lancerFarce(genre) { farces.farceur(width / 2, height, genre) }
+    function ouvrirReglages() { reglages.active = true }
     function lancerScene(nom) { const m = decor.monde; if (m) { if (nom === "fenetre") m.fenetre(1); else m.visite(nom) } }
 
     Decor { id: decor; anchors.fill: parent; voulue: pont.enPartie ? (pont.manche - 1) % 3 : 0 }
@@ -67,23 +70,22 @@ Item {
     }
 
     // Les figurants passent devant les panneaux, et laissent passer les clics.
-    Loader {
-        id: passages
+    component Piste: Loader {
+        id: piste
         anchors.fill: parent
-        Component.onCompleted: if (!Theme.logiciel) source = "monde/Passages.qml"
-        Connections { target: passages.item; function onCadeauLache(x, y) { farces.lacher(x, y) } }
+        readonly property bool libre: status === Loader.Ready && item.numero === ""
+        Connections { target: piste.item; function onCadeauLache(x, y) { farces.lacher(x, y) } }
     }
-    MouseArea { anchors.fill: parent; onPressed: mouse => { if (passages.item) passages.item.toucher(mouse.x, mouse.y); mouse.accepted = false } }
-    Timer {         // un numéro à la fois, puis une longue pause
-        property var programme: []
-        interval: 20000; running: racine.calme; repeat: true
-        onTriggered: {
-            interval = 75000 + Math.random() * 60000
-            if (!passages.item || !decor.monde) return
-            if (Math.random() < 0.45) { decor.monde.scene(); return }        // une petite scène chez les habitants
-            if (programme.length === 0) programme = Object.keys(passages.item.numeros).sort(() => Math.random() - 0.5)
-            passages.item.lancer(Math.random() < 0.25 ? "traineau" : programme.pop())
-        }
+    Piste { id: passages; source: Theme.logiciel ? "" : "monde/Passages.qml" }
+    Piste { id: passagesBis; source: Theme.logiciel || pont.animations < 4 ? "" : "monde/Passages.qml" }     // festival : deux numéros à la fois
+    PointHandler {      // simple observateur (une MouseArea ici cacherait les curseurs et prendrait les clics)
+        onActiveChanged: if (active) for (const p of [passages, passagesBis]) if (p.item) p.item.toucher(point.position.x, point.position.y)
+    }
+    Animateur {
+        actif: racine.calme
+        pistes: [passages, passagesBis]
+        monde: decor.monde
+        farces: farces
     }
     Farces { id: farces; anchors.fill: parent; scores: scores; enigme: enigme; roue: roue; titre: titre; permis: racine.calme }
 
@@ -108,11 +110,13 @@ Item {
     Loader { id: reglages; active: false; anchors { right: parent.right; top: outils.bottom; margins: 16 * Theme.u } sourceComponent: Reglages { onFerme: reglages.active = false } }
 
     Component.onCompleted: { pont.habiller(racine, false); suivreJeu(); suivreFenetre() }
-    function suivreJeu() { if (pont.jeu.genre !== undefined) dernierJeu = pont.jeu; reprendreFocus() }
+    function suivreJeu() { if (pont.jeu.genre !== undefined) { dernierJeu = pont.jeu; reglages.active = false } reprendreFocus() }
     function suivreFenetre() {
         const f = pont.fenetre
+        if (f.numero !== undefined) reglages.active = false       // le menu cacherait l'énigme
         if (f.numero === undefined) fenetre.source = ""
-        else fenetre.setSource(({ accueil: "Accueil", tirage: "Tirage" }[f.genre] ?? "Fenetre") + ".qml", { f: f })
+        else if (f.genre === "accueil" || f.genre === "tirage") fenetre.setSource(f.genre === "accueil" ? "Accueil.qml" : "Tirage.qml", { f: f })
+        else fenetre.setSource("Fenetre.qml", { f: f, zoneEnigme: Qt.binding(() => pont.enPartie ? Qt.rect(enigme.x - 6 * Theme.u, enigme.y - 24 * Theme.u, enigme.width + 12 * Theme.u, enigme.height + 30 * Theme.u) : Qt.rect(0, 0, 0, 0)) })
         reprendreFocus()
     }
     function reprendreFocus() {

@@ -37,6 +37,8 @@ class FenetrePrincipale(QQuickView):
         self.engine().addImageProvider("noel", self.images)
         self.rootContext().setContextProperty("pont", pont)
         pont.pleinEcranDemande.connect(self.passer_plein_ecran)
+        pont.definir_animations(preferences.lire()["animations"])
+        pont.animationsReglees.connect(lambda niveau: preferences.modifier(animations=niveau))
         self.visibilityChanged.connect(
             lambda visibilite: pont.signaler_ecran(visibilite == QWindow.Visibility.FullScreen))
         self.closing.connect(lambda _evenement: pont.fermer())
@@ -54,4 +56,4 @@ class FenetrePrincipale(QQuickView):
 
     def passer_plein_ecran(self, plein: bool) -> None:
         self.afficher(plein)
-        preferences.ecrire({"plein_ecran": plein})
+        preferences.modifier(plein_ecran=plein)

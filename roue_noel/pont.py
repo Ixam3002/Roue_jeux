@@ -34,6 +34,7 @@ class Pont(QObject):
     sonChange = Signal()
     fete = Signal(int)                  # confettis : 1 (un peu) ou 2 (beaucoup)
     ecranChange = Signal()
+    animationsChange = Signal()
 
     # demandes de l'utilisateur, écoutées par l'interface Python
     rouePressee = Signal()
@@ -41,6 +42,7 @@ class Pont(QObject):
     propositionDemandee = Signal()
     boutonJeu = Signal(str)
     pleinEcranDemande = Signal(bool)
+    animationsReglees = Signal(int)     # choix fait dans les réglages (à mémoriser)
 
     SIGNAUX = {
         "enPartie": "partieChangee", "joueurs": "partieChangee", "manche": "partieChangee",
@@ -67,6 +69,8 @@ class Pont(QObject):
         self.curseurs = None                    # {cliquable: QCursor}
         self.sans_3d = False
         self.plein_ecran = False
+        self.niveau_animations = 2
+        self.demonstration = ""                 # --animation NOM : la seule animation à jouer, en boucle
 
     # ---------- état lu par le QML ----------
 
@@ -89,6 +93,8 @@ class Pont(QObject):
                        notify=fenetreChangee)
     logiciel = Property(bool, lambda self: self.sans_3d, constant=True)
     pleinEcran = Property(bool, lambda self: self.plein_ecran, notify=ecranChange)
+    demo = Property(str, lambda self: self.demonstration, constant=True)
+    animations = Property(int, lambda self: self.niveau_animations, notify=animationsChange)
     sonActif = Property(bool, lambda self: sons.actif, notify=sonChange)
     volumeMusique = Property(float, lambda self: sons.volume_musique, notify=sonChange)
     volumeEffets = Property(float, lambda self: sons.volume_effets, notify=sonChange)
@@ -194,6 +200,18 @@ class Pont(QObject):
             else:
                 sons.arreter_musique()
         self.sonChange.emit()
+
+    @Slot(int)
+    def reglerAnimations(self, niveau):
+        self.definir_animations(niveau)
+        self.animationsReglees.emit(self.niveau_animations)
+
+    def definir_animations(self, niveau: int) -> None:
+        """0 aucune, 1 rares, 2 normales, 3 fréquentes, 4 festival."""
+        niveau = max(0, min(int(niveau), 4))
+        if niveau != self.niveau_animations:
+            self.niveau_animations = niveau
+            self.animationsChange.emit()
 
     @Slot()
     def basculerPleinEcran(self):

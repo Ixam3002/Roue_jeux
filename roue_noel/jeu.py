@@ -35,11 +35,12 @@ def _compteurs_initiaux(cases: list[str]) -> dict[str, int]:
 
 class Jeu:
     def __init__(self, noms_joueurs=None, etat=None, historique=None,
-                 fichier_sauvegarde=sauvegarde.FICHIER, manche=1, score_depart=0):
+                 fichier_sauvegarde=sauvegarde.FICHIER, manche=1, score_depart=0,
+                 tirage=True):
         """Nouvelle partie (`noms_joueurs`) ou partie reprise (`etat`, lu par sauvegarde.lire).
 
         `manche` et `score_depart` servent à tester : on démarre directement à la manche voulue.
-        `fichier_sauvegarde=None` désactive la sauvegarde."""
+        `fichier_sauvegarde=None` désactive la sauvegarde, `tirage=False` saute l'ordre de passage."""
         self.fichier_sauvegarde = fichier_sauvegarde
         self.historique = historique or Historique()
         self.banque_enigmes = enigmes.charger()
@@ -73,7 +74,7 @@ class Jeu:
                                       self.interface.actualiser_scores, self.historique)
         self.interface.lier_gestion_actions(self.actions)
 
-        if not etat and manche == 1:
+        if not etat and manche == 1 and tirage:
             self._annoncer_ordre_joueurs()
         sons.jouer_effet("debut_manche")
         self._annoncer_tour()
@@ -160,7 +161,7 @@ class Jeu:
 
                 if lettre and Dialogue.oui_non("Proposition",
                         f"{joueur.nom}, veux-tu faire une proposition pour la phrase ?\n"
-                        f"(sans réponse, ce sera « non »)", "lutin", delai=DELAI_PROPOSITION):
+                        f"(sans réponse, ce sera « non »)", "lutin", delai=DELAI_PROPOSITION, enigme=True):
                     if self.proposer_reponse():
                         return              # manche gagnée : tout est déjà remis à zéro
             self.tour_suivant()
@@ -201,7 +202,7 @@ class Jeu:
             return False
         joueur = self.gestion_joueurs.actuel
         reponse = Dialogue.saisie("La devinette",
-                                  f"{joueur.nom}, quelle est la phrase ?", "lutin")
+                                  f"{joueur.nom}, quelle est la phrase ?", "lutin", enigme=True)
         if reponse is None or not meme_phrase(reponse, self.enigme.phrase):
             motif = "Proposition annulée." if reponse is None else "La réponse n'est pas correcte."
             joueur.retirer_points(PENALITE_ENIGME)

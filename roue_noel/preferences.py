@@ -8,7 +8,7 @@ from pathlib import Path
 from roue_noel.chemins import RACINE
 
 FICHIER = RACINE / "preferences.json"
-DEFAUT = {"plein_ecran": True}
+DEFAUT = {"plein_ecran": True, "animations": 2}
 
 
 def lire(fichier: Path = FICHIER) -> dict:
@@ -20,8 +20,9 @@ def lire(fichier: Path = FICHIER) -> dict:
             for cle, valeur in DEFAUT.items()}
 
 
-def ecrire(preferences: dict, fichier: Path = FICHIER) -> None:
+def modifier(fichier: Path = FICHIER, **choix) -> None:
+    """Change une ou plusieurs préférences, sans toucher aux autres."""
     try:
-        Path(fichier).write_text(json.dumps(preferences, indent=1), encoding="utf-8")
+        Path(fichier).write_text(json.dumps({**lire(fichier), **choix}, indent=1), encoding="utf-8")
     except OSError:
         pass            # tant pis : on retrouvera le réglage par défaut

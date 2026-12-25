@@ -15,6 +15,8 @@ Item {
 
     readonly property var rires: ["Hi hi hi !", "Pas vu, pas pris !", "C'était déjà cassé !", "Joyeux bazar !", "Hé hé hé…"]
 
+    property int colis: 0               // cadeaux en train de tomber
+    readonly property bool enVol: colis > 0
     function lacher(x, y) { cadeau.createObject(farces, { x: x, depart: y }) }
 
     function choisir() {                // une farce possible, ou "" s'il n'y en a pas
@@ -26,7 +28,7 @@ Item {
     }
     function farceur(x, y, genre = "") {
         const g = genre || choisir()
-        if (!g || !permis) return null
+        if (!g || !permis || g === "lettre" && !enigme.lettresVisibles().length) return null
         enCours = enCours.concat([g])
         return lutin.createObject(farces, { x: x, y: y, genre: g })
     }
@@ -38,6 +40,8 @@ Item {
         Item {
             id: colis
             property real depart: 0
+            Component.onCompleted: farces.colis++
+            Component.onDestruction: farces.colis--
             readonly property real arrivee: farces.height - 120 * Theme.u
             Figure {
                 id: boite

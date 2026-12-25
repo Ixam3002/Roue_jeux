@@ -37,10 +37,12 @@ class Dialogue:
     """Une fenêtre qui attend une réponse du joueur."""
 
     @staticmethod
-    def choix(titre, texte, options, image="lapin", delai=0, defaut=None):
+    def choix(titre, texte, options, image="lapin", delai=0, defaut=None, enigme=False):
         """options = [(libellé, valeur[, couleur]), …]. Renvoie la valeur choisie, ou None (Échap).
-        Avec `delai` (secondes), `defaut` est choisi tout seul à la fin du compte à rebours."""
-        reponse = _demander("choix", titre, texte, image, boutons=_boutons(options), delai=delai)
+        Avec `delai` (secondes), `defaut` est choisi tout seul à la fin du compte à rebours.
+        `enigme` : la fenêtre se met de côté pour laisser l'énigme visible."""
+        reponse = _demander("choix", titre, texte, image, boutons=_boutons(options), delai=delai,
+                            enigme=enigme)
         if reponse is None:
             return None
         if reponse.get("delai"):
@@ -48,15 +50,15 @@ class Dialogue:
         return options[int(reponse["bouton"])][1]
 
     @staticmethod
-    def oui_non(titre, texte, image="cadeau", delai=0):
+    def oui_non(titre, texte, image="cadeau", delai=0, enigme=False):
         """Oui / Non. Avec `delai`, « Non » est choisi automatiquement à la fin."""
         return bool(Dialogue.choix(titre, texte, [("Oui !", True), ("Non", False)], image,
-                                   delai=delai, defaut=False))
+                                   delai=delai, defaut=False, enigme=enigme))
 
     @staticmethod
-    def saisie(titre, texte, image="bonhomme"):
+    def saisie(titre, texte, image="bonhomme", enigme=False):
         """Renvoie le texte tapé, ou None si le joueur annule."""
-        reponse = _demander("saisie", titre, texte, image,
+        reponse = _demander("saisie", titre, texte, image, enigme=enigme,
                             boutons=_boutons([("Valider", True), ("Annuler", None, GRIS)]))
         return str(reponse["texte"]) if reponse and int(reponse["bouton"]) == 0 else None
 
@@ -78,7 +80,7 @@ class Dialogue:
     @staticmethod
     def lettre(titre, texte, voyelle_autorisee, proposees=(), image="lapin"):
         """Alphabet cliquable (ou au clavier). Renvoie la lettre en minuscule, ou None."""
-        reponse = _demander("lettre", titre, texte, image, voyelles=bool(voyelle_autorisee),
+        reponse = _demander("lettre", titre, texte, image, enigme=True, voyelles=bool(voyelle_autorisee),
                             proposees=[p.upper() for p in proposees])
         return str(reponse["lettre"]).lower() if reponse else None
 
