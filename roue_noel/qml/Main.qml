@@ -5,7 +5,7 @@ Item {
     id: racine
 
     property bool anime: true
-    readonly property bool animationEnCours: farces.enVol || nbFarces > 0 || (passages.item !== null && !passages.libre) || (decor.monde?.animee ?? false)
+    readonly property bool animationEnCours: farces.enVol || nbFarces > 0 || !(passages.item?.libre ?? true) || !(decor.monde?.sol.libre ?? true) || (decor.monde?.animee ?? false)
     readonly property bool reglagesOuverts: reglages.active
     readonly property int nbFarces: farces.enCours.length
     readonly property bool enJeu: pont.jeu.genre !== undefined
@@ -25,9 +25,14 @@ Item {
     Keys.onReleased: e => { if (e.key === Qt.Key_Space && !e.isAutoRepeat) pont.relacherRoue() }
 
     // pour les captures et les tests
-    function lancerFigurant(nom, depart) { if (passages.item) passages.item.lancer(nom, depart) }
+    function lancerFigurant(nom, secondes) { if (nom === "traineau") { if (passages.item) passages.item.lancer(nom, secondes) } else if (decor.monde) decor.monde.sol.lancer(nom, secondes) }
     function lancerFarce(genre) { farces.farceur(width / 2, height, genre) }
     function ouvrirReglages() { reglages.active = true }
+    function simulerNumero(nom) {           // joue un numéro en accéléré ; renvoie vrai s'il se termine
+        if (nom === "traineau") { passages.item.lancer(nom, 60); return passages.item.libre }
+        decor.monde.sol.lancer(nom, 90)
+        return decor.monde.sol.libre
+    }
     function lancerScene(nom) { const m = decor.monde; if (m) { if (nom === "fenetre") m.fenetre(1); else m.visite(nom) } }
 
     Decor { id: decor; anchors.fill: parent; voulue: pont.enPartie ? (pont.manche - 1) % 3 : 0 }
@@ -69,24 +74,20 @@ Item {
         }
     }
 
-    // Les figurants passent devant les panneaux, et laissent passer les clics.
-    component Piste: Loader {
-        id: piste
+    // Le traîneau passe devant les panneaux ; les autres numéros se jouent dans le décor (Sol.qml).
+    Loader {
+        id: passages
         anchors.fill: parent
-        readonly property bool libre: status === Loader.Ready && item.numero === ""
-        Connections { target: piste.item; function onCadeauLache(x, y) { farces.lacher(x, y) } }
+        source: Theme.logiciel ? "" : "monde/Passages.qml"
+        Connections { target: passages.item; function onCadeauLache(x, y) { farces.lacher(x, y) } }
     }
-    Piste { id: passages; source: Theme.logiciel ? "" : "monde/Passages.qml" }
-    Piste { id: passagesBis; source: Theme.logiciel || pont.animations < 4 ? "" : "monde/Passages.qml" }     // festival : deux numéros à la fois
     PointHandler {      // simple observateur (une MouseArea ici cacherait les curseurs et prendrait les clics)
-        onActiveChanged: if (active) for (const p of [passages, passagesBis]) if (p.item) p.item.toucher(point.position.x, point.position.y)
+        onActiveChanged: if (active) {
+            if (passages.item) passages.item.toucher(point.position.x, point.position.y)
+            if (decor.monde) decor.monde.toucher(point.position.x, point.position.y)
+        }
     }
-    Animateur {
-        actif: racine.calme
-        pistes: [passages, passagesBis]
-        monde: decor.monde
-        farces: farces
-    }
+    Animateur { actif: racine.calme; passages: passages.item; monde: decor.monde; farces: farces }
     Farces { id: farces; anchors.fill: parent; scores: scores; enigme: enigme; roue: roue; titre: titre; permis: racine.calme }
 
     Row {

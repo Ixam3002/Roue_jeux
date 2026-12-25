@@ -6,7 +6,7 @@ import QtQuick
 Timer {
     id: animateur
     property bool actif: true
-    property var pistes: []             // les couches de figurants (Passages.qml)
+    property var passages: null         // le traîneau, devant les panneaux (Passages.qml)
     property var monde: null
     property var farces: null
     property var programme: []
@@ -27,25 +27,24 @@ Timer {
     }
 
     function rejouer(nom) {
-        const piste = pistes[0]
-        if (!monde || !piste.libre || monde.animee || farces.enCours.length || farces.enVol) return
+        if (!monde || !passages || !passages.libre || !monde.sol.libre || monde.animee || farces.enCours.length || farces.enVol) return
         if (nom.startsWith("farce-")) farces.farceur(farces.width * 0.5, farces.height - 120 * Theme.u, nom.slice(6))
         else if (nom === "cadeau") farces.lacher(farces.width * 0.45, -80 * Theme.u)
         else if (nom === "cheminee") monde.visite("pere_noel")
         else if (nom === "livraison") monde.visite("lutin")
         else if (nom === "fenetre") monde.fenetre()
-        else piste.item.lancer(nom)
+        else if (nom === "traineau") passages.lancer(nom)
+        else monde.sol.lancer(nom)
     }
     function jouer() {
         const festival = niveau === 4, hasard = Math.random()
-        if (!monde) return
+        if (!monde || !passages) return
         if (festival && hasard < 0.25 && farces.enCours.length < 2) { farces.lacher((0.15 + Math.random() * 0.7) * farces.width, -80 * Theme.u); return }
-        if (hasard < 0.45 && monde.scene() !== "") return           // une petite scène chez les habitants
-        const piste = pistes.find(p => p.libre)
-        if (!piste) return
-        if (programme.length === 0) programme = Object.keys(piste.item.numeros).sort(() => Math.random() - 0.5)
-        const deja = pistes.filter(p => p.item).map(p => p.item.numero)
-        const choix = Math.random() < 0.25 ? "traineau" : programme.pop()
-        if (!deja.includes(choix)) piste.item.lancer(choix)
+        if (passages.libre && Math.random() < 0.2) { passages.lancer("traineau"); return }
+        // une seule chose à la fois au sol : une scène chez les habitants, ou un numéro
+        if (!monde.sol.libre || monde.occupe) { if (festival && passages.libre) passages.lancer("traineau"); return }
+        if (hasard < 0.35 && monde.scene() !== "") return
+        if (programme.length === 0) programme = Object.keys(monde.sol.numeros).sort(() => Math.random() - 0.5)
+        monde.sol.lancer(programme.pop())
     }
 }

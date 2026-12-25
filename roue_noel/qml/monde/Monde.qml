@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick3D
+import "trajet.js" as Trajet
 
 // Décor 3D de la manche : village, banquise ou royaume des bonbons, et la vie qui s'y passe.
 View3D {
@@ -13,6 +14,8 @@ View3D {
         { sol: "#EBB9CC", brume: "#C77DAE", mont: "#A867A3", sapin: "#6FAE8D", colline: "#DDA3BF" }][ambiance]
     readonly property real e: 0.56              // échelle des habitants
     readonly property var batiments: [maisons, igloos, epices][ambiance]
+    readonly property var collines: [[-1500, -1500, 900, 230], [300, -1900, 1300, 260], [1700, -1500, 1000, 250], [-400, -1200, 700, 120]]
+    readonly property alias sol: sol
     property bool occupe: false
     readonly property bool animee: occupe || apparition.running
     property real temps: 0                      // horloge du décor : 25 images/s suffisent au repos
@@ -21,6 +24,11 @@ View3D {
 
     function largeur(z) { return 2 * Math.tan(15 * Math.PI / 180) * (2400 - z) * width / Math.max(1, height) }
     function px(f, z) { return (f - 0.5) * largeur(z) }
+
+    function toucher(x, y) {                    // clic près d'un figurant : il sursaute
+        const p = sol.toucher(q => monde.mapFrom3DScene(q))
+        if (p && Math.abs(p.x - x) < height * 0.1 && Math.abs(p.y - y) < height * 0.1) sol.bousculer()
+    }
 
     // --- petites scènes ---
     function scene() {
@@ -56,7 +64,7 @@ View3D {
 
     Model { source: "#Rectangle"; eulerRotation.x: -90; z: -1500; scale: Qt.vector3d(160, 80, 1); materials: PrincipledMaterial { baseColor: monde.pal.sol; roughness: 0.95; specularAmount: 0.1 } }
     Repeater3D {    // collines
-        model: [[-1500, -1500, 900, 230], [300, -1900, 1300, 260], [1700, -1500, 1000, 250], [-400, -1200, 700, 120]]
+        model: monde.collines
         Boule { required property var modelData; x: modelData[0]; z: modelData[1]; y: -60; rx: modelData[2]; ry: modelData[3]; rz: 500; castsShadows: false; teinte: monde.pal.colline }
     }
     Repeater3D {    // montagnes
@@ -73,7 +81,8 @@ View3D {
         SapinNeige {
             required property int index
             readonly property real f: (index * 0.618) % 1
-            z: -480 - (index % 5) * 170; x: monde.px(f * 1.1 - 0.05, z); y: -8
+            z: -480 - (index % 5) * 170; x: monde.px(f * 1.1 - 0.05, z); y: sol.hauteur(x, z) - 10
+            visible: !Trajet.surLaPiste(x, z, 135)          // la piste reste dégagée
             readonly property real s: 0.62 + (index * 37 % 10) / 26
             scale: Qt.vector3d(s, s, s); vert: monde.pal.sapin
         }
@@ -98,7 +107,7 @@ View3D {
         Igloo { required property var modelData; z: 0; x: monde.px(modelData[0], z); scale: Qt.vector3d(modelData[1], modelData[1], modelData[1]) }
     }
     Boule { visible: monde.ambiance === 1; x: monde.px(0.665, 130); z: 130; y: -1; rx: 150; ry: 4; rz: 50; teinte: "#3E9CC0"; poli: 1 }
-    Repeater3D { model: monde.ambiance === 1 ? [[0.625, 200, 0.42], [0.7, 200, 0.36], [0.47, 180, 0.4]] : 0
+    Repeater3D { model: monde.ambiance === 1 ? [[0.625, 200, 0.42], [0.7, 200, 0.36], [0.3, 190, 0.4]] : 0
         Perso { required property var modelData; required property int index; z: modelData[1]; x: monde.px(modelData[0], z); scale: Qt.vector3d(modelData[2], modelData[2], modelData[2]); eulerRotation.y: [30, -30, 0][index]; vivant: false; t: monde.temps + index; espece: "pingouin"; habille: false; echarpe: ["#C22A3A", "#2F5FA8", "#D9A441"][index] } }
     // --- manche 3 : le royaume des bonbons ---
     Repeater3D {
@@ -109,7 +118,7 @@ View3D {
     }
     Repeater3D { model: monde.ambiance === 2 ? [[0.15, 40, 0.7, "#D96C7B"], [0.475, -20, 0.72, "#7DB99A"], [0.565, -40, 0.8, "#8FB0DD"], [0.75, -60, 0.74, "#E3B04F"], [0.955, 0, 0.86, "#B08BC9"]] : 0
         Friandise { required property var modelData; z: modelData[1]; x: monde.px(modelData[0], z); scale: Qt.vector3d(modelData[2], modelData[2], modelData[2]); teinte: modelData[3] } }
-    Repeater3D { model: monde.ambiance === 2 ? [0.22, 0.52, 0.6, 0.76, 0.945] : 0
+    Repeater3D { model: monde.ambiance === 2 ? [0.22, 0.6, 0.76, 0.945] : 0
         Friandise { required property real modelData; required property int index; canne: true; z: 130; x: monde.px(modelData, z); scale: Qt.vector3d(0.5, 0.5, 0.5); eulerRotation.z: index % 2 ? 6 : -6 } }
     Repeater3D { model: monde.ambiance === 2 ? 14 : 0
         Boule { required property int index; z: 90 + (index % 3) * 40; x: monde.px((index * 0.618) % 1, z); y: 6; r: 13 + index * 7 % 9; poli: 0.6; teinte: ["#E58C9B", "#8FB0DD", "#9CCBA9", "#F0C860", "#B08BC9"][index % 5] } }
@@ -118,6 +127,8 @@ View3D {
         z: 190; x: monde.px(0.565, z); visible: monde.ambiance !== 1
         scale: Qt.vector3d(0.5, 0.5, 0.5); vivant: false; t: monde.temps; espece: "bonhomme_neige"; habille: false; bonnet: "#2E7D55"; echarpe: "#C22A3A"; posture: "coucou"
     }
+
+    Sol { id: sol; collines: monde.collines; teinteTraces: Qt.darker(monde.pal.sol, 1.16); onSon: nom => pont.jouerSon(nom) }
 
     // --- le visiteur ---
     Perso {
@@ -184,7 +195,7 @@ View3D {
         PauseAnimation { duration: 5000 }
         NumberAnimation { target: apparition.cible; property: monde.ambiance === 1 ? "porte" : "occupant"; to: 0; duration: 500 }
     }
-    onAmbianceChanged: { trajet.stop(); final_.stop(); apparition.stop(); visiteur.visible = false; occupe = false }
+    onAmbianceChanged: { sol.arreter(); trajet.stop(); final_.stop(); apparition.stop(); visiteur.visible = false; occupe = false }
 
     // --- fumée des cheminées ---
     Repeater3D {
