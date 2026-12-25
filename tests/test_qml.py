@@ -1,14 +1,18 @@
 """Tests de la vraie interface QML : chargement, clics et touches (sans fenêtre visible)."""
 
+import subprocess
+import sys
+from array import array
+from pathlib import Path
+
 import pytest
 import shiboken6
 from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, Qt, QTimer, QtMsgType, qInstallMessageHandler
 from PySide6.QtTest import QTest
 
-from roue_noel import dessins_rigolos, mini_jeux
+from roue_noel import geometrie3d, mini_jeux, preferences
 from roue_noel.application import FenetrePrincipale
 from roue_noel.dialogues import Dialogue, demander_joueurs
-from roue_noel.images_qml import planche
 from roue_noel.interface import Interface
 from roue_noel.jeu import Jeu
 from roue_noel.pont import FenetreFermee
@@ -117,16 +121,6 @@ def test_roue_a_la_souris(fenetre, jeu, monkeypatch):
     assert fenetre.pont.angle != 0 and not fenetre.pont.tourne
 
 
-def test_un_figurant_devant_la_roue_ne_bloque_pas_le_clic(fenetre, jeu):
-    racine = fenetre.rootObject()
-    for depart in (0.3, 0.33, 0.36, 0.39, 0.42):        # une file de baleines devant la roue
-        QMetaObject.invokeMethod(racine, "lancerFigurant", Qt.DirectConnection, Q_ARG("QVariant", "baleine"),
-                                 Q_ARG("QVariant", depart))
-    QTest.qWait(150)
-    QTest.mousePress(fenetre, Qt.LeftButton, Qt.NoModifier, QPoint(280, 260))
-    assert jeu.interface.roue.rotation_en_cours
-
-
 def test_espace_lance_la_roue_et_occupe_la_bloque(fenetre, jeu):
     jeu.interface.occupe = True
     QTest.keyPress(fenetre, Qt.Key_Space)
@@ -195,21 +189,69 @@ def test_fermer_la_fenetre_debloque_la_partie(fenetre, pont):
         Dialogue.choix("T", "?", [("A", 1)])
 
 
-def test_tous_les_figurants_passent(fenetre):
+def test_curseurs_poses_par_element(fenetre, jeu):
+    """La moufle est portée par les éléments cliquables eux-mêmes : elle ne peut pas rester coincée."""
+    fleche, moufle = fenetre.pont.curseurs[False], fenetre.pont.curseurs[True]
     racine = fenetre.rootObject()
-    racine.setProperty("anime", True)
-    for nom in ("luge", "ski", "skate", "sapin", "lapins", "famille", "troupeau", "poursuite", "ours",
-                "traineau", "baleine", "ovni", "dinde", "ballon"):
-        QMetaObject.invokeMethod(racine, "lancerFigurant", Qt.DirectConnection, Q_ARG("QVariant", nom),
-                                 Q_ARG("QVariant", 0.5))
-    QTest.qWait(600)
-    assert not fenetre.grabWindow().isNull()
+    assert racine.cursor().pixmap().size() == fleche.pixmap().size()
+    moufles = [e for e in racine.findChildren(type(racine)) if "Moufle" in e.metaObject().className()]
+    taille = moufle.pixmap().size()
+    assert moufles and any(e.cursor().pixmap().size() == taille for e in moufles)
+    jeu.interface.occupe = True                         # roue et bouton désactivés : plus de moufle dessus
+    inactives = [e for e in moufles if not e.property("active")]
+    assert len(inactives) >= 2 and all(e.cursor().pixmap().size() != taille for e in inactives)
 
 
-@pytest.mark.parametrize("nom", dessins_rigolos.PERSONNAGES)
-def test_dessins(nom):
-    bande = planche(nom, 0.5)
-    assert bande.width % 12 == 0 and bande.getbbox() is not None
+def test_plein_ecran_memorise(fenetre, monkeypatch, tmp_path):
+    fichier = tmp_path / "p.json"
+    monkeypatch.setattr(preferences, "ecrire", lambda p, f=fichier: f.write_text(str(p)))
+    fenetre.pont.basculerPleinEcran()
+    QTest.qWait(100)
+    assert fenetre.pont.pleinEcran and "True" in fichier.read_text()
+    fenetre.pont.basculerPleinEcran()
+    QTest.qWait(100)
+    assert not fenetre.pont.pleinEcran and "False" in fichier.read_text()
+
+
+def test_preferences(tmp_path):
+    fichier = tmp_path / "p.json"
+    assert preferences.lire(fichier) == preferences.DEFAUT
+    preferences.ecrire({"plein_ecran": False}, fichier)
+    assert preferences.lire(fichier) == {"plein_ecran": False}
+    for casse in ("{", "[1]", '{"plein_ecran": "oui"}'):
+        fichier.write_text(casse, encoding="utf-8")
+        assert preferences.lire(fichier) == preferences.DEFAUT
+
+
+@pytest.mark.parametrize("maillage", [
+    geometrie3d.revolution(((0, 0), (40, 10), (30, 60), (0, 80)), True),
+    geometrie3d.revolution(((40, 0), (40, 10), (0, 80)), False),
+    geometrie3d.tube(((0, 0, 0), (0, 50, 0), (20, 80, 5)), 10, 4),
+    geometrie3d.bloc(100, 60, 40, 8)], ids=["tour", "tour_aretes", "tube", "bloc"])
+def test_volumes_fermes_et_bien_orientes(maillage):
+    sommets, indices = array("f", maillage[0]), array("I", maillage[1])
+    points = [sommets[i:i+3] for i in range(0, len(sommets), 6)]
+    normales = [sommets[i+3:i+6] for i in range(0, len(sommets), 6)]
+    assert len(indices) % 3 == 0 and max(indices) < len(points)
+    assert all(abs(sum(c * c for c in n) - 1) < 1e-3 for n in normales)
+    volume = 0
+    for i in range(0, len(indices), 3):
+        a, b, c = (points[k] for k in indices[i:i+3])
+        volume += (a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0]) + a[2]*(b[0]*c[1]-b[1]*c[0])) / 6
+    assert volume > 0                                   # faces tournées vers l'extérieur
+
+
+@pytest.mark.parametrize("noms", [("village", "traineau", "train", "ours"), ("banquise", "luge", "famille", "ski"),
+                                  ("bonbons", "livreurs", "rennes", "lapins", "souviens")],
+                         ids=["village", "banquise", "bonbons"])
+def test_monde_3d(noms, tmp_path):
+    """Le vrai rendu 3D, dans un processus à part, sans le moindre avertissement QML."""
+    resultat = subprocess.run([sys.executable, "outils/captures.py", str(tmp_path), *noms], timeout=55,
+                              cwd=Path(__file__).parent.parent, capture_output=True, text=True)
+    if "RHI" in resultat.stderr or "OpenGL" in resultat.stderr:
+        pytest.skip("pas de rendu OpenGL sur cette machine")
+    assert "Aucun avertissement QML." in resultat.stdout, resultat.stdout + resultat.stderr
+    assert all(list(tmp_path.glob(f"{nom}*.png")) for nom in noms)
 
 
 def test_interface_ne_connait_pas_les_widgets():

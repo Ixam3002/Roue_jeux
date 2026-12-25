@@ -68,18 +68,8 @@ def pendant(nom, action, *instants, avant=None):
     attendre(250)
 
 
-def ecran(jeu, *, etapes=()):
-    """Avance un mini-jeu jusqu'à la phase voulue."""
-    for etape in etapes:
-        etape()
-    return jeu
-
-
-def figurants(noms, attente=60):
-    for nom, depart in noms:
-        QMetaObject.invokeMethod(racine, "lancerFigurant", Qt.DirectConnection,
-                                 Q_ARG("QVariant", nom), Q_ARG("QVariant", depart))
-    attendre(attente)
+def appeler(fonction, *valeurs):
+    QMetaObject.invokeMethod(racine, fonction, Qt.DirectConnection, *(Q_ARG("QVariant", v) for v in valeurs))
 
 
 class _Tirage:
@@ -106,20 +96,31 @@ for manche, nom in ((1, "village"), (2, "banquise"), (3, "bonbons")):
         jeu.interface.afficher_tour(manche, 4)
         jeu.interface.actualiser_jauge(0.62 if manche == 2 else 0)
         attendre(2600)
-        lot = {1: [("traineau", .5), ("luge", .3), ("ski", .75), ("dinde", .4)],
-               2: [("ours", .45), ("baleine", .55), ("skate", .7), ("ballon", .5)],
-               3: [("ovni", .6), ("sapin", .35), ("lapins", .7), ("traineau", .2)]}[manche]
-        figurants(lot, 5200)
+        appeler("lancerScene", "fenetre" if manche == 2 else "pere_noel")
+        attendre(400)
         photo(nom)
 if not arguments.noms or "farces" in arguments.noms:
     for genre in ("score", "lettre", "titre", "ampoules"):
         racine.setProperty("anime", True)
-        QMetaObject.invokeMethod(racine, "lancerFarce", Qt.DirectConnection, Q_ARG("QVariant", genre))
+        appeler("lancerFarce", genre)
     attendre(3400)
     photo("farces")
     attendre(9500)
     photo("farces_reparees")
     racine.setProperty("anime", False)
+for numero in ("traineau", "ski", "luge", "ours", "rennes", "lapins", "train", "livreurs", "famille"):
+    if numero in arguments.noms:            # seulement sur demande
+        appeler("lancerFigurant", numero, 0.42)
+        attendre(700)
+        photo(numero)
+for qui, instants in (("pere_noel", (8000, 12600, 17800)), ("lutin", (900, 4200))):
+    if f"visite_{qui}" in arguments.noms:
+        appeler("lancerScene", qui)
+        passe = 0
+        for i, instant in enumerate(instants, 1):
+            attendre(instant - passe)
+            passe = instant
+            photo(f"visite_{qui}_{i}")
 pendant("question", lambda: Dialogue.choix("Question pour Ana", "Ana, choisis la difficulté :", [
     ("Facile (+100)", 1), ("Intermédiaire (+200)", 2, "#C2600C"), ("Difficile (+300)", 3)], "lutin"), 1100)
 pendant("proposition", lambda: Dialogue.oui_non("Proposition", "Ana, veux-tu proposer la phrase ?", "lutin", 10), 3000)
@@ -145,5 +146,5 @@ pendant("image", floue.exec, 3000, 5000, avant=lambda: (
     floue.commencer(), QTimer.singleShot(3000, lambda: (floue.decompte.stop(), floue.voir_reponse()))))
 
 attendre(100)
-print("\n".join(dict.fromkeys(m for m in messages if "propagateSizeHints" not in m)) or "Aucun avertissement QML.")
+print("\n".join(dict.fromkeys(m for m in messages if "propagateSizeHints" not in m)) or "Aucun avertissement QML.", flush=True)
 os._exit(0)             # rendu hors écran : on ne s'attarde pas sur la destruction
