@@ -8,8 +8,17 @@ from roue_noel import enigmes, estimation, images_mystere, memory_logique, sauve
 from roue_noel.case_alea import equilibrage_case
 from roue_noel.joueur import GestionJoueurs
 from roue_noel.questions import BanqueQuestions
-from roue_noel.regles import (BONUS_REPONSE, CASES_MANCHES, JEUX_HASARD, MINI_JEUX, NIVEAUX,
-                              Enigme, manche_suivante, meme_phrase, points_par_lettre)
+from roue_noel.regles import (
+    BONUS_REPONSE,
+    CASES_MANCHES,
+    JEUX_HASARD,
+    MINI_JEUX,
+    NIVEAUX,
+    Enigme,
+    manche_suivante,
+    meme_phrase,
+    points_par_lettre,
+)
 from roue_noel.tirage import Historique
 
 

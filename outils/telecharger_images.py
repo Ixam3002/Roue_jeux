@@ -134,6 +134,22 @@ def adresse_image(titre: str) -> str | None:
     return page.get("thumbnail", {}).get("source")
 
 
+def reduire(brut: bytes, destination: Path) -> None:
+    """Enregistre en JPEG de 700 px maximum (dépôt léger)."""
+    import io
+
+    from PIL import Image, ImageOps
+    image = ImageOps.exif_transpose(Image.open(io.BytesIO(brut)))
+    if image.mode in ("RGBA", "LA", "P"):
+        fond = Image.new("RGB", image.size, "white")
+        image = image.convert("RGBA")
+        fond.paste(image, mask=image.split()[3])
+        image = fond
+    image = image.convert("RGB")
+    image.thumbnail((700, 700))
+    image.save(destination, quality=82)
+
+
 def existe_deja(nom: str) -> bool:
     noms = {f.stem.casefold() for f in DOSSIER.rglob("*") if f.is_file()}
     return nom.casefold() in noms
@@ -157,11 +173,8 @@ def main() -> int:
                 if not adresse:
                     echecs.append(f"{nom} : pas d'image sur la page")
                     continue
-                extension = Path(urllib.parse.urlparse(adresse).path).suffix.lower() or ".jpg"
-                if extension not in (".jpg", ".jpeg", ".png", ".webp"):
-                    echecs.append(f"{nom} : format {extension} ignoré")
-                    continue
-                (SORTIE / f"{nom}{extension}").write_bytes(requete(adresse))
+                brut = requete(adresse)
+                reduire(brut, SORTIE / f"{nom}.jpg")
                 telechargees += 1
                 print(f"[{categorie}] {nom}")
             except Exception as erreur:         # réseau, page absente… on continue
