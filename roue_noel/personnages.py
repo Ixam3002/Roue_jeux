@@ -1,7 +1,7 @@
 """Dessin (QPainter) des personnages de Noël du mini-jeu « Souviens-toi ».
 
 Chaque personnage se dessine dans une case de 200 x 300 ; les vêtements (bonnet, écharpe,
-manteau) et la posture varient d'un tirage à l'autre.
+manteau) et la posture varient d'un tirage à l'autre. Le personnage occupe le bas de la case.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
 
 from roue_noel.souviens_toi import COULEURS, Personnage
 
-LARGEUR, HAUTEUR = 200, 300
+LARGEUR, HAUTEUR = 200, 350            # 50 px de marge en haut : bonnets et sauts
 PEAU, NEIGE, ENCRE = "#F2C9A0", "#FFFFFF", "#2B2B2B"
 TETE = QPointF(100, 88)             # centre de la tête
 EPAULES = ((66, 148), (134, 148))   # gauche, droite
@@ -219,6 +219,7 @@ def dessiner_personnage(p: QPainter, perso: Personnage, x: float, y: float, eche
     p.setRenderHint(QPainter.Antialiasing)
     p.translate(x, y)
     p.scale(echelle, echelle)
+    p.translate(0, HAUTEUR - 300)          # le dessin lui-même fait 300 de haut
     if perso.posture == "penche":
         p.translate(100, 280)
         p.rotate(-13)
