@@ -16,6 +16,12 @@ lancement, le jeu propose de la reprendre.
 .venv/bin/python main.py --manche 3
 .venv/bin/python main.py --manche 2 --joueurs Ana,Ben --score 1000
 ```
+Pour lancer un seul jeu tout de suite (jeux de hasard : `blackjack`, `5 dés`, `bataille`, `estimation` ;
+mini-jeux : `quizz musique`, `memory`, `image floue`, `souviens toi`) :
+```
+.venv/bin/python main.py --jeu "souviens toi"
+.venv/bin/python main.py --jeu estimation --joueurs Ana,Ben
+```
 Pas d'écran d'accueil et pas de sauvegarde dans ce mode. Par défaut : 3 joueurs à 500 points.
 
 ## Tests

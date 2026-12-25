@@ -424,3 +424,12 @@ def test_demarrage_direct_a_une_manche(app, auto):
     finally:
         partie.interface.anim.stop()
         partie.interface.close()
+
+
+@pytest.mark.parametrize("case", ["blackjack", "5 dés", "bataille", "estimation", "memory",
+                                  "image floue", "souviens toi"])
+def test_lancer_un_jeu_directement(jeu, auto, case):
+    for joueur in jeu.gestion_joueurs.joueurs:
+        joueur.score = 500
+    jeu.lancer_case(case)
+    assert not jeu.interface.occupe and len(auto.vues) > 1

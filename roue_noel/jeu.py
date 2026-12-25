@@ -118,6 +118,14 @@ class Jeu:
 
     # ---------- un tour ----------
 
+    def lancer_case(self, case):
+        """Test : joue directement une case (jeu de hasard ou mini-jeu), sans tourner la roue."""
+        self.interface.occupe = True
+        try:
+            self.actions.executer(case)
+        finally:
+            self.interface.occupe = False
+
     def apres_rotation(self, index_case):
         """Fin de rotation : on traite la case obtenue puis on passe au suivant."""
         cases = self.cases[self.numero_manche]
