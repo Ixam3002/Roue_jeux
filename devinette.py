@@ -13,8 +13,8 @@ def lecture_excel(file):
     return devinettes
 
 
-MIN_LONGUEUR = 2
-MAX_LONGUEUR = 15  # ex. 60 pour limiter la longueur totale
+MIN_LONGUEUR = 20
+MAX_LONGUEUR = None  # ex. 60 pour limiter la longueur totale
 
 
 def devinette_alea(banque, deja_jouees=(), min_longueur=MIN_LONGUEUR, max_longueur=MAX_LONGUEUR):

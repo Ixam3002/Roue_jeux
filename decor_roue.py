@@ -44,7 +44,7 @@ def disque(cases):
         milieu = (i + 0.5) * angle
         calque = Image.new("RGBA", (640, 220))
         ImageDraw.Draw(calque).multiline_text(
-            (320, 110), libelle, font=police(54), anchor="mm", align="center",
+            (320, 110), libelle, font=police(90), anchor="mm", align="center",
             fill=NEIGE if couleur in (ROUGE, SAPIN) else ENCRE)
         calque = calque.rotate(milieu, Image.BICUBIC, expand=True)
         x = C + R*0.66*math.cos(math.radians(milieu))

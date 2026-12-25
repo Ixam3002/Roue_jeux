@@ -27,7 +27,10 @@ EFFETS = {
     "bravo": "bravo.mp3",
     "enigme_trouvee" : "enigme_trouvee.mp3",
     "debut_manche" : "debut_manche.mp3",
-    "traineau_qui_passe" : "traineau_qui_passe.mp3"
+    "traineau_qui_passe" : "traineau_qui_passe.mp3",
+    "etoile_filante" : "son_etoile_filante.mp3",
+    "perdu" : "perdu.mp3",
+    "chargement" : "loading_sound_effect_2.mp3"
 }
 
 
@@ -35,7 +38,7 @@ class LecteurSons(QObject):
     """Gère une musique de fond en boucle et des effets sonores ponctuels."""
 
     def __init__(self, parent=None, dossier_sons=DOSSIER_SONS,
-                 volume_musique=0.35, volume_effets=0.8, nb_canaux=6):
+                 volume_musique=0.45, volume_effets=0.5, nb_canaux=6):
         super().__init__(parent)
         self.dossier_sons = Path(dossier_sons)
         self.actif = True
@@ -48,7 +51,7 @@ class LecteurSons(QObject):
         self._musique_out = None
         self._canaux = []
         self._index_canal = 0
-        self._canal_roue = None
+        self._lecteurs_effets = {}      # dernier lecteur utilisé par chaque effet
 
     def _assurer_initialise(self):
         if self._initialise:
@@ -92,11 +95,22 @@ class LecteurSons(QObject):
         if self._musique.playbackState() != QMediaPlayer.PlayingState:
             self._musique.play()
 
+    def mettre_en_pause_musique(self):
+        """Met la musique de fond en pause, sans perdre la position."""
+        if self._musique is not None and self._musique.playbackState() == QMediaPlayer.PlayingState:
+            self._musique.pause()
+
+    def reprendre_musique(self):
+        """Reprend la musique de fond là où elle s'était arrêtée."""
+        if (self.actif and self._musique is not None
+                and self._musique.playbackState() == QMediaPlayer.PausedState):
+            self._musique.play()
+
     def arreter_musique(self):
         if self._musique is not None:
             self._musique.stop()
 
-    def jouer_effet(self, nom_ou_cle, cooldown_ms=0, delai_ms=0):
+    def jouer_effet(self, nom_ou_cle, cooldown_ms=0, delai_ms=0, facteur_reduction_son = 1.0):
         """Joue un effet sonore (clé d'EFFETS ou nom de fichier MP3)."""
         if not self.actif or not self._assurer_initialise():
             return
@@ -112,18 +126,18 @@ class LecteurSons(QObject):
 
         lecteur, sortie = self._canaux[self._index_canal]
         self._index_canal = (self._index_canal + 1) % len(self._canaux)
-        if nom_ou_cle == "tourner_roue":
-            self._canal_roue = lecteur
-        sortie.setVolume(0.95 if nom_ou_cle == "pere_noel" else self._volume_effets)
+        self._lecteurs_effets[nom_ou_cle] = lecteur
+        sortie.setVolume(0.95 if nom_ou_cle == "pere_noel" else self._volume_effets * facteur_reduction_son)
         lecteur.stop()
         lecteur.setSource(QUrl.fromLocalFile(str(chemin)))
         lecteur.play()
 
     def arreter_effet(self, nom_ou_cle):
         """Coupe un effet sonore en cours si possible."""
-        if nom_ou_cle == "tourner_roue" and self._canal_roue is not None:
-            self._canal_roue.stop()
-            self._canal_roue = None
+        lecteur = self._lecteurs_effets.pop(nom_ou_cle, None)
+        # le canal a pu être réutilisé entre-temps par un autre son : on vérifie
+        if lecteur is not None and lecteur.source() == QUrl.fromLocalFile(str(self._chemin(nom_ou_cle))):
+            lecteur.stop()
 
     def set_volumes(self, musique=None, effets=None):
         if musique is not None:

@@ -10,6 +10,7 @@ from mini_jeux import (CalculMental, ImageFloue, Memory, MiniJeu,
 from quizz_musique import QuizzMusique
 from regles import (GAINS_HASARD, JEUX_HASARD, MINI_JEUX, NIVEAUX, POINTS_LETTRE_QUESTION,
                     lettre_valide, points_par_lettre)
+from lecture_sons import sons
 
 DOSSIER = Path(__file__).resolve().parent
 
@@ -115,6 +116,7 @@ class GestionActions:
                 [("Réponse correcte", True, SAPIN), ("Réponse fausse", False, ROUGE)], "lutin")
 
         if not correcte:
+            sons.jouer_effet("perdu")
             Message.afficher(self.parent, "Mauvaise réponse",
                              f"La bonne réponse était : {reponse}", "pingouin")
             return False
@@ -168,6 +170,7 @@ class GestionActions:
         if resultats:
             if restants:
                 resultats.append(", ".join(j.nom for j in restants) + " : mise perdue (× 0)")
+            sons.jouer_effet("bravo")
             Message.afficher(self.parent, "Le podium", "\n\n".join(resultats),
                              "troupeau", SAPIN, 2)
 
@@ -225,6 +228,7 @@ class GestionActions:
 
         if not gagnants:                    # personne n'a trouvé : mises perdues
             self.actualiser_scores()
+            sons.jouer_effet("perdu")
             Message.afficher(self.parent, "Mini-jeu terminé",
                              "Personne ne gagne : les mises sont perdues.", "pingouin")
             return
@@ -234,6 +238,7 @@ class GestionActions:
             gagnant.ajouter_points(part)
         self.actualiser_scores()
         noms = ", ".join(j.nom for j in gagnants)
+        sons.jouer_effet("bravo")
         message = (f"{noms} remporte {pot} points !" if len(gagnants) == 1
                    else f"Égalité : {noms}\nChacun reçoit {part:g} points.")
         Message.afficher(self.parent, "Mini-jeu terminé", message, "traineau", SAPIN, 2)

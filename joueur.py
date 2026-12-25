@@ -4,7 +4,7 @@
 class Joueur:
     def __init__(self, nom: str):
         self.nom = nom.strip()
-        self.score = 500
+        self.score = 0
 
     def ajouter_points(self, points: int) -> None:
         self.score += points

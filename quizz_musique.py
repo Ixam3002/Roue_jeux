@@ -24,7 +24,6 @@ SPOTIFY_CLIENT_SECRET = "66f8f92fb72d4144a40b76fc74bcde3e"
 SPOTIFY_REDIRECT_URI = "http://127.0.0.1:8888/callback/"
 SPOTIFY_PLAYLIST_ID = "https://open.spotify.com/playlist/2deB7QXrU3gWVcafQLv8qd"
 
-
 DOSSIER = Path(__file__).resolve().parent
 
 

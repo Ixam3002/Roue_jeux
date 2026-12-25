@@ -694,3 +694,24 @@ def paysage(w, h, e, zones):
     colline(H-24*E, 5*E, 5.0, 0.0, "#F9FCFF")
 
     return im.resize((w, h), Image.LANCZOS), lumieres
+
+def etoile_filante(progression, echelle=1.0):
+    """Dessine une étoile filante sur sa traînée (progression entre 0.0 et 1.0)."""
+    t = max(0.0, min(1.0, progression))
+    longueur_base = 82.0
+    hauteur_base = 28.0
+    p = Pinceau(longueur_base + 18.0, hauteur_base + 18.0, echelle)
+
+    # Apparition puis disparition douce
+    enveloppe = math.sin(t * math.pi)
+    longueur = longueur_base * (0.35 + 0.65 * enveloppe)
+    dx = longueur
+    dy = longueur * (4.0 / 13.0)
+
+    x0, y0 = 10.0, hauteur_base + 8.0
+    x1, y1 = x0 + dx, y0 - dy
+
+    p.trait([(x0, y0), (x1, y1)], "#BFD0FF", 3.2 * enveloppe + 0.8)
+    p.trait([(x0 + dx * 0.45, y0 - dy * 0.45), (x1, y1)], "#FFF6C8", 1.8 * enveloppe + 0.5)
+    p.boule(x1, y1, 4.2 * enveloppe + 1.0, "#FFFDF2")
+    return p.finir(contour=False)

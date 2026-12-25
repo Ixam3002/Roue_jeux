@@ -15,6 +15,25 @@ ROUGE, SAPIN, OR, NEIGE = "#B3122E", "#146B3A", "#F2C14E", "#F7FBFF"
 CREME, ENCRE = "#FFF4DC", "#3A2310"
 CONFETTIS = ["#FF4D4D", "#FFD23F", "#2FB8C6", "#4CC96B", "#B46BE0"]
 
+# ---------- Tailles des polices (à modifier ici) ----------
+TAILLE_TITRE = 35              # titre des fenêtres
+
+# Informations
+TAILLE_TEXTE = 32              # texte des annonces et des questions
+TAILLE_TEXTE_LETTRE = 32       # consigne au-dessus de l'alphabet
+TAILLE_TEXTE_MISE = 32         # consigne de la fenêtre de mise
+TAILLE_MISE_ACTUELLE = 26      # « Mise actuelle : ... points »
+TAILLE_LISTE_JOUEURS = 30      # liste des joueurs à l'accueil
+
+# Zones de saisie
+TAILLE_SAISIE = 25             # réponse du joueur
+TAILLE_SAISIE_PRENOM = 30      # prénom à l'accueil
+
+# Boutons
+TAILLE_BOUTON = 25             # texte des boutons
+TAILLE_LETTRE = 35             # lettres de l'alphabet
+# ----------------------------------------------------------
+
 # illustration : (fonction de dessins.py, largeur de base, largeur affichée)
 IMAGES = {
     "renne": ("renne", 215, 180), "troupeau": ("renne", 215, 140),
@@ -24,10 +43,10 @@ IMAGES = {
 }
 
 
-def style_bouton(couleur):
+def style_bouton(couleur, taille=TAILLE_BOUTON):
     return (f"QPushButton {{background:{couleur}; color:{deco.encre_sur(couleur)};"
             f"border:2px solid {OR}; border-radius:18px; padding:8px 18px;"
-            "font-family:Georgia; font-size:16px; font-weight:bold;}"
+            f"font-family:Georgia; font-size:{taille}px; font-weight:bold;}}"
             f"QPushButton:hover {{background:{deco.teinte(couleur, '#FFFFFF', .2)};}}"
             "QPushButton:disabled {background:#8D99AB; color:#FFFFFF;}")
 
@@ -41,7 +60,7 @@ def bouton(libelle, action, couleur=ROUGE):
     return b
 
 
-def champ(taille=20):
+def champ(taille=TAILLE_SAISIE):
     c = QLineEdit()
     c.setAlignment(Qt.AlignCenter)
     c.setStyleSheet(f"background:{CREME}; color:{ENCRE}; border:2px solid {OR};"
@@ -49,7 +68,7 @@ def champ(taille=20):
     return c
 
 
-def etiquette(contenu, taille=16, couleur=ENCRE):
+def etiquette(contenu, taille=TAILLE_TEXTE, couleur=ENCRE):
     e = QLabel(contenu)
     e.setWordWrap(True)
     e.setAlignment(Qt.AlignCenter)
@@ -149,7 +168,7 @@ class FenetreNoel(QDialog):
             s = self.sprites[(self.pas // 2 + n * 4) % 12]
             p.drawPixmap(int(centre + dx - s.width() / 2), int(self.BANDEAU + 4 - s.height()), s)
 
-        ecrire(p, 80, self.BANDEAU + 44, self.LARGEUR - 160, 40, self.titre, 25, self.couleur)
+        ecrire(p, 80, self.BANDEAU + 44, self.LARGEUR - 160, 40, self.titre, TAILLE_TITRE, self.couleur)
         p.setPen(Qt.NoPen)
         for x, y, _dx, _dy, couleur in self.confettis:
             p.setBrush(QColor(couleur))
@@ -176,7 +195,7 @@ class _Boite(FenetreNoel):
 
     def __init__(self, parent, titre, contenu, image, boutons, saisie=False,
                  couleur=ROUGE, fete=0, parchemin=False):
-        taille = 22 if parchemin else 18
+        taille = TAILLE_TEXTE
         par_ligne = 2 if any(len(b[0]) > 12 for b in boutons) else 3
         lignes = (len(boutons) + par_ligne - 1) // par_ligne
         hauteur = (self.BANDEAU + 170 + _hauteur_texte(contenu, taille)
@@ -268,8 +287,8 @@ class Accueil(FenetreNoel):
     def __init__(self, parent=None):
         super().__init__(parent, "La liste du Père Noël", "traineau", 720)
         self.noms = []
-        self.liste = etiquette("Qui joue ce soir ?", 19)
-        self.champ = champ(18)
+        self.liste = etiquette("Qui joue ce soir ?", TAILLE_LISTE_JOUEURS)
+        self.champ = champ(TAILLE_SAISIE_PRENOM)
         self.champ.setMaxLength(14)
         self.champ.setPlaceholderText("Ton prénom…")
         self.champ.returnPressed.connect(self.ajouter)
@@ -312,21 +331,25 @@ class _ClavierLettres(FenetreNoel):
     """Fenêtre de choix de lettre par clic sur l'alphabet."""
 
     def __init__(self, parent, titre, texte, voyelle_autorisee, image="lapin"):
-        lignes_clavier = 4
-        hauteur = self.BANDEAU + 220 + lignes_clavier * 48
+        lignes_clavier = 5
+        hauteur_bouton = 58
+        hauteur = self.BANDEAU + 230 + lignes_clavier * (hauteur_bouton + 8)
         super().__init__(parent, titre, image, hauteur)
         self.lettre = None
 
-        self.disposition.addWidget(etiquette(texte, 18))
+        self.disposition.addWidget(etiquette(texte, TAILLE_TEXTE_LETTRE))
 
         grille = QGridLayout()
-        grille.setSpacing(6)
-        colonnes = 7
+        grille.setSpacing(8)
+        colonnes = 6
         for i, ch in enumerate(ALPHABET):
             b = bouton(ch, lambda c=ch: self._choisir(c),
                        SAPIN if ch in VOYELLES else ROUGE)
-            b.setMinimumWidth(52)
-            b.setStyleSheet(b.styleSheet().replace("padding:8px 18px;", "padding:6px 4px;"))
+            b.setMinimumSize(88, hauteur_bouton)
+            b.setStyleSheet(
+                style_bouton(SAPIN if ch in VOYELLES else ROUGE, TAILLE_LETTRE)
+                .replace("padding:8px 18px;", "padding:6px 4px;")
+            )
             if not voyelle_autorisee and ch in VOYELLES:
                 b.setEnabled(False)
                 b.setToolTip("Voyelles interdites sur cette case.")
@@ -361,8 +384,8 @@ class _BoiteMise(FenetreNoel):
         self.valide = False
         self._boutons_delta = {}
 
-        self.disposition.addWidget(etiquette(texte, 17))
-        self.affichage_mise = etiquette("Mise actuelle : 0 points", 26, SAPIN)
+        self.disposition.addWidget(etiquette(texte, TAILLE_TEXTE_MISE))
+        self.affichage_mise = etiquette("Mise actuelle : 0 points", TAILLE_MISE_ACTUELLE, SAPIN)
         self.disposition.addWidget(self.affichage_mise)
 
         grille = QGridLayout()

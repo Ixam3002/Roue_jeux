@@ -11,9 +11,10 @@ from joueur import GestionJoueurs
 from regles import meme_phrase
 import random
 from lecture_sons import sons
+from case_alea import equilibrage_case
 
 # Mettre True pour que la manche 1 utilise les cases de test (calcul mental).
-MODE_TEST = True
+MODE_TEST = False
 
 CASES_Manche1 = [
     "question", "echange", "100", "question", "200", "question",
@@ -28,12 +29,12 @@ CASES_Manche2 = [
 CASES_Manche3 = [
     "quizz musique", "echange", "memory", "200",
     "image floue", "100", "calcul mental", "150", "quizz musique", "100",
-    "memory", "200", "calcul mental", "voyelle ou consonne", "calcul mental",
+    "memory", "200", "image floue", "voyelle ou consonne", "calcul mental",
 ]
 CASES_Manche3_test = ["blackjack"] * 0 + ["5 dés"] * 0 + \
     ["bataille"] * 0 + ["roue loto"] *0 + \
-    ["calcul mental"] * 0 + ["quizz musique"] * 0 + ["memory"]*0 + ["image floue"] * 0 + \
-    ["question"] * 0 + ['50'] * 15 + ["voyelle ou consonne"] * 0
+    ["calcul mental"] * 0 + ["quizz musique"] * 15 + ["memory"]*0 + ["image floue"] * 0 + \
+    ["question"] * 0 + ['50'] * 0 + ["voyelle ou consonne"] * 0
     
 
 CASES_PAR_MANCHE = {
@@ -55,6 +56,9 @@ ANNONCES_MANCHE = {
 }
 
 BONUS_REPONSE = 500
+
+Compteur_cases_jeux = {2 : {"blackjack" : 0, "5 dés" : 0, "bataille" : 0, "roue loto" : 0},
+                       3 : {"calcul mental" : 0, "quizz musique" : 0, "memory" : 0, "image floue" : 0}}
 
 
 class Jeu:
@@ -101,6 +105,9 @@ class Jeu:
         try:
             case = cases[index_case]
             joueur = self.gestion_joueurs.actuel
+            # --- Incrémentation du compteur ---
+            if self.numero_manche in Compteur_cases_jeux and case in Compteur_cases_jeux[self.numero_manche]:
+                Compteur_cases_jeux[self.numero_manche][case] += 1
             Message.afficher(self.interface, "Case obtenue",
                              f"{joueur.nom} est tombé sur : {case}", "renne")
             conso, voyelle, question, echange = self.actions.executer(case)
@@ -109,8 +116,10 @@ class Jeu:
                 lettre = self.actions.choisir_lettre(voyelle)
                 trouvees, consonnes_trouvees = self.interface.reveler_lettre(lettre) if lettre else 0
                 if lettre and not trouvees:
+                    sons.jouer_effet("perdu")
                     Message.afficher(self.interface, "Raté !",
                                      f"Pas de nouvelle lettre « {lettre.upper()} ».", "pingouin")
+
                 if echange:
                     if trouvees:
                         self.actions.echanger(joueur)
@@ -141,6 +150,21 @@ class Jeu:
     def tour_suivant(self):
         self.gestion_joueurs.joueur_suivant()
         self.numero_tour += 1
+
+        # --- Rééquilibrage des cases pour les manches 2 et 3 ---
+        if self.numero_manche in Compteur_cases_jeux:
+            nouvelles_cases = equilibrage_case(
+                CASES_PAR_MANCHE[self.numero_manche],
+                Compteur_cases_jeux[self.numero_manche],
+                self.numero_tour,
+                seuil_ecart=1
+            )
+            CASES_PAR_MANCHE[self.numero_manche] = nouvelles_cases
+            # Met à jour l'affichage visuel de la roue sans réinitialiser la manche
+            if hasattr(self.interface, "roue"):
+                self.interface.roue.cases = nouvelles_cases
+                self.interface.roue.update()
+
         self._annoncer_tour()
 
     def proposer_reponse(self):
@@ -156,6 +180,7 @@ class Jeu:
             Message.afficher(self.interface, "Perdu",
                              "La réponse n'est pas correcte.", "pingouin")
             return
+        self.interface.reveler_phrase()
         joueur.ajouter_points(BONUS_REPONSE)
         sons.jouer_effet("enigme_trouvee")
         Message.afficher(self.interface, "Bravo !",
@@ -222,6 +247,10 @@ class Jeu:
                 "lutin",
                 SAPIN,
             )
+
+        #ajout de 100 points après chaque manche
+        for joueur in self.gestion_joueurs.joueurs:
+            joueur.ajouter_points(100)
 
         self.interface.reinitialiser_pour_manche(CASES_PAR_MANCHE[self.numero_manche])
         sons.jouer_effet("debut_manche")
