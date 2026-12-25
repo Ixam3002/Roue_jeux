@@ -539,11 +539,22 @@ class _Scene(QWidget):
     def paintEvent(self, _):
         p = QPainter(self)
         lisser(p)
-        echelle = min(self.height() / H_PERSO, self.width() / (L_PERSO * len(self.scene) + 40))
+        hauteur_nom = max(50, self.height() * 0.12)          # place du nom sous chaque personnage
+        echelle = min((self.height() - hauteur_nom) / H_PERSO,
+                      self.width() / (L_PERSO * len(self.scene) + 40))
         total = L_PERSO * echelle * len(self.scene) + 40 * (len(self.scene) - 1)
         x = (self.width() - total) / 2
+        y = (self.height() - hauteur_nom - H_PERSO * echelle) / 2
         for perso in self.scene:
-            dessiner_personnage(p, perso, x, (self.height() - H_PERSO * echelle) / 2, echelle)
+            dessiner_personnage(p, perso, x, y, echelle)
+            nom = souviens_toi.PERSONNAGES[perso.espece]
+            nom = nom[0].upper() + nom[1:]
+            if len(nom) > 14:                               # deux lignes, même taille pour tous
+                mots = nom.split()
+                milieu = len(mots) // 2 + (1 if len(mots) > 3 else 0)
+                nom = " ".join(mots[:milieu]) + "\n" + " ".join(mots[milieu:])
+            texte(p, x - 20, y + H_PERSO * echelle, L_PERSO * echelle + 40, hauteur_nom,
+                  nom, hauteur_nom * 0.36, "#FFFFFF")
             x += L_PERSO * echelle + 40
         p.end()
 
