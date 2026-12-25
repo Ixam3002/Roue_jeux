@@ -413,3 +413,14 @@ def test_la_roue_affichee_suit_les_cases_reequilibrees(jeu, auto):
     jeu.numero_tour = 6
     jeu.tour_suivant()
     assert jeu.interface.cases_texte == jeu.cases[2]
+
+
+def test_demarrage_direct_a_une_manche(app, auto):
+    partie = Jeu(["A", "B"], historique=Historique(None), fichier_sauvegarde=None, manche=3, score_depart=500)
+    try:
+        assert partie.numero_manche == 3 and "souviens toi" in partie.interface.cases_texte
+        assert all(j.score == 500 for j in partie.gestion_joueurs.joueurs)
+        partie.sauvegarder()                      # sans fichier : ne fait rien
+    finally:
+        partie.interface.anim.stop()
+        partie.interface.close()

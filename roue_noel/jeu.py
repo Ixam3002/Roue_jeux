@@ -35,8 +35,11 @@ def _compteurs_initiaux(cases: list[str]) -> dict[str, int]:
 
 class Jeu:
     def __init__(self, noms_joueurs=None, etat=None, historique=None,
-                 fichier_sauvegarde=sauvegarde.FICHIER):
-        """Nouvelle partie (`noms_joueurs`) ou partie reprise (`etat`, lu par sauvegarde.lire)."""
+                 fichier_sauvegarde=sauvegarde.FICHIER, manche=1, score_depart=0):
+        """Nouvelle partie (`noms_joueurs`) ou partie reprise (`etat`, lu par sauvegarde.lire).
+
+        `manche` et `score_depart` servent à tester : on démarre directement à la manche voulue.
+        `fichier_sauvegarde=None` désactive la sauvegarde."""
         self.fichier_sauvegarde = fichier_sauvegarde
         self.historique = historique or Historique()
         self.banque_enigmes = enigmes.charger()
@@ -55,7 +58,9 @@ class Jeu:
         else:
             self.gestion_joueurs = GestionJoueurs(noms_joueurs)
             random.shuffle(self.gestion_joueurs.joueurs)
-            self.numero_manche, self.numero_tour = 1, 1
+            for joueur in self.gestion_joueurs.joueurs:
+                joueur.score = score_depart
+            self.numero_manche, self.numero_tour = manche, 1
             self.cases = {m: list(c) for m, c in CASES_MANCHES.items()}
             self.compteurs = {m: _compteurs_initiaux(c) for m, c in CASES_MANCHES.items() if m > 1}
             self.enigme = self._nouvelle_enigme()
@@ -68,11 +73,9 @@ class Jeu:
                                       self.interface.actualiser_scores, self.historique)
         self.interface.lier_gestion_actions(self.actions)
 
-        if etat:
-            sons.jouer_effet("debut_manche")
-        else:
+        if not etat and manche == 1:
             self._annoncer_ordre_joueurs()
-            sons.jouer_effet("debut_manche")
+        sons.jouer_effet("debut_manche")
         self._annoncer_tour()
         self.sauvegarder()
 
@@ -94,7 +97,7 @@ class Jeu:
         }
 
     def sauvegarder(self) -> None:
-        if self.partie_terminee:
+        if self.partie_terminee or not self.fichier_sauvegarde:
             return
         try:
             sauvegarde.ecrire(self.etat(), self.fichier_sauvegarde)
@@ -243,7 +246,8 @@ class Jeu:
             self.partie_terminee = True
             self.interface.occupe = True
             self.interface.afficher_statut("Partie terminée ! Joyeux Noël !")
-            sauvegarde.supprimer(self.fichier_sauvegarde)
+            if self.fichier_sauvegarde:
+                sauvegarde.supprimer(self.fichier_sauvegarde)
             sons.jouer_effet("bravo")
             Message.afficher(self.interface, "Joyeux Noël !",
                              f"Merci d'avoir joué !\n\n{classement}", "troupeau", SAPIN, 2)

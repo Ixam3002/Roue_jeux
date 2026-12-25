@@ -11,6 +11,13 @@ python -m venv .venv
 Python 3.10 ou plus récent. La partie est sauvegardée à chaque tour (`sauvegarde.json`) : au
 lancement, le jeu propose de la reprendre.
 
+## Démarrer directement à une manche (test)
+```
+.venv/bin/python main.py --manche 3
+.venv/bin/python main.py --manche 2 --joueurs Ana,Ben --score 1000
+```
+Pas d'écran d'accueil et pas de sauvegarde dans ce mode. Par défaut : 3 joueurs à 500 points.
+
 ## Tests
 ```
 .venv/bin/pip install -r requirements-dev.txt
