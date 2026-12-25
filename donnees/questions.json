@@ -1,0 +1,1502 @@
+[
+ {
+  "niveau": "facile",
+  "theme": "Musique",
+  "question": "Qui chante « Allumer le feu » ?",
+  "reponse": "Johnny Hallyday"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Musique",
+  "question": "Quel chanteur interprète « Les Lacs du Connemara » ?",
+  "reponse": "Michel Sardou"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Musique",
+  "question": "Qui chante « Pour que tu m'aimes encore » ?",
+  "reponse": "Céline Dion"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Musique",
+  "question": "Quel chanteur est surnommé le Taulier ?",
+  "reponse": "Johnny Hallyday"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Musique",
+  "question": "Quel instrument possède des touches noires et blanches ?",
+  "reponse": "Le piano"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Musique",
+  "question": "Qui chantait « La Bohème » ?",
+  "reponse": "Charles Aznavour"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale de l'Italie ?",
+  "reponse": "Rome"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Dans quel pays se trouve la ville de Barcelone ?",
+  "reponse": "Espagne"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quel est le plus grand océan du monde ?",
+  "reponse": "Pacifique"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quel fleuve traverse Paris ?",
+  "reponse": "La Seine"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Sur quel continent se trouve le Brésil ?",
+  "reponse": "Amérique du Sud"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale du Portugal ?",
+  "reponse": "Lisbonne"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "En quelle année a eu lieu la Révolution française ?",
+  "reponse": "1789"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Qui était le premier empereur des Français ?",
+  "reponse": "Napoléon Ier"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Quel roi était surnommé le Roi-Soleil ?",
+  "reponse": "Louis XIV"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Qui a découvert l'Amérique en 1492 selon le récit historique traditionnel ?",
+  "reponse": "Christophe Colomb"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Quel mur est tombé en 1989 ?",
+  "reponse": "Le mur de Berlin"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "Dans quelle ville Jeanne d'Arc a-t-elle été brûlée en 1431 ?",
+  "reponse": "Rouen"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel animal est surnommé le roi de la jungle ?",
+  "reponse": "Le lion"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Combien de pattes possède une araignée ?",
+  "reponse": "8"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel animal produit du miel ?",
+  "reponse": "L'abeille"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel est le plus grand animal du monde ?",
+  "reponse": "La baleine bleue"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel animal change de couleur pour se camoufler ?",
+  "reponse": "Le caméléon"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Comment appelle-t-on le bébé du cheval ?",
+  "reponse": "Le poulain"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "Quel fruit utilise-t-on pour faire du cidre ?",
+  "reponse": "La pomme"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "De quel pays vient la pizza ?",
+  "reponse": "L'Italie"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "Quel ingrédient principal compose le guacamole ?",
+  "reponse": "L'avocat"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "Quel légume fait pleurer quand on le coupe ?",
+  "reponse": "L'oignon"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "Quel dessert est composé de biscuits, café et mascarpone ?",
+  "reponse": "Le tiramisu"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Vie quotidienne",
+  "question": "Combien y a-t-il de jours dans une année normale ?",
+  "reponse": "365"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Vie quotidienne",
+  "question": "À quelle température l'eau bout-elle ?",
+  "reponse": "100 °C"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Vie quotidienne",
+  "question": "Quel appareil utilise-t-on pour mesurer la température ?",
+  "reponse": "Un thermomètre"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Vie quotidienne",
+  "question": "Combien de côtés possède un triangle ?",
+  "reponse": "3"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Vie quotidienne",
+  "question": "Quel jour vient après jeudi ?",
+  "reponse": "Vendredi"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Vie quotidienne",
+  "question": "Combien de minutes y a-t-il dans une heure ?",
+  "reponse": "60"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Comment s'appelle le célèbre sorcier à lunettes avec une cicatrice ?",
+  "reponse": "Harry Potter"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Dans quel film trouve-t-on le personnage de Simba ?",
+  "reponse": "Le Roi Lion"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Quel est le prénom du célèbre détective Holmes ?",
+  "reponse": "Sherlock"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Comment s'appelle le bonhomme de neige dans La Reine des neiges ?",
+  "reponse": "Olaf"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Dans quelle émission tourne-t-on une roue pour gagner de l'argent ?",
+  "reponse": "La Roue de la Fortune"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Combien de joueurs composent une équipe de football sur le terrain ?",
+  "reponse": "11"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Dans quel sport utilise-t-on un volant ?",
+  "reponse": "Le badminton"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Combien de temps dure un match de football réglementaire, hors prolongations ?",
+  "reponse": "90 minutes"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Quel sport pratique-t-on à Roland-Garros ?",
+  "reponse": "Le tennis"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Dans quel sport trouve-t-on des strikes ?",
+  "reponse": "Le bowling"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Quelle couleur porte le maillot du leader du Tour de France ?",
+  "reponse": "Jaune"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Quelle planète est surnommée la planète rouge ?",
+  "reponse": "Mars"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Quel gaz respirons-nous pour vivre ?",
+  "reponse": "L'oxygène"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Combien de saisons y a-t-il dans une année ?",
+  "reponse": "4"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Quel astre éclaire la Terre pendant la journée ?",
+  "reponse": "Le Soleil"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Comment appelle-t-on la transformation de l'eau en glace ?",
+  "reponse": "La congélation"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Quel est le satellite naturel de la Terre ?",
+  "reponse": "La Lune"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture générale",
+  "question": "Combien de couleurs compte traditionnellement l'arc-en-ciel ?",
+  "reponse": "7"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture générale",
+  "question": "Quelle fête célèbre-t-on le 25 décembre ?",
+  "reponse": "Noël"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture générale",
+  "question": "Combien de doigts avons-nous normalement sur les deux mains ?",
+  "reponse": "10"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture générale",
+  "question": "Quel pays est célèbre pour ses kangourous ?",
+  "reponse": "L'Australie"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture générale",
+  "question": "Quelle monnaie utilise-t-on en France ?",
+  "reponse": "L'euro"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture générale",
+  "question": "Quel objet utilise-t-on pour ouvrir une bouteille de vin avec un bouchon en liège ?",
+  "reponse": "Un tire-bouchon"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Musique",
+  "question": "Quel chanteur interprète « Mistral gagnant » ?",
+  "reponse": "Renaud"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Musique",
+  "question": "Quel groupe a chanté « Viva la Vida » ?",
+  "reponse": "Coldplay"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Musique",
+  "question": "Quel chanteur français était surnommé « Le Grand Jacques » ?",
+  "reponse": "Jacques Brel"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Musique",
+  "question": "Qui chantait « Macumba » en 1985 ?",
+  "reponse": "Jean-Pierre Mader"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Musique",
+  "question": "Quelle chanteuse a interprété « Voyage, voyage » ?",
+  "reponse": "Desireless"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Musique",
+  "question": "Quel chanteur a interprété « Formidable » ?",
+  "reponse": "Stromae"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale de l'Australie ?",
+  "reponse": "Canberra"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quel pays a pour capitale Budapest ?",
+  "reponse": "La Hongrie"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quel est le plus grand désert chaud du monde ?",
+  "reponse": "Le Sahara"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Dans quel pays se trouve la ville de Marrakech ?",
+  "reponse": "Le Maroc"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quel fleuve traverse Londres ?",
+  "reponse": "La Tamise"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Combien de pays composent le Royaume-Uni ?",
+  "reponse": "4"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "En quelle année a eu lieu le premier pas de l'homme sur la Lune ?",
+  "reponse": "1969"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "Quel roi de France a été guillotiné pendant la Révolution française ?",
+  "reponse": "Louis XVI"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "Qui était président de la France lors de la victoire de 1998 à la Coupe du monde ?",
+  "reponse": "Jacques Chirac"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "En quelle année a commencé la Première Guerre mondiale ?",
+  "reponse": "1914"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Quel célèbre paquebot a coulé en 1912 ?",
+  "reponse": "Le Titanic"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Quel pays a offert la statue de la Liberté aux États-Unis ?",
+  "reponse": "La France"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel animal peut dormir debout ?",
+  "reponse": "Le cheval"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Animaux",
+  "question": "Combien de cœurs possède une pieuvre ?",
+  "reponse": "3"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Animaux",
+  "question": "Quel est le seul mammifère capable de voler véritablement ?",
+  "reponse": "La chauve-souris"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Animaux",
+  "question": "Comment appelle-t-on un groupe de loups ?",
+  "reponse": "Une meute"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel animal est le symbole de la sagesse ?",
+  "reponse": "La chouette"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Animaux",
+  "question": "Quel oiseau peut voler à reculons ?",
+  "reponse": "Le colibri"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cuisine",
+  "question": "Quel est l'ingrédient principal du houmous ?",
+  "reponse": "Le pois chiche"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cuisine",
+  "question": "De quelle région française vient le cassoulet traditionnel ?",
+  "reponse": "Le Languedoc"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "Quel alcool entre dans la composition du baba au rhum ?",
+  "reponse": "Le rhum"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cuisine",
+  "question": "Quel fromage est traditionnellement utilisé dans la tartiflette ?",
+  "reponse": "Le reblochon"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "Quel pays est à l'origine des sushis modernes ?",
+  "reponse": "Le Japon"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cuisine",
+  "question": "Quels fruits secs utilise-t-on pour fabriquer le praliné ?",
+  "reponse": "Les amandes et les noisettes"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Quel acteur joue Jack dans le film Titanic ?",
+  "reponse": "Leonardo DiCaprio"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Comment s'appelle la sorcière dans Blanche-Neige ?",
+  "reponse": "La méchante reine"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Dans quelle série trouve-t-on les personnages Chandler et Monica ?",
+  "reponse": "Friends"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Quel acteur français joue le personnage de François Pignon dans Le Dîner de cons ?",
+  "reponse": "Jacques Villeret"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Quel est le nom du célèbre parc à dinosaures de Steven Spielberg ?",
+  "reponse": "Jurassic Park"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Quel jeu télévisé est présenté par Jean-Luc Reichmann ?",
+  "reponse": "Les 12 Coups de midi"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Combien de sets faut-il gagner pour remporter un match de tennis masculin en Grand Chelem ?",
+  "reponse": "3"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Dans quel pays se sont déroulés les Jeux olympiques d'été de 2016 ?",
+  "reponse": "Au Brésil"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Quel cycliste français a remporté cinq fois le Tour de France ?",
+  "reponse": "Bernard Hinault"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Dans quel sport utilise-t-on un fleuret ?",
+  "reponse": "L'escrime"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Quelle nation a remporté la Coupe du monde de football 2018 ?",
+  "reponse": "La France"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Combien de joueurs une équipe de rugby à XV compte-t-elle sur le terrain ?",
+  "reponse": "15"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quel est le symbole chimique de l'or ?",
+  "reponse": "Au"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Quelle planète possède des anneaux particulièrement visibles ?",
+  "reponse": "Saturne"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Combien d'os possède environ un adulte ?",
+  "reponse": "206"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quel organe produit l'insuline ?",
+  "reponse": "Le pancréas"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Comment appelle-t-on un animal qui mange à la fois des végétaux et de la viande ?",
+  "reponse": "Omnivore"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quel est le métal liquide à température ambiante ?",
+  "reponse": "Le mercure"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Culture française",
+  "question": "Combien de régions métropolitaines compte la France ?",
+  "reponse": "13"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Culture française",
+  "question": "Quelle ville française est surnommée la Ville rose ?",
+  "reponse": "Toulouse"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture française",
+  "question": "Quel est le plus haut sommet de France ?",
+  "reponse": "Le mont Blanc"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture française",
+  "question": "Quel monument parisien a été construit pour l'Exposition universelle de 1889 ?",
+  "reponse": "La tour Eiffel"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Culture française",
+  "question": "Quel département porte le numéro 59 ?",
+  "reponse": "Le Nord"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Culture française",
+  "question": "Quel célèbre festival de cinéma se déroule chaque année sur la Côte d'Azur ?",
+  "reponse": "Le Festival de Cannes"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Musique",
+  "question": "Quel compositeur a écrit « Les Quatre Saisons » ?",
+  "reponse": "Antonio Vivaldi"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Musique",
+  "question": "Quel groupe britannique a sorti l'album The Dark Side of the Moon ?",
+  "reponse": "Pink Floyd"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Musique",
+  "question": "Quel chanteur français était surnommé « Le Fou chantant » ?",
+  "reponse": "Charles Trenet"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Musique",
+  "question": "Quel est le vrai nom de famille de Mylène Farmer ?",
+  "reponse": "Gautier"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Musique",
+  "question": "Quel chanteur a composé et interprété « Le Sud » ?",
+  "reponse": "Nino Ferrer"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Musique",
+  "question": "Quel artiste a vendu l'album Thriller, l'un des plus vendus de l'histoire ?",
+  "reponse": "Michael Jackson"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Géographie",
+  "question": "Quel est le seul pays au monde à avoir un drapeau non rectangulaire ?",
+  "reponse": "Le Népal"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale de la Mongolie ?",
+  "reponse": "Oulan-Bator"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quel détroit sépare l'Europe de l'Afrique ?",
+  "reponse": "Le détroit de Gibraltar"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Géographie",
+  "question": "Quel est le plus grand pays d'Afrique en superficie ?",
+  "reponse": "L'Algérie"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Dans quel pays se trouve la région de Transylvanie ?",
+  "reponse": "La Roumanie"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quel fleuve traverse Vienne, Bratislava, Budapest et Belgrade ?",
+  "reponse": "Le Danube"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "Quel traité a officiellement mis fin à la Première Guerre mondiale entre l'Allemagne et les Alliés ?",
+  "reponse": "Le traité de Versailles"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Histoire",
+  "question": "En quelle année l'esclavage a-t-il été définitivement aboli en France ?",
+  "reponse": "1848"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "Quel pharaon a fait construire la grande pyramide de Gizeh ?",
+  "reponse": "Khéops"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Qui était le premier président de la Ve République française ?",
+  "reponse": "Charles de Gaulle"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Quel événement historique a eu lieu le 14 juillet 1789 ?",
+  "reponse": "La prise de la Bastille"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Histoire",
+  "question": "Quel empire avait Constantinople pour capitale ?",
+  "reponse": "L'Empire byzantin"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Animaux",
+  "question": "Quel mammifère très connu pond des œufs ?",
+  "reponse": "L'ornithorynque"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Animaux",
+  "question": "Combien de bras possède une pieuvre ?",
+  "reponse": "8"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Animaux",
+  "question": "Quel animal possède la langue la plus longue par rapport à son corps ?",
+  "reponse": "Le caméléon"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Animaux",
+  "question": "Comment appelle-t-on un bébé cygne ?",
+  "reponse": "Un cygneau"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel est l'animal terrestre le plus rapide du monde ?",
+  "reponse": "Le guépard"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Animaux",
+  "question": "Quel mammifère marin utilise l'écholocation pour se repérer ?",
+  "reponse": "Le dauphin"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cuisine",
+  "question": "De quel pays est originaire le gaspacho ?",
+  "reponse": "L'Espagne"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Cuisine",
+  "question": "Quel champignon est utilisé pour fabriquer certains fromages persillés ?",
+  "reponse": "Le Penicillium roqueforti"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cuisine",
+  "question": "Quels sont les deux ingrédients principaux du tzatziki ?",
+  "reponse": "Le concombre et le yaourt"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cuisine",
+  "question": "Quelle épice donne sa couleur jaune au curry traditionnel ?",
+  "reponse": "Le curcuma"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Cuisine",
+  "question": "Quel pays est traditionnellement associé au dessert appelé baklava ?",
+  "reponse": "La Turquie"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cuisine",
+  "question": "Quel est le nom du sucre naturellement présent dans le lait ?",
+  "reponse": "Le lactose"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Quel réalisateur a réalisé le film Pulp Fiction ?",
+  "reponse": "Quentin Tarantino"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Dans quel film entend-on la réplique « Je suis ton père » ?",
+  "reponse": "Star Wars : L'Empire contre-attaque"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Quel acteur interprète Forrest Gump ?",
+  "reponse": "Tom Hanks"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Quel réalisateur français a réalisé Le Fabuleux Destin d'Amélie Poulain ?",
+  "reponse": "Jean-Pierre Jeunet"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Cinéma et télévision",
+  "question": "Quel est le nom du bateau dans le film Les Dents de la mer ?",
+  "reponse": "L'Orca"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Dans quelle série télévisée trouve-t-on le personnage de Walter White ?",
+  "reponse": "Breaking Bad"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Sport",
+  "question": "En quelle année les femmes ont-elles participé pour la première fois au marathon olympique ?",
+  "reponse": "1984"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Quel pays a remporté la première Coupe du monde de football en 1930 ?",
+  "reponse": "L'Uruguay"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Combien de joueurs composent une équipe de handball sur le terrain, gardien compris ?",
+  "reponse": "7"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Quel joueur de tennis possède le record masculin de titres à Roland-Garros ?",
+  "reponse": "Rafael Nadal"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Dans quel sport parle-t-on de birdie et d'eagle ?",
+  "reponse": "Le golf"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Quel pays a inventé le judo ?",
+  "reponse": "Le Japon"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Sciences et nature",
+  "question": "Quel est l'élément chimique dont le symbole est W ?",
+  "reponse": "Le tungstène"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Combien de chromosomes possède normalement un être humain ?",
+  "reponse": "46"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quelle planète est la plus proche du Soleil ?",
+  "reponse": "Mercure"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Quel scientifique a formulé la théorie de la relativité ?",
+  "reponse": "Albert Einstein"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quel est le nom du processus par lequel les plantes transforment la lumière en énergie chimique ?",
+  "reponse": "La photosynthèse"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quel gaz est le plus abondant dans l'atmosphère terrestre ?",
+  "reponse": "L'azote"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Littérature et arts",
+  "question": "Qui a écrit Les Misérables ?",
+  "reponse": "Victor Hugo"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Littérature et arts",
+  "question": "Quel peintre a réalisé La Nuit étoilée ?",
+  "reponse": "Vincent van Gogh"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Littérature et arts",
+  "question": "Qui a écrit Le Petit Prince ?",
+  "reponse": "Antoine de Saint-Exupéry"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Littérature et arts",
+  "question": "Quel artiste a peint Guernica ?",
+  "reponse": "Pablo Picasso"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Littérature et arts",
+  "question": "Qui est l'auteur de Madame Bovary ?",
+  "reponse": "Gustave Flaubert"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Littérature et arts",
+  "question": "Dans quelle ville se trouve le musée du Prado ?",
+  "reponse": "Madrid"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Énigmes",
+  "question": "Un père et son fils ont 36 ans à eux deux. Le père a 30 ans de plus que son fils. Quel âge a le fils ?",
+  "reponse": "3 ans"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Énigmes",
+  "question": "Combien de fois le chiffre 9 apparaît-il entre 1 et 100 ?",
+  "reponse": "20 fois"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Énigmes",
+  "question": "Je suis un nombre. Si tu me multiplies par moi-même, tu obtiens 144. Qui suis-je ?",
+  "reponse": "12"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Énigmes",
+  "question": "Une bouteille et son bouchon coûtent 1,10 €. La bouteille coûte 1 € de plus que le bouchon. Combien coûte le bouchon ?",
+  "reponse": "0,05 €"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Énigmes",
+  "question": "Quels mois de l'année comptent au moins 28 jours ?",
+  "reponse": "Tous les mois"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Énigmes",
+  "question": "Tu dépasses le deuxième dans une course. À quelle place es-tu ?",
+  "reponse": "Deuxième"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale de l'Espagne ?",
+  "reponse": "Madrid"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale de l'Allemagne ?",
+  "reponse": "Berlin"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale du Royaume-Uni ?",
+  "reponse": "Londres"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Dans quel pays se trouve la tour de Pise ?",
+  "reponse": "L'Italie"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale du Japon ?",
+  "reponse": "Tokyo"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Géographie",
+  "question": "Quel est le plus grand pays du monde par sa superficie ?",
+  "reponse": "La Russie"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel est le plus grand mammifère terrestre ?",
+  "reponse": "L'éléphant"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Quel est l'animal le plus haut du monde ?",
+  "reponse": "La girafe"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Animaux",
+  "question": "Comment appelle-t-on le petit de la vache ?",
+  "reponse": "Le veau"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Comment s'appelle le père de Simba dans Le Roi Lion ?",
+  "reponse": "Mufasa"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Comment s'appelle le chien de Tintin ?",
+  "reponse": "Milou"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cinéma et télévision",
+  "question": "Comment s'appelle l'éponge jaune qui vit dans un ananas sous la mer ?",
+  "reponse": "Bob l'éponge"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Littérature et arts",
+  "question": "Quel peintre a réalisé La Joconde ?",
+  "reponse": "Léonard de Vinci"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sport",
+  "question": "Combien de joueurs une équipe de basket a-t-elle sur le terrain ?",
+  "reponse": "5"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Vie quotidienne",
+  "question": "Combien y a-t-il de jours dans une semaine ?",
+  "reponse": "7"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Vie quotidienne",
+  "question": "Combien y a-t-il de mois dans une année ?",
+  "reponse": "12"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "Quel fromage met-on traditionnellement sur une pizza Margherita ?",
+  "reponse": "La mozzarella"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Cuisine",
+  "question": "Avec quel fruit fait-on le jus d'orange ?",
+  "reponse": "L'orange"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Noël",
+  "question": "Comment s'appelle le renne du Père Noël au nez rouge ?",
+  "reponse": "Rudolph"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Noël",
+  "question": "Quelle plante porte-bonheur accroche-t-on au-dessus d'une porte pour s'embrasser à Noël ?",
+  "reponse": "Le gui"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Noël",
+  "question": "Quel animal tire le traîneau du Père Noël ?",
+  "reponse": "Les rennes"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Noël",
+  "question": "De quelle couleur est le Grinch ?",
+  "reponse": "Vert"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Sciences et nature",
+  "question": "Sur quelle planète vivons-nous ?",
+  "reponse": "La Terre"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Musique",
+  "question": "Combien de cordes possède une guitare classique ?",
+  "reponse": "6"
+ },
+ {
+  "niveau": "facile",
+  "theme": "Histoire",
+  "question": "Quel général est devenu empereur des Français en 1804 ?",
+  "reponse": "Napoléon Bonaparte"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale du Canada ?",
+  "reponse": "Ottawa"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale de la Suisse ?",
+  "reponse": "Berne"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale de la Turquie ?",
+  "reponse": "Ankara"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quel est le plus long fleuve de France ?",
+  "reponse": "La Loire"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quel est le plus haut sommet du monde ?",
+  "reponse": "L'Everest"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quel est le plus petit pays du monde ?",
+  "reponse": "Le Vatican"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Dans quel pays se trouve le Machu Picchu ?",
+  "reponse": "Le Pérou"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale du Brésil ?",
+  "reponse": "Brasilia"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "En quelle année est tombé le mur de Berlin ?",
+  "reponse": "1989"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "Quel est le nom du premier homme à être allé dans l'espace ?",
+  "reponse": "Youri Gagarine"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "En quelle année a eu lieu la bataille de Marignan ?",
+  "reponse": "1515"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Histoire",
+  "question": "Quelle défaite de Napoléon a eu lieu en 1815 ?",
+  "reponse": "Waterloo"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quel est le plus grand organe du corps humain ?",
+  "reponse": "La peau"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Combien de planètes compte le système solaire ?",
+  "reponse": "8"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quel est le symbole chimique du sodium ?",
+  "reponse": "Na"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sciences et nature",
+  "question": "Quel mathématicien grec a donné son nom à un théorème sur le triangle rectangle ?",
+  "reponse": "Pythagore"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Littérature et arts",
+  "question": "Qui a écrit Roméo et Juliette ?",
+  "reponse": "William Shakespeare"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Littérature et arts",
+  "question": "Qui a écrit Les Trois Mousquetaires ?",
+  "reponse": "Alexandre Dumas"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Littérature et arts",
+  "question": "Quel peintre est célèbre pour ses nymphéas ?",
+  "reponse": "Claude Monet"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Littérature et arts",
+  "question": "Quel compositeur a écrit L'Ode à la joie dans sa Neuvième Symphonie ?",
+  "reponse": "Ludwig van Beethoven"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Quel réalisateur a réalisé Titanic ?",
+  "reponse": "James Cameron"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Cinéma et télévision",
+  "question": "Quel acteur incarne Jack Sparrow dans Pirates des Caraïbes ?",
+  "reponse": "Johnny Depp"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Combien de joueurs une équipe de volley-ball a-t-elle sur le terrain ?",
+  "reponse": "6"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Quel pays a gagné la Coupe du monde de football en 2010 ?",
+  "reponse": "L'Espagne"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Sport",
+  "question": "Dans quelle ville se sont déroulés les Jeux olympiques d'été de 2024 ?",
+  "reponse": "Paris"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Culture générale",
+  "question": "Quelle est la monnaie du Royaume-Uni ?",
+  "reponse": "La livre sterling"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Noël",
+  "question": "Dans quel pays est née la tradition du sapin de Noël décoré ?",
+  "reponse": "L'Allemagne"
+ },
+ {
+  "niveau": "intermediaire",
+  "theme": "Noël",
+  "question": "Comment s'appelle le conte de Noël de Dickens avec le vieil avare Scrooge ?",
+  "reponse": "Un chant de Noël"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale du Kazakhstan ?",
+  "reponse": "Astana"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Géographie",
+  "question": "Quelle est la capitale de la Nouvelle-Zélande ?",
+  "reponse": "Wellington"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Géographie",
+  "question": "Quelle est la plus grande île du monde ?",
+  "reponse": "Le Groenland"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Géographie",
+  "question": "Quel est le point culminant de l'Afrique ?",
+  "reponse": "Le Kilimandjaro"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Géographie",
+  "question": "Quel pays possède le plus de fuseaux horaires, outre-mer compris ?",
+  "reponse": "La France"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Histoire",
+  "question": "En quelle année est mort Louis XIV ?",
+  "reponse": "1715"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Histoire",
+  "question": "Qui fut le dernier roi des Français, renversé en 1848 ?",
+  "reponse": "Louis-Philippe Ier"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Histoire",
+  "question": "Quel empereur romain a fait de Constantinople sa capitale ?",
+  "reponse": "Constantin Ier"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Sciences et nature",
+  "question": "Quel est le plus petit os du corps humain ?",
+  "reponse": "L'étrier"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Sciences et nature",
+  "question": "Quel est le symbole chimique du potassium ?",
+  "reponse": "K"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Sciences et nature",
+  "question": "Quel est le plus grand satellite de Saturne ?",
+  "reponse": "Titan"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Sciences et nature",
+  "question": "Quelle est la vitesse approximative de la lumière dans le vide ?",
+  "reponse": "300 000 km/s"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Littérature et arts",
+  "question": "Qui a écrit L'Étranger ?",
+  "reponse": "Albert Camus"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Littérature et arts",
+  "question": "Quel peintre a réalisé Le Cri ?",
+  "reponse": "Edvard Munch"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Littérature et arts",
+  "question": "Qui a écrit Don Quichotte ?",
+  "reponse": "Miguel de Cervantès"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Littérature et arts",
+  "question": "Quel architecte a conçu la Sagrada Família à Barcelone ?",
+  "reponse": "Antoni Gaudí"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Cinéma et télévision",
+  "question": "Quel réalisateur a tourné Le Parrain ?",
+  "reponse": "Francis Ford Coppola"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Cinéma et télévision",
+  "question": "Quel acteur joue le Joker dans The Dark Knight (2008) ?",
+  "reponse": "Heath Ledger"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Sport",
+  "question": "En quelle année la France a-t-elle remporté l'Euro de football pour la première fois ?",
+  "reponse": "1984"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Culture générale",
+  "question": "Quelle langue compte le plus de locuteurs natifs dans le monde ?",
+  "reponse": "Le mandarin"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Musique",
+  "question": "Quel compositeur a écrit l'opéra La Flûte enchantée ?",
+  "reponse": "Wolfgang Amadeus Mozart"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Musique",
+  "question": "Quel chanteur belge a écrit « Ne me quitte pas » ?",
+  "reponse": "Jacques Brel"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Cuisine",
+  "question": "Quel pays est à l'origine de la raclette traditionnelle ?",
+  "reponse": "La Suisse"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Noël",
+  "question": "Quel compositeur russe a écrit le ballet Casse-Noisette ?",
+  "reponse": "Tchaïkovski"
+ },
+ {
+  "niveau": "difficile",
+  "theme": "Noël",
+  "question": "Dans quel pays la tradition de la bûche de Noël pâtissière est-elle surtout répandue ?",
+  "reponse": "La France"
+ }
+]
