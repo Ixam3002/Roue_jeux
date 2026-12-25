@@ -164,6 +164,8 @@ def test_mises_avec_retour_en_arriere(jeu, auto):
     appels = []
 
     def mise(fenetre):
+        if not isinstance(fenetre, _BoiteMise):
+            return False                        # confirmation finale : réponse par défaut
         appels.append(fenetre.mise)
         i = len(appels)
         if i in (1, 4, 5):
@@ -433,3 +435,27 @@ def test_lancer_un_jeu_directement(jeu, auto, case):
         joueur.score = 500
     jeu.lancer_case(case)
     assert not jeu.interface.occupe and len(auto.vues) > 1
+
+
+def test_retour_en_arriere_depuis_la_confirmation_finale(jeu, auto):
+    """On peut corriger la mise du dernier joueur après l'avoir validée."""
+    for joueur in jeu.gestion_joueurs.joueurs:
+        joueur.score = 500
+    mises_saisies = []
+    confirmations = []
+
+    def mise(fenetre):
+        fenetre.mise = 50 if len(mises_saisies) < 3 else 150      # 4e saisie = correction
+        mises_saisies.append(fenetre.mise)
+        fenetre._valider()
+        return True
+
+    def confirmation(fenetre):
+        confirmations.append(1)
+        fenetre.choisir(dialogues.RETOUR if len(confirmations) == 1 else "ok")
+        return True
+
+    auto.sur("Blackjack", lambda f: mise(f) if isinstance(f, _BoiteMise) else confirmation(f))
+    mises = jeu.actions._recueillir_mises("blackjack", jeu.gestion_joueurs.joueurs)
+    dernier = jeu.gestion_joueurs.joueurs[-1]
+    assert mises[dernier] == 150 and len(mises_saisies) == 4 and len(confirmations) == 2

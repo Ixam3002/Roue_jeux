@@ -132,9 +132,25 @@ class GestionActions:
     # ---------- jeux de hasard ----------
 
     def _recueillir_mises(self, type_jeu, joueurs):
-        """Une mise par joueur, avec retour possible vers le joueur précédent. None = annulé."""
+        """Une mise par joueur, avec retour possible vers le joueur précédent, y compris depuis
+        la confirmation finale. None = annulé."""
         mises, i = {}, 0
-        while i < len(joueurs):
+        while True:
+            if i >= len(joueurs):                   # tout le monde a misé : confirmation
+                resume = "\n".join(f"{j.nom} : {mises[j]:g} points" for j in joueurs)
+                choix = Dialogue.choix(
+                    self.parent, type_jeu.capitalize(), f"Les mises :\n\n{resume}",
+                    [("Lancer le jeu", "ok", SAPIN), ("← Retour", RETOUR, "#B45309"),
+                     ("Annuler", "annuler", "#475569")], "cadeau")
+                if choix == "ok":
+                    return mises
+                if choix == "annuler":
+                    return None
+                if choix == RETOUR:
+                    i = len(joueurs) - 1            # on reprend la mise du dernier joueur
+                    self.mises[joueurs[i]] = 0
+                    self.actualiser_scores()
+                continue                            # Échap : on redemande
             joueur = joueurs[i]
             consigne = f"{joueur.nom}, ajuste ta mise.\nTon score : {joueur.score:g} points"
             mise = Dialogue.mise(self.parent, type_jeu.capitalize(), consigne, joueur.score,
@@ -148,7 +164,6 @@ class GestionActions:
                 mises[joueur] = self.mises[joueur] = mise
                 i += 1
             self.actualiser_scores()
-        return mises
 
     def jeux_hasard(self, type_jeu):
         """Organise les mises, puis distribue les gains selon le classement."""
