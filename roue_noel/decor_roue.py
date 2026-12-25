@@ -51,7 +51,7 @@ def disque(cases):
     """La partie qui tourne : les quartiers et leurs textes."""
     n = len(cases)
     angle = 360 / n
-    hauteur_max = 2 * math.pi * R * 0.5 / n * 0.85      # largeur d'un quartier là où est le texte
+    hauteur_max = 2 * math.pi * R * 0.5 / n * 0.7      # largeur d'un quartier là où est le texte
     couleurs = [[ROUGE, PARCHEMIN, SAPIN, OR][i % 4] for i in range(n)]
     if n > 1 and couleurs[-1] == ROUGE:
         couleurs[-1] = SAPIN
@@ -69,11 +69,11 @@ def disque(cases):
         milieu = (i + 0.5) * angle
         calque = Image.new("RGBA", (700, 300))
         dessin = ImageDraw.Draw(calque)
-        taille = 170                                    # le plus grand possible dans le quartier
+        taille = 118                                    # le plus grand possible dans le quartier
         while taille > 50:
             zone = dessin.multiline_textbbox((350, 150), libelle, font=police(taille),
                                              anchor="mm", align="center")
-            if zone[2] - zone[0] <= 500 and zone[3] - zone[1] <= hauteur_max:
+            if zone[2] - zone[0] <= 440 and zone[3] - zone[1] <= hauteur_max:
                 break
             taille -= 6
         dessin.multiline_text(
