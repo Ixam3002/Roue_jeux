@@ -1,6 +1,8 @@
 """Dessin de la roue de Noël (repris de la branche « interface noël »)."""
 
 import math
+import subprocess
+from functools import lru_cache
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -10,13 +12,35 @@ AMPOULES = ["#FF4D4D", "#FFE066", "#5CE1E6", "#7CFF6B"]
 TAILLE, C, R = 1860, 930, 840
 
 
-def police(taille):
-    for nom in ("georgiab.ttf", "DejaVuSerif-Bold.ttf"):
+def _chemin_police():
+    """Une police serif grasse : Georgia (Windows), sinon celle que choisit le système (Linux)."""
+    for nom in ("georgiab.ttf", "DejaVuSerif-Bold.ttf", "NotoSerif-Bold.ttf"):
         try:
-            return ImageFont.truetype(nom, taille)
+            ImageFont.truetype(nom, 20)
+            return nom
         except OSError:
             pass
-    return ImageFont.load_default()
+    try:
+        trouve = subprocess.run(["fc-match", "-f", "%{file}", "Georgia:bold"], capture_output=True,
+                                text=True, timeout=5).stdout.strip()
+        if trouve:
+            return trouve
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+_POLICE = _chemin_police()
+
+
+@lru_cache(maxsize=None)
+def police(taille):
+    if _POLICE:
+        return ImageFont.truetype(_POLICE, taille)
+    try:
+        return ImageFont.load_default(taille)       # Pillow 10.1 ou plus : taille respectée
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def rond(d, x, y, r, **style):
@@ -27,6 +51,7 @@ def disque(cases):
     """La partie qui tourne : les quartiers et leurs textes."""
     n = len(cases)
     angle = 360 / n
+    hauteur_max = 2 * math.pi * R * 0.5 / n * 0.85      # largeur d'un quartier là où est le texte
     couleurs = [[ROUGE, PARCHEMIN, SAPIN, OR][i % 4] for i in range(n)]
     if n > 1 and couleurs[-1] == ROUGE:
         couleurs[-1] = SAPIN
@@ -42,13 +67,21 @@ def disque(cases):
         if "\n" not in libelle and len(libelle) > 9:
             libelle = libelle.replace(" ", "\n")
         milieu = (i + 0.5) * angle
-        calque = Image.new("RGBA", (640, 220))
-        ImageDraw.Draw(calque).multiline_text(
-            (320, 110), libelle, font=police(90), anchor="mm", align="center",
+        calque = Image.new("RGBA", (700, 300))
+        dessin = ImageDraw.Draw(calque)
+        taille = 170                                    # le plus grand possible dans le quartier
+        while taille > 50:
+            zone = dessin.multiline_textbbox((350, 150), libelle, font=police(taille),
+                                             anchor="mm", align="center")
+            if zone[2] - zone[0] <= 500 and zone[3] - zone[1] <= hauteur_max:
+                break
+            taille -= 6
+        dessin.multiline_text(
+            (350, 150), libelle, font=police(taille), anchor="mm", align="center",
             fill=NEIGE if couleur in (ROUGE, SAPIN) else ENCRE)
         calque = calque.rotate(milieu, Image.BICUBIC, expand=True)
-        x = C + R*0.66*math.cos(math.radians(milieu))
-        y = C - R*0.66*math.sin(math.radians(milieu))
+        x = C + R*0.64*math.cos(math.radians(milieu))
+        y = C - R*0.64*math.sin(math.radians(milieu))
         image.alpha_composite(calque, (round(x-calque.width/2), round(y-calque.height/2)))
     return image
 
