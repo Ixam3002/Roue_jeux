@@ -1,10 +1,38 @@
 """Règles du jeu, sans aucun affichage (issues de la branche « interface »)."""
 
+from __future__ import annotations
+
 import unicodedata
 
 VOYELLES = "aeiouy"
-JEUX_HASARD = ("blackjack", "5 dés", "bataille", "roue loto")
-MINI_JEUX = ("quizz musique", "memory", "image floue", "calcul mental")
+JEUX_HASARD = ("blackjack", "5 dés", "bataille", "estimation")
+MINI_JEUX = ("quizz musique", "memory", "image floue", "souviens toi")
+
+# Cases de la roue de chaque manche. Les nombres sont les points gagnés par lettre trouvée
+# (doublés en manche 1 pour récompenser la manche de l'énigme).
+CASES_MANCHES = {
+    1: ["question", "echange", "200", "question", "400", "question",
+        "100", "question", "passe", "300", "question",
+        "100", "question", "200", "voyelle ou consonne"],
+    2: ["blackjack", "echange", "5 dés", "200",
+        "estimation", "100", "bataille", "150", "blackjack", "100",
+        "5 dés", "200", "estimation", "voyelle ou consonne", "bataille"],
+    3: ["quizz musique", "echange", "memory", "200",
+        "image floue", "100", "souviens toi", "150", "quizz musique", "100",
+        "memory", "200", "image floue", "voyelle ou consonne", "souviens toi"],
+}
+
+ANNONCES_MANCHE = {
+    2: ("Manche 2 — Jeux de hasard",
+        "Les jeux sont : blackjack, le meilleur des 5 dés, l'estimation, la bataille."),
+    3: ("Manche 3 — Mini-jeux",
+        "Les jeux sont : quizz musical, memory, souviens-toi, image floutée."),
+}
+
+# Points gagnés en trouvant l'énigme, par manche
+BONUS_REPONSE = {1: 1000, 2: 500, 3: 500}
+PENALITE_ENIGME = 100       # points perdus si la proposition est fausse ou annulée
+POINTS_PAR_MANCHE = 100     # offerts à chaque joueur à la fin d'une manche
 
 
 def simplifier(texte):
@@ -44,11 +72,11 @@ def lettre_valide(lettre, voyelle_autorisee):
 
 # niveau de difficulté : (libellé, points de la bonne réponse)
 NIVEAUX = {
-    "facile": ("Facile", 50),
-    "intermediaire": ("Intermédiaire", 100),
-    "difficile": ("Difficile", 200),
+    "facile": ("Facile", 100),
+    "intermediaire": ("Intermédiaire", 200),
+    "difficile": ("Difficile", 300),
 }
-POINTS_LETTRE_QUESTION = 100        # par apparition de la lettre dans la phrase
+POINTS_LETTRE_QUESTION = 200        # par apparition de la lettre dans la phrase
 
 # place : multiplicateur de la mise (les autres : 0)
 GAINS_HASARD = (("premier", 4), ("deuxième", 2), ("troisième", 1.5))
@@ -58,7 +86,7 @@ def points_par_lettre(case, question_reussie):
     case = str(case).strip()
     if case == "question":
         return POINTS_LETTRE_QUESTION if question_reussie else 0
-    if case in ("200", "150", "100", "50"):
+    if case.isdigit():
         return int(case)
     return 0
 
@@ -66,10 +94,10 @@ def points_par_lettre(case, question_reussie):
 class Enigme:
     """La phrase à deviner et les lettres déjà proposées."""
 
-    def __init__(self, theme, phrase):
+    def __init__(self, theme, phrase, proposees=()):
         self.theme = str(theme).strip()
         self.phrase = " ".join(str(phrase).split())
-        self.proposees = []
+        self.proposees = list(proposees)
 
     def proposer(self, lettre):
         """Révèle la lettre et renvoie le nombre de cases découvertes."""
@@ -94,3 +122,8 @@ class Enigme:
                     if lettre.upper() not in proposees:
                         return False
         return True
+
+
+def manche_suivante(numero: int) -> int | None:
+    """Numéro de la manche suivante, ou None après la dernière."""
+    return numero + 1 if numero + 1 in CASES_MANCHES else None

@@ -37,3 +37,16 @@ class GestionJoueurs:
 
     def classement(self):
         return sorted(self.joueurs, key=lambda joueur: joueur.score, reverse=True)
+
+    def etat(self) -> dict:
+        return {"joueurs": [{"nom": j.nom, "score": j.score} for j in self.joueurs],
+                "index_actuel": self.index_actuel}
+
+    @classmethod
+    def depuis_etat(cls, etat: dict) -> "GestionJoueurs":
+        """Reconstruit les joueurs (ordre, scores, joueur courant) d'une partie sauvegardée."""
+        gestion = cls([j["nom"] for j in etat["joueurs"]])
+        for joueur, donnees in zip(gestion.joueurs, etat["joueurs"]):
+            joueur.score = donnees["score"]
+        gestion.index_actuel = etat.get("index_actuel", 0) % len(gestion.joueurs)
+        return gestion
