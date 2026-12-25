@@ -1,5 +1,6 @@
 """Tests de la vraie interface QML : chargement, clics et touches (sans fenêtre visible)."""
 
+import os
 import subprocess
 import sys
 from array import array
@@ -189,22 +190,39 @@ def test_fermer_la_fenetre_debloque_la_partie(fenetre, pont):
         Dialogue.choix("T", "?", [("A", 1)])
 
 
-def test_curseurs_poses_par_element(fenetre, jeu):
-    """La moufle est portée par les éléments cliquables eux-mêmes : elle ne peut pas rester coincée."""
-    fleche, moufle = fenetre.pont.curseurs[False], fenetre.pont.curseurs[True]
-    racine = fenetre.rootObject()
-    assert racine.cursor().pixmap().size() == fleche.pixmap().size()
-    moufles = [e for e in racine.findChildren(type(racine)) if "Moufle" in e.metaObject().className()]
-    taille = moufle.pixmap().size()
-    assert moufles and any(e.cursor().pixmap().size() == taille for e in moufles)
-    jeu.interface.occupe = True                         # roue et bouton désactivés : plus de moufle dessus
-    inactives = [e for e in moufles if not e.property("active")]
-    assert len(inactives) >= 2 and all(e.cursor().pixmap().size() != taille for e in inactives)
+def test_curseur_de_noel_partout(fenetre, jeu, pont):
+    """Sucre d'orge partout, moufle sur ce qui se clique : jamais la flèche du système."""
+    fenetre.resize(1600, 900)
+    QTest.qWait(200)
+    noms = {(c.pixmap().width(), c.pixmap().height()): n
+            for n, c in (("sucre", pont.curseurs[False]), ("moufle", pont.curseurs[True]))}
+
+    def curseur(x, y):
+        QTest.mouseMove(fenetre, QPoint(x - 3, y))
+        QTest.mouseMove(fenetre, QPoint(x, y))
+        QTest.qWait(30)
+        image = fenetre.cursor().pixmap()
+        return noms.get((image.width(), image.height()), str(fenetre.cursor().shape()))
+    lieux = {"ciel": (700, 40), "roue": (340, 300), "coin": (30, 95), "scores": (820, 600),
+             "enigme": (1290, 260), "bouton": (1430, 652), "neige": (900, 860), "outil": (1500, 40)}
+    cliquables = {"roue", "bouton", "outil"}
+
+    def releve():
+        return {lieu for lieu, (x, y) in lieux.items() if curseur(x, y) == "moufle"}, \
+               {lieu for lieu, (x, y) in lieux.items() if curseur(x, y) == "sucre"}
+    assert releve() == (cliquables, set(lieux) - cliquables)
+    dans_popup = []
+    QTimer.singleShot(800, lambda: (dans_popup.append(curseur(700, 40)), pont.annuler(pont.fenetre["numero"])))
+    Dialogue.choix("T", "?", [("A", 1), ("B", 2)])
+    assert dans_popup == ["sucre"]
+    assert releve()[0] == cliquables                        # rien ne reste coincé après la fenêtre
+    jeu.interface.occupe = True
+    assert releve() == ({"outil"}, set(lieux) - {"outil"})
 
 
 def test_plein_ecran_memorise(fenetre, monkeypatch, tmp_path):
     fichier = tmp_path / "p.json"
-    monkeypatch.setattr(preferences, "ecrire", lambda p, f=fichier: f.write_text(str(p)))
+    monkeypatch.setattr(preferences, "modifier", lambda **choix: fichier.write_text(str(choix)))
     fenetre.pont.basculerPleinEcran()
     QTest.qWait(100)
     assert fenetre.pont.pleinEcran and "True" in fichier.read_text()
@@ -213,11 +231,52 @@ def test_plein_ecran_memorise(fenetre, monkeypatch, tmp_path):
     assert not fenetre.pont.pleinEcran and "False" in fichier.read_text()
 
 
+def test_frequence_des_animations(fenetre, pont, monkeypatch):
+    choix = []
+    monkeypatch.setattr(preferences, "modifier", lambda **c: choix.append(c))
+    pont.definir_animations(4)                          # --animation : rien n'est mémorisé
+    assert pont.animations == 4 and choix == []
+    pont.reglerAnimations(0)
+    assert pont.animations == 0 and choix == [{"animations": 0}]
+    pont.reglerAnimations(99)
+    assert pont.animations == 4
+
+
+@pytest.mark.parametrize("taille", [(1600, 900), (1280, 720), (700, 1150)])
+def test_enigme_visible_pendant_la_proposition(fenetre, jeu, pont, taille):
+    """La carte de la fenêtre ne recouvre jamais le panneau de l'énigme."""
+    fenetre.resize(*taille)
+    QTest.qWait(200)
+    releves = []
+    racine = fenetre.rootObject()
+    QMetaObject.invokeMethod(racine, "ouvrirReglages", Qt.DirectConnection)
+    assert racine.property("reglagesOuverts")
+
+    def mesurer():
+        assert not racine.property("reglagesOuverts")       # le menu se ferme : il cacherait l'énigme
+        objets = {o.metaObject().className().split("_QMLTYPE")[0]: o
+                  for o in fenetre.rootObject().findChildren(type(fenetre.rootObject()))}
+        fen = objets["Fenetre"]
+        carte = next(o for o in fen.childItems() if "Panneau" in o.metaObject().className())
+        releves.append((carte.mapRectToScene(carte.boundingRect()), fen.property("zoneEnigme")))
+        pont.annuler(pont.fenetre["numero"])
+    for ouvrir in (lambda: Dialogue.oui_non("Proposition", "Veux-tu faire une proposition ?", "lutin", 10, enigme=True),
+                   lambda: Dialogue.saisie("La devinette", "Quelle est la phrase ?", "lutin", enigme=True),
+                   lambda: Dialogue.lettre("L'énigme", "Case 200 points par lettre.\nClique :", False)):
+        QTimer.singleShot(1000, mesurer)
+        ouvrir()
+    assert len(releves) == 3
+    for carte, zone in releves:
+        assert zone.width() > 0 and not carte.intersects(zone)
+        assert carte.left() >= 0 and carte.top() >= 0
+
+
 def test_preferences(tmp_path):
     fichier = tmp_path / "p.json"
     assert preferences.lire(fichier) == preferences.DEFAUT
-    preferences.ecrire({"plein_ecran": False}, fichier)
-    assert preferences.lire(fichier) == {"plein_ecran": False}
+    preferences.modifier(fichier, plein_ecran=False)
+    preferences.modifier(fichier, animations=4)
+    assert preferences.lire(fichier) == {"plein_ecran": False, "animations": 4}     # l'un n'efface pas l'autre
     for casse in ("{", "[1]", '{"plein_ecran": "oui"}'):
         fichier.write_text(casse, encoding="utf-8")
         assert preferences.lire(fichier) == preferences.DEFAUT
@@ -252,6 +311,35 @@ def test_monde_3d(noms, tmp_path):
         pytest.skip("pas de rendu OpenGL sur cette machine")
     assert "Aucun avertissement QML." in resultat.stdout, resultat.stdout + resultat.stderr
     assert all(list(tmp_path.glob(f"{nom}*.png")) for nom in noms)
+
+
+# lance le vrai main.py, puis regarde au bout de 4 s si l'animation demandée est en train de se jouer
+LANCEUR = """
+import os, sys
+from PySide6.QtCore import QTimer
+import main
+from roue_noel.lecture_sons import sons
+sons.actif = False
+def afficher(self, _plein_ecran=None):
+    self.show()
+    QTimer.singleShot(4000, lambda: (print("en cours :", self.rootObject().property("animationEnCours"),
+                                           flush=True), os._exit(0)))
+main.FenetrePrincipale.afficher = afficher
+sys.argv = ["main.py", "--animation", sys.argv[1]]
+main.main()
+"""
+
+
+@pytest.mark.parametrize("nom", ["cheminee", "train", "fenetre", "farce-lettre", "cadeau", "toutes"])
+def test_option_animation(nom):
+    environnement = {**os.environ, "QT_QUICK_BACKEND": "rhi", "QSG_RHI_BACKEND": "opengl"}
+    resultat = subprocess.run([sys.executable, "-c", LANCEUR, nom], timeout=25, cwd=Path(__file__).parent.parent,
+                              capture_output=True, text=True, env=environnement)
+    if "RHI" in resultat.stderr:
+        pytest.skip("pas de rendu OpenGL sur cette machine")
+    assert ".qml" not in resultat.stderr, resultat.stderr
+    attendu = "False" if nom == "toutes" else "True"        # « toutes » : partie normale, l'accueil est ouvert
+    assert f"en cours : {attendu}" in resultat.stdout, resultat.stdout + resultat.stderr
 
 
 def test_interface_ne_connait_pas_les_widgets():

@@ -32,4 +32,5 @@ Jeu de société en Python / PySide6 : une roue, une énigme à deviner, des jeu
 - Dans un script avec rendu accéléré, attendre avec `QEventLoop`, pas `QTest.qWait` (interblocage).
 - Les farces des lutins (`Farces.qml`) ne modifient que l'affichage, jamais la partie.
 - Curseur : poser `Moufle {}` dans un élément cliquable, ne jamais appeler `window.setCursor`.
+  Une `MouseArea` plein écran posée devant le reste masque ces curseurs : utiliser un `PointHandler`.
 - Perspective : deux objets de même `x` mais de `z` différents ne sont pas alignés à l'écran (voir `visite()`).

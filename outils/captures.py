@@ -121,10 +121,21 @@ for qui, instants in (("pere_noel", (8000, 12600, 17800)), ("lutin", (900, 4200)
             attendre(instant - passe)
             passe = instant
             photo(f"visite_{qui}_{i}")
+if "festival" in arguments.noms:
+    pont().definir_animations(4)
+    racine.setProperty("anime", True)
+    for i in range(1, 5):
+        attendre(5000)
+        photo(f"festival_{i}")
+    racine.setProperty("anime", False)
+if "reglages" in arguments.noms:
+    appeler("ouvrirReglages")
+    attendre(700)
+    photo("reglages")
 pendant("question", lambda: Dialogue.choix("Question pour Ana", "Ana, choisis la difficulté :", [
     ("Facile (+100)", 1), ("Intermédiaire (+200)", 2, "#C2600C"), ("Difficile (+300)", 3)], "lutin"), 1100)
-pendant("proposition", lambda: Dialogue.oui_non("Proposition", "Ana, veux-tu proposer la phrase ?", "lutin", 10), 3000)
-pendant("saisie", lambda: Dialogue.saisie("La devinette", "Ana, quelle est la phrase ?", "lutin"), 1100)
+pendant("proposition", lambda: Dialogue.oui_non("Proposition", "Ana, veux-tu proposer la phrase ?", "lutin", 10, enigme=True), 3000)
+pendant("saisie", lambda: Dialogue.saisie("La devinette", "Ana, quelle est la phrase ?", "lutin", enigme=True), 1100)
 pendant("lettre", lambda: Dialogue.lettre("L'énigme", "Case 200 points par lettre.\nAna, clique sur une consonne :",
                                           False, ["E", "S", "R"]), 1100)
 pendant("mise", lambda: Dialogue.mise("Blackjack", "Ana, ajuste ta mise.", 450, retour=True, depart=120), 1100)

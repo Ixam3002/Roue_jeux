@@ -53,3 +53,6 @@
 - [x] Petites scènes : le Père Noël entre dans une maison et ressort par la cheminée, lutin livreur, lutin à la fenêtre
 - [x] Nouveaux passages : petit train, lutins au cadeau géant, famille de pingouins
 - [x] Lutins farceurs mis en scène (surgissent, guettent, sautillent, agissent, rient, réparent), en salopette
+- [x] Énigme visible pendant la proposition, la saisie de la phrase et le choix d'une lettre
+- [x] Fréquence des animations réglable (menu ♫) ; `--animation NOM` joue une animation en boucle
+- [x] Même curseur partout, y compris hors des fenêtres

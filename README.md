@@ -22,6 +22,15 @@ mini-jeux : `quizz musique`, `memory`, `image floue`, `souviens toi`) :
 .venv/bin/python main.py --jeu "souviens toi"
 .venv/bin/python main.py --jeu estimation --joueurs Ana,Ben
 ```
+Pour voir une animation en boucle (à combiner avec `--manche` pour le décor) :
+```
+.venv/bin/python main.py --animation cheminee
+.venv/bin/python main.py --animation train --manche 3
+```
+Passages : `traineau`, `ski`, `luge`, `ours`, `rennes`, `lapins`, `train`, `livreurs`, `famille`. Petites scènes :
+`cheminee`, `livraison` (manches 1 et 3), `fenetre`. Lutins : `cadeau`, `farce-score`, `farce-lettre`,
+`farce-titre`, `farce-ampoules`, `farce-neige`. `toutes` lance une partie normale avec beaucoup d'animations.
+
 Pas d'écran d'accueil et pas de sauvegarde dans ce mode. Par défaut : 3 joueurs à 500 points.
 
 ## Tests
@@ -39,6 +48,9 @@ dans une fenêtre). Sans carte graphique, le jeu se passe de la 3D.
 Captures d'écran sans ouvrir de fenêtre : `.venv/bin/python outils/captures.py DOSSIER`.
 
 Polices : Fredoka (licence OFL) et Mountains of Christmas (licence Apache), dans `roue_noel/polices/`.
+
+La fréquence des animations se règle dans le menu ♫ (aucune, rares, normales, fréquentes, festival) et reste
+mémorisée.
 
 ## Manches
 1. **Énigme** : cases de points par lettre (×2), questions de culture générale (100 / 200 / 300 points).
