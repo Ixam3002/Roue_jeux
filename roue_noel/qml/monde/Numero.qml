@@ -6,6 +6,10 @@ import "trajet.js" as Trajet
 Node {
     id: numero
     required property var sol               // Sol.qml : hauteur(x, z), gerbe, traces
+    property int piste: Trajet.tirerPiste()     // d'où l'on arrive : 0 centre, 1 gauche, 2 droite
+    readonly property var points: Trajet.PISTES[piste]
+    readonly property real xe: points[points.length - 1][0]     // arrivée au premier plan
+    readonly property int sens: xe > 300 ? -1 : 1       // vers où il reste de la place (1 : droite)
     property real t: 0
     property real saut: 0                   // petit bond quand on clique dessus
     property var lieu: ({ x: 0, y: 0, z: 0 })       // pour savoir où cliquer

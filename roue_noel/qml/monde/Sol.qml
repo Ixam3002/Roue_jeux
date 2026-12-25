@@ -5,7 +5,7 @@ import QtQuick3D
 Node {
     id: sol
     property var collines: []               // [x, z, rx, ry] ; voir Monde.qml
-    readonly property var numeros: ({ ski: 1, luge: 1, ours: 1, rennes: 1, lapins: 1, train: 1, livreurs: 1, famille: 1 })
+    readonly property var numeros: ({ ski: 1, luge: 1, ours: 1, rennes: 1, lapins: 1, train: 1, livreurs: 1, famille: 1, boule: 1, bataille: 1, sapin: 1 })
     property string numero: ""
     readonly property bool libre: numero === ""
     readonly property alias gerbe: gerbe
@@ -13,6 +13,7 @@ Node {
     property alias teinteTraces: traces.teinte
     property bool ralenti: false
     signal son(string nom)
+    signal ecran                            // une boule de neige s'écrase sur l'écran
 
     function hauteur(x, z) {
         let h = 0
@@ -27,6 +28,7 @@ Node {
         arreter()
         traces.effacer()
         numero = nom
+        if (secondes <= 0) avancer(1 / 60)      // place tout le monde avant la première image
         for (let s = 0; s < secondes && numero !== ""; s += 1 / 30) avancer(1 / 30)
         if (nom === "rennes") son("grelot_rennes")
     }
@@ -51,12 +53,15 @@ Node {
     Component { id: ski; NumeroSki { sol: sol_ } }
     Component { id: luge; NumeroLuge { sol: sol_ } }
     Component { id: ours; NumeroOurs { sol: sol_ } }
+    Component { id: boule; NumeroBoule { sol: sol_ } }
+    Component { id: bataille; NumeroBataille { sol: sol_ } }
+    Component { id: sapin; NumeroSapin { sol: sol_ } }
     Component { id: cortege; NumeroCortege { sol: sol_; troupe: sol_.numero } }
     readonly property var sol_: sol
     Loader3D {
         id: scene
         active: sol.numero !== ""
-        sourceComponent: ({ ski: ski, luge: luge, ours: ours })[sol.numero] ?? cortege
+        sourceComponent: ({ ski: ski, luge: luge, ours: ours, boule: boule, bataille: bataille, sapin: sapin })[sol.numero] ?? cortege
         onLoaded: item.fini.connect(() => sol.termine = true)
     }
 }

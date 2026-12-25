@@ -6,8 +6,9 @@ import "trajet.js" as Trajet
 Numero {
     id: cortege
     property string troupe: "famille"
-    property bool droite: Math.random() < 0.5
-    readonly property var route: Trajet.construire([...Trajet.PISTE.slice(2), ...(droite ? [[30, 330], [300, 400], [900, 405], [2100, 400]] : [[-150, 320], [-460, 395], [-1000, 400], [-2100, 395]])])
+    property bool droite: piste === 0 ? Math.random() < 0.5 : sens > 0
+    readonly property int cote: droite ? 1 : -1
+    readonly property var route: Trajet.construire([...points.slice(1), [xe + 90 * cote, 330], [xe + 360 * cote, 400], [xe + 900 * cote, 405], [xe + 2700 * cote, 400]])
     // membres : { modele, retard sur le premier, décalage latéral, échelle, couleur }
     readonly property var membres: ({
         rennes: [["renne", 0, 0, 0.62, "#C22A3A"], ["renne", 150, 26, 0.6, "#2E7D55"], ["renne", 330, -14, 0.38, "#D9A441"]],
@@ -17,7 +18,7 @@ Numero {
         famille: [["pingouin", 0, 0, 0.62, "#C22A3A"], ["pingouin", 78, 8, 0.56, "#2E7D55"], ["pingouin", 142, -6, 0.36, "#D9A441"], ["pingouin", 188, 6, 0.32, "#2F5FA8"]]
     })[troupe] ?? []
     readonly property real allure: ({ rennes: 235, lapins: 300, train: 190, livreurs: 104, famille: 112 })[troupe] ?? 100
-    property real d: 330
+    property real d: 510
     property real v: allure
     property real pause: 0
     property bool pauseFaite: false

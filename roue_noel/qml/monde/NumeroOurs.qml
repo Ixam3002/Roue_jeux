@@ -5,10 +5,12 @@ import "trajet.js" as Trajet
 // L'ours arrive du fond en se dandinant, un pingouin sur le dos. Il s'assoit, bâille, renifle un flocon…
 // et éternue si fort que le pingouin s'envole. Confus, il repart le chercher en glissant sur le ventre.
 Numero {
+    piste: Trajet.tirerPiste(1)             // pas à gauche : la roue cacherait le haut de la scène
     id: ours
-    readonly property var marche: Trajet.construire([[60, -900], [250, -650], [40, -330], [90, -20], [-20, 200], [-150, 330], [-250, 372]])
-    readonly property var fuite: Trajet.construire([[-250, 372], [-60, 420], [300, 425], [800, 410], [1700, 400]])
-    property real d: 0
+    readonly property real xa: xe - 110 * sens           // où il s'assoit
+    readonly property var marche: Trajet.construire([...points.slice(2), [xe - 60 * sens, 330], [xa, 372]])
+    readonly property var fuite: Trajet.construire([[xa, 372], [xa + 190 * sens, 420], [xa + 550 * sens, 425], [xa + 1050 * sens, 410], [xa + 2700 * sens, 400]])
+    property real d: 300                    // encore caché derrière les panneaux
     property real v: 0
     property string phase: "marche"
     property real depuis: 0
@@ -42,7 +44,7 @@ Numero {
             pasTrace += v * dt; if (pasTrace > 24) { pasTrace = 0; sol.traces.poser(s.x, 0, s.z, s.cap, 50, 28) }
         } else {
             s = T.suivre(marche, marche.longueur)
-            cap = T.vers(cap, phase === "assis" ? -14 : phase === "reveil" ? 50 : -14, 2.4, dt)
+            cap = T.vers(cap, phase === "reveil" ? 50 * sens : -14 * sens, 2.4, dt)
             const pose0 = { y: -30, tangage: 50, rg: 36, rd: 36, rgg: -14, rdg: -14, ag: -36, ad: -40, agg: 26, adg: 30, teteZ: -46, roulis: 0 }
             if (phase === "assis") {            // se laisse tomber sur les fesses, bâille, se gratte
                 const k = T.doux(depuis, 0.5, 1.0)
@@ -64,9 +66,9 @@ Numero {
                 corps.yeux = boum ? 0.1 + 1.3 * T.doux(depuis, 3.3, 3.6) : 1 - inspire * 0.92
                 if (boum && !vol) {
                     const n = nez.scenePosition
-                    for (let i = 0; i < 34; i++) sol.gerbe.lancer(n.x, n.y, n.z, (Math.random() - 0.2) * 330, 60 + Math.random() * 190, 160 + Math.random() * 330, 5 + Math.random() * 9)
+                    for (let i = 0; i < 34; i++) sol.gerbe.lancer(n.x, n.y, n.z, (Math.random() - 0.2) * 330 * sens, 60 + Math.random() * 190, 160 + Math.random() * 330, 5 + Math.random() * 9)
                     const o = pingouin.scenePosition
-                    vol = { x: o.x, y: o.y, z: o.z, vx: 330, vy: 330, vz: 26, tour: 0, sol: false }
+                    vol = { x: o.x, y: o.y, z: o.z, vx: 330 * sens, vy: 330, vz: 26, tour: 0, sol: false }
                 }
                 if (depuis > 5.0) passer("reveil")
             } else if (phase === "reveil") {    // cherche à gauche, à droite, se touche la tête : plus personne
@@ -85,7 +87,7 @@ Numero {
         corps.pose = pose; corps.allure = phase === "marche" ? "trot" : "repos"; corps.t = phase === "marche" ? t * T.borner(v / 118, 0.3, 1) + 0 : t
         lieu = { x: s.x, y: y, z: s.z }
         animerPingouin(dt, monte)
-        if (s.x > 1550) fini()
+        if (Math.abs(s.x) > 1550) fini()
     }
     function animerPingouin(dt, monte) {
         ami.t = t
@@ -107,11 +109,11 @@ Numero {
         if (!vol.sol) {
             vol.vy -= 560 * dt
             if (vol.y <= 12 && vol.vy < 0) { vol.sol = true; vol.y = 12; sol.gerbe.eclater(16, vol.x, 2, vol.z, 170, 11) }
-        } else { vol.vy = 0; vol.y = 12; vol.vx = Math.max(phase === "fuite" ? 200 : 0, vol.vx - 60 * dt); if (Math.random() < dt * 24) sol.traces.poser(vol.x, 0, vol.z, 90, 26, 26) }
+        } else { vol.vy = 0; vol.y = 12; vol.vx = Math.max(phase === "fuite" ? 200 : 0, Math.abs(vol.vx) - 60 * dt) * sens; if (Math.random() < dt * 24) sol.traces.poser(vol.x, 0, vol.z, 90, 26, 26) }
         vol.x += vol.vx * dt; vol.y += vol.vy * dt; vol.z += vol.vz * dt * (vol.sol ? 0.3 : 1)
-        vol.x = Math.min(vol.x, phase === "fuite" ? 9999 : 560)
+        if (phase !== "fuite" && (vol.x - xa) * sens > 800) vol.x = xa + 800 * sens
         pingouin.position = Qt.vector3d(vol.x, Math.max(12, vol.y), vol.z)
-        pingouin.eulerRotation = vol.sol ? Qt.vector3d(84, 90, 0) : Qt.vector3d(vol.tour * 420, 60, 0)
+        pingouin.eulerRotation = vol.sol ? Qt.vector3d(84, 90 * sens, 0) : Qt.vector3d(vol.tour * 420, 60 * sens, 0)
         ami.expression = vol.sol ? "sonne" : "peur"
         ami.pose = { gz: 80 + Math.sin(t * 20) * 24, dz: 80 - Math.sin(t * 20) * 24, jgx: 14 + Math.sin(t * 17) * 16, jdx: 14 - Math.sin(t * 17) * 16, jgg: 20, jdg: 20, teteX: -40, bouche: 1 }
     }

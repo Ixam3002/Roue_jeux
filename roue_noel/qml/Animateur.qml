@@ -28,7 +28,7 @@ Timer {
 
     function rejouer(nom) {
         if (!monde || !passages || !passages.libre || !monde.sol.libre || monde.animee || farces.enCours.length || farces.enVol) return
-        if (nom.startsWith("farce-")) farces.farceur(farces.width * 0.5, farces.height - 120 * Theme.u, nom.slice(6))
+        if (nom.startsWith("farce-")) farces.farceur((0.3 + Math.random() * 0.4) * farces.width, farces.height * 0.95, nom.slice(6), true)
         else if (nom === "cadeau") farces.lacher(farces.width * 0.45, -80 * Theme.u)
         else if (nom === "cheminee") monde.visite("pere_noel")
         else if (nom === "livraison") monde.visite("lutin")
@@ -40,6 +40,7 @@ Timer {
         const festival = niveau === 4, hasard = Math.random()
         if (!monde || !passages) return
         if (festival && hasard < 0.25 && farces.enCours.length < 2) { farces.lacher((0.15 + Math.random() * 0.7) * farces.width, -80 * Theme.u); return }
+        if (farces.enCours.length === 0 && !festival && Math.random() < 0.08) { farces.farceur((0.3 + Math.random() * 0.4) * farces.width, farces.height * 0.95, "", true); return }
         if (passages.libre && Math.random() < 0.2) { passages.lancer("traineau"); return }
         // une seule chose à la fois au sol : une scène chez les habitants, ou un numéro
         if (!monde.sol.libre || monde.occupe) { if (festival && passages.libre) passages.lancer("traineau"); return }

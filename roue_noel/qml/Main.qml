@@ -26,7 +26,7 @@ Item {
 
     // pour les captures et les tests
     function lancerFigurant(nom, secondes) { if (nom === "traineau") { if (passages.item) passages.item.lancer(nom, secondes) } else if (decor.monde) decor.monde.sol.lancer(nom, secondes) }
-    function lancerFarce(genre) { farces.farceur(width / 2, height, genre) }
+    function lancerFarce(genre) { farces.farceur((0.3 + Math.random() * 0.4) * width, height * 0.95, genre, true) }
     function ouvrirReglages() { reglages.active = true }
     function simulerNumero(nom) {           // joue un numéro en accéléré ; renvoie vrai s'il se termine
         if (nom === "traineau") { passages.item.lancer(nom, 60); return passages.item.libre }
@@ -81,6 +81,7 @@ Item {
         source: Theme.logiciel ? "" : "monde/Passages.qml"
         Connections { target: passages.item; function onCadeauLache(x, y) { farces.lacher(x, y) } }
     }
+    Connections { target: decor.monde; function onEcranTouche() { farces.impact() } }
     PointHandler {      // simple observateur (une MouseArea ici cacherait les curseurs et prendrait les clics)
         onActiveChanged: if (active) {
             if (passages.item) passages.item.toucher(point.position.x, point.position.y)

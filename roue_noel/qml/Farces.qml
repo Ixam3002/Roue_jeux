@@ -26,11 +26,11 @@ Item {
         const libres = p.filter(g => !enCours.includes(g) && (pont.enPartie || g === "neige"))
         return libres.length ? libres[Math.floor(Math.random() * libres.length)] : ""
     }
-    function farceur(x, y, genre = "") {
+    function farceur(x, y, genre = "", deLoin = false) {
         const g = genre || choisir()
         if (!g || !permis || g === "lettre" && !enigme.lettresVisibles().length) return null
         enCours = enCours.concat([g])
-        return lutin.createObject(farces, { x: x, y: y, genre: g })
+        return lutin.createObject(farces, { x: x, y: y, genre: g, deLoin: deLoin })
     }
     function liberer(g) { enCours = enCours.filter(e => e !== g) }
     function impact() { impactFlocon.createObject(boules, { x: (0.12 + Math.random() * 0.76) * width, y: (0.12 + Math.random() * 0.5) * height }) }
@@ -46,6 +46,7 @@ Item {
             Figure {
                 id: boite
                 modele: "cadeau"; width: 110 * Theme.u; height: width; x: -width / 2
+                y: colis.depart
                 NumberAnimation on y { from: colis.depart; to: colis.arrivee; duration: 1900; easing.type: Easing.OutBounce; onFinished: ouverture.start() }
                 NumberAnimation on rotation { from: -200; to: 0; duration: 1300; easing.type: Easing.OutQuad }
             }

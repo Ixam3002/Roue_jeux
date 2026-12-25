@@ -6,11 +6,19 @@ import "trajet.js" as Trajet
 // se relève, vexé… et la luge le ramasse au passage, la tête en bas.
 Numero {
     id: luge
-    readonly property var piste: Trajet.construire([...Trajet.PISTE, [-190, 330], [-60, 420], [240, 418], [620, 400], [1000, 380], [1650, 380]])
-    readonly property var glissade: Trajet.construire([[40, -930], [330, -640], [520, -420], [585, -150], [580, 120], [470, 330], [420, 402]])
-    readonly property real ejection: 1560   // distance où le passager décroche
-    property real d: 0
-    property real v: 90
+    readonly property int cote: piste === 1 ? -1 : 1         // côté où tout le monde sort
+    readonly property var route: Trajet.construire([...points, ...[
+        [[-190, 330], [-60, 420], [240, 418], [620, 400], [1000, 380], [1750, 380]],
+        [[-340, 330], [-470, 420], [-740, 418], [-1100, 400], [-1800, 390]],
+        [[390, 330], [520, 420], [800, 418], [1150, 400], [1800, 390]]][piste]])
+    readonly property var glissade: Trajet.construire([     // le passager file entre deux maisons
+        [[40, -930], [330, -640], [520, -420], [585, -150], [580, 120], [470, 330], [420, 402]],
+        [[-620, -930], [-870, -640], [-900, -380], [-862, -100], [-862, 130], [-800, 330], [-740, 402]],
+        [[760, -930], [950, -640], [1000, -380], [930, -120], [925, 120], [860, 330], [800, 402]]][piste])
+    readonly property real ejection: Trajet.distanceDe(route, points[4][0], points[4][1]) - 158     // où le passager décroche
+    readonly property real cache: Trajet.distanceDe(route, points[3][0], points[3][1])      // on ne la voit pas avant
+    property real d: Trajet.distanceDe(route, points[1][0], points[1][1])
+    property real v: 260
     property real cap: 0
     property real gite: 0
     property string passager: "assis"       // assis, glisse, debout, ramasse
@@ -22,15 +30,14 @@ Numero {
     property real ou0: 0
 
     Component.onCompleted: {                // point de la glissade le plus proche du lieu d'éjection
-        const p = Trajet.lieu(piste, ejection)
+        const p = Trajet.lieu(route, ejection)
         let m = 1e9
         for (let k = 0; k < glissade.longueur; k += 10) { const q = Trajet.lieu(glissade, k), e = Math.hypot(q[0] - p[0], q[2] - p[2]); if (e < m) { m = e; ou0 = k } }
     }
     function avancer(dt) {
         t += dt; depuis += dt
-        const s = Trajet.suivre(piste, d), x = s.x, z = s.z, y = sol.hauteur(x, z), pentu = -pente(x, z, s.cap)
-        const fin = d > 2500
-        v = Trajet.borner(v + (pentu > 2 ? 120 + pentu * 11 : -26) * dt - Math.abs(s.virage) * 60 * dt, 90, 500)
+        const s = Trajet.suivre(route, d), x = s.x, z = s.z, y = sol.hauteur(x, z), pentu = -pente(x, z, s.cap)
+        v = Trajet.borner(v + (pentu > 2 ? 120 + pentu * 11 : -26) * dt - Math.abs(s.virage) * 60 * dt, d < cache ? 260 : 90, 500)
         if (v < 330 && d > 1200) v = Trajet.vers(v, 330, 2, dt)
         d += v * dt
         gite = Trajet.vers(gite, Trajet.borner(-s.virage * v * 0.2, -13, 13), 8, dt)
@@ -80,7 +87,7 @@ Numero {
             const secoue = depuis > 0.7 && depuis < 1.4 ? Math.sin(t * 44) : 0
             if (secoue && Math.random() < dt * 40) sol.gerbe.eclater(1, q[0], 60, q[2], 110, 6)
             copain.expression = depuis < 1.4 ? "sonne" : "effort"
-            copain.pose = { busteZ: secoue * 12, teteZ: -secoue * 18, gz: 30 + Math.abs(secoue) * 40, dz: 30 + Math.abs(secoue) * 40, teteY: depuis > 1.5 ? -58 : 0, gx: depuis > 1.5 ? -24 : 0, dx: depuis > 1.5 ? -24 : 0, gc: -50, dc: -50 }
+            copain.pose = { busteZ: secoue * 12, teteZ: -secoue * 18, gz: 30 + Math.abs(secoue) * 40, dz: 30 + Math.abs(secoue) * 40, teteY: depuis > 1.5 ? -58 * cote : 0, gx: depuis > 1.5 ? -24 : 0, dx: depuis > 1.5 ? -24 : 0, gc: -50, dc: -50 }
             if (Math.hypot(q[0] - x, q[2] - z) < 62) { passager = "ramasse"; depuis = 0; sol.gerbe.eclater(18, q[0], 10, q[2], 190, 12) }
         } else {                                    // ramassé : culbute et finit la tête en bas, pattes en l'air
             const k = Math.min(1, depuis / 0.45), q = Trajet.lieu(glissade, glissade.longueur), e = 1 - Math.pow(1 - k, 2)
@@ -91,7 +98,7 @@ Numero {
             copain.pose = { jgx: Math.sin(t * 11) * 34, jdx: -Math.sin(t * 11) * 34, jgg: 26, jdg: 26, gz: 60, dz: 60, teteX: 16 }
         }
         copain.t = t
-        if (x > 1500) fini()
+        if (Math.abs(x) > 1500) fini()
     }
 
     Node {

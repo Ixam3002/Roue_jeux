@@ -11,7 +11,10 @@ View3D {
     readonly property var numeros: ({ traineau: 1 })
     property string numero: ""
     readonly property bool libre: numero === ""
-    readonly property var ciel: Trajet.construire([[-3600, 1500, -5400], [-2300, 1500, -3300], [-900, 1130, -1500], [-420, 850, -250], [120, 770, 560], [760, 800, 740], [1500, 1080, 640], [3200, 1700, -500]])
+    property int cote: 1                    // 1 : arrive par la gauche, -1 : par la droite
+    property real decalage: 0               // chaque passage est un peu différent
+    readonly property var ciel: Trajet.construire([[-3600, 1500, -5400], [-2300, 1500, -3300], [-900, 1130, -1500], [-420, 850, -250], [120, 770, 560], [760, 800, 740], [1500, 1080, 640], [3200, 1700, -500]]
+        .map(p => [(p[0] + decalage) * cote, p[1] + decalage * 0.12, p[2]]))
     readonly property real echelle: 0.56
     property real d: 0
     property real t: 0
@@ -22,8 +25,10 @@ View3D {
     function lancer(nom, secondes = 0) {
         if (nom !== "traineau") return
         d = 0; t = 0; rire = false
+        cote = Math.random() < 0.5 ? 1 : -1; decalage = (Math.random() - 0.5) * 500
         largages = Math.random() < 0.6 ? [0.6, 0.72].slice(0, 1 + Math.floor(Math.random() * 2)) : []
         numero = nom
+        avancer(1 / 60)                         // place tout le monde avant la première image
         for (let s = 0; s < secondes; s += 1 / 30) avancer(1 / 30)
         pont.jouerSon("traineau_qui_passe")
     }

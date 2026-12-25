@@ -6,8 +6,8 @@ import "trajet.js" as Trajet
 // et ses skis repartent tout seuls, droit sur nous.
 Numero {
     id: ski
-    readonly property var piste: Trajet.construire([...Trajet.PISTE, [20, 330], [120, 395], [230, 405]])
-    readonly property real frein: piste.longueur - 210      // là où commence le dérapage
+    readonly property var route: Trajet.construire([...points, [xe + 80 * sens, 330], [xe + 180 * sens, 395], [xe + 290 * sens, 405]])
+    readonly property real frein: route.longueur - 210      // là où commence le dérapage
     property real d: 0
     property real v: 130
     property real cap: 0
@@ -22,7 +22,7 @@ Numero {
     function passer(p) { phase = p; depuis = 0 }
     function avancer(dt) {
         t += dt; depuis += dt
-        const s = Trajet.suivre(piste, d)
+        const s = Trajet.suivre(route, d)
         let x = s.x, z = s.z, y = sol.hauteur(x, z)
         const rad = s.cap * Math.PI / 180, dirx = Math.sin(rad), dirz = Math.cos(rad)
 
@@ -42,9 +42,9 @@ Numero {
             v = Math.max(0, v - 620 * dt)
             d += v * dt
             const k = Trajet.doux(depuis, 0, 0.42)
-            derape = Trajet.vers(derape, -84 * k, 12, dt)
+            derape = Trajet.vers(derape, -84 * sens * k, 12, dt)
             cap = s.cap + derape
-            gite = Trajet.vers(gite, 30 * Trajet.doux(v, 10, 260), 9, dt)       // penché contre la vitesse
+            gite = Trajet.vers(gite, 30 * sens * Trajet.doux(v, 10, 260), 9, dt)       // penché contre la vitesse
             if (v > 40) sol.gerbe.projeter(Math.random() < dt * 200 ? 3 : 1, x + dirx * 24, y, z + dirz * 24, dirx, dirz, v * 0.75, 190, 13)
             if (v <= 0) passer("pose")
         } else {
@@ -80,7 +80,7 @@ Numero {
                 gx: -44 - (g < 0 ? plante * 24 : 0), dx: -44 - (g > 0 ? plante * 24 : 0), gz: 26, dz: 26, gc: -46, dc: -46 }
         }
         if (phase === "derapage")
-            return { y: -17, busteX: 20, busteZ: -14, busteY: 26, teteY: 22, teteX: -10, jgx: -62, jdx: -50, jgg: 100, jdg: 84, gx: -30, dx: -34, gz: 62, dz: 44, gc: -30, dc: -30 }
+            return { y: -17, busteX: 20, busteZ: -14 * sens, busteY: 26 * sens, teteY: 22 * sens, teteX: -10, jgx: -62, jdx: -50, jgg: 100, jdg: 84, gx: -30, dx: -34, gz: 62, dz: 44, gc: -30, dc: -30 }
         if (phase === "pose") {             // se redresse, salue la foule
             const k = Trajet.doux(depuis, 0.5, 1.1)
             return { y: -14 * (1 - k), busteX: 18 * (1 - k) - 5 * k, busteY: 0, teteY: 0, teteX: -4, teteZ: 4 * Math.sin(depuis * 5) * k, dx: -10, dz: 40 + 98 * k, dcz: 16 + Math.sin(t * 9) * 22 * k, dc: 0,

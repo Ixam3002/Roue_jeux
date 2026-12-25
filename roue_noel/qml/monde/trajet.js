@@ -39,13 +39,30 @@ function borner(v, a, b) { return Math.max(a, Math.min(b, v)) }
 function doux(v, a, b) { const t = borner((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }     // 0 → 1 entre a et b
 function vers(v, cible, vitesse, dt) { return v + (cible - v) * (1 - Math.exp(-vitesse * dt)) }
 
-// Piste dégagée (aucun sapin, aucune maison) qui descend du fond jusqu'à nous.
-const PISTE = [[430, -1900], [170, -1560], [420, -1240], [40, -930], [310, -640], [0, -330], [90, -20], [-60, 190]]
-function surLaPiste(x, z, marge) {
-    for (let i = 1; i < PISTE.length; i++) {
-        const a = PISTE[i - 1], b = PISTE[i], dx = b[0] - a[0], dz = b[1] - a[1]
-        const t = borner(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1)
-        if (Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < marge) return true
+// Trois pistes dégagées (aucun sapin, aucune maison) qui descendent du fond jusqu'à nous.
+const PISTES = [
+    [[430, -1900], [170, -1560], [420, -1240], [40, -930], [310, -640], [0, -330], [90, -20], [-60, 190]],
+    [[-1250, -1850], [-820, -1560], [-1080, -1240], [-620, -930], [-860, -640], [-520, -330], [-600, -20], [-470, 190]],
+    [[1500, -1850], [1080, -1560], [1250, -1240], [760, -930], [930, -640], [520, -330], [560, -20], [520, 190]]
+]
+let derniere = -1
+function tirerPiste(sauf = -1) {            // jamais deux fois la même de suite ; `sauf` : piste à éviter
+    const libres = PISTES.map((_, i) => i).filter(i => i !== derniere && i !== sauf)
+    derniere = libres[Math.floor(Math.random() * libres.length)]
+    return derniere
+}
+function surUnePiste(x, z, marge) {
+    for (const p of PISTES) {
+        for (let i = 1; i < p.length; i++) {
+            const a = p[i - 1], b = p[i], dx = b[0] - a[0], dz = b[1] - a[1]
+            const t = borner(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1)
+            if (Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < marge) return true
+        }
     }
     return false
+}
+function distanceDe(tr, x, z) {             // distance parcourue au point du trajet le plus proche de (x, z)
+    let m = 1e9, d = 0
+    tr.points.forEach((p, i) => { const e = Math.hypot(p[0] - x, p[2] - z); if (e < m) { m = e; d = tr.distances[i] } })
+    return d
 }
