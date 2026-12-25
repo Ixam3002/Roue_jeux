@@ -4,6 +4,7 @@ Panneau {
     id: panneau
     teinte: "#0F5A36"
 
+    property var secouee: null          // [mot, lettre] sur laquelle un lutin saute
     property var farce: null            // [mot, lettre] cachée par un lutin farceur (affichage seulement)
     function lettresVisibles() {
         const l = []
@@ -12,7 +13,7 @@ Panneau {
     }
     function place(q) {
         const p = pavage.places[q[0]] ?? [0, 0], c = pavage.cote
-        return zone.mapToItem(null, p[0] + (q[1] + 0.5) * c * 1.08, p[1] + c * 0.5)
+        return zone.mapToItem(null, p[0] + (q[1] + 0.5) * c * 1.05, p[1] + c * 0.5)
     }
 
     readonly property var mots: pont.enigme.mots ?? []
@@ -20,18 +21,18 @@ Panneau {
     readonly property var pavage: calculer(mots.map(m => m.length), zone.width, zone.height)
 
     function calculer(longueurs, largeur, hauteur) {     // plus grande case qui tient, sans couper les mots
-        for (let c = Math.min(66 * Theme.u, hauteur); c > 8; c -= 1) {
-            const pas = c * 1.08, espace = c * 0.55, lignes = []
+        for (let c = Math.min(104 * Theme.u, hauteur); c > 8; c -= 1) {
+            const pas = c * 1.05, espace = c * 0.42, lignes = []
             let ligne = [], x = 0
             longueurs.forEach((n, i) => {
                 if (ligne.length && x + n * pas > largeur) { lignes.push([ligne, x - espace]); ligne = []; x = 0 }
                 ligne.push([i, x]); x += n * pas + espace
             })
             lignes.push([ligne, x - espace])
-            const h = lignes.length * c * 1.22
+            const h = lignes.length * c * 1.16
             if (h > hauteur || Math.max(0, ...lignes.map(l => l[1])) > largeur) continue
             const places = []
-            lignes.forEach((l, n) => l[0].forEach(m => places[m[0]] = [(largeur - l[1]) / 2 + m[1], (hauteur - h) / 2 + n * c * 1.22]))
+            lignes.forEach((l, n) => l[0].forEach(m => places[m[0]] = [(largeur - l[1]) / 2 + m[1], (hauteur - h) / 2 + n * c * 1.16]))
             return { cote: c, places: places }
         }
         return { cote: 8, places: [] }
@@ -39,19 +40,19 @@ Panneau {
 
     Texte {
         id: titre
-        anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 22 * Theme.u }
+        anchors { top: parent.top; left: parent.left; topMargin: 20 * Theme.u; leftMargin: 30 * Theme.u }
         text: "L'énigme"; font.family: Theme.titre; taille: 42; color: Theme.or
     }
     Rectangle {
         id: theme
-        anchors { top: titre.bottom; horizontalCenter: parent.horizontalCenter; topMargin: 4 * Theme.u }
-        width: Math.min(parent.width - 30 * Theme.u, texteTheme.implicitWidth + 40 * Theme.u); height: 40 * Theme.u; radius: height / 2
+        anchors { verticalCenter: titre.verticalCenter; right: parent.right; rightMargin: 28 * Theme.u }
+        width: Math.min(parent.width - titre.width - 74 * Theme.u, texteTheme.implicitWidth + 40 * Theme.u); height: 42 * Theme.u; radius: height / 2
         color: Theme.rouge; border { width: 1.5 * Theme.u; color: Theme.or }
-        Texte { id: texteTheme; anchors.centerIn: parent; wrapMode: Text.NoWrap; text: pont.enigme.theme ?? ""; taille: 21 }
+        Texte { id: texteTheme; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 24 * Theme.u); wrapMode: Text.NoWrap; fontSizeMode: Text.HorizontalFit; text: pont.enigme.theme ?? ""; taille: 21 }
     }
     Item {
         id: zone
-        anchors { top: theme.bottom; bottom: lettres.top; left: parent.left; right: parent.right; margins: 18 * Theme.u }
+        anchors { top: titre.bottom; bottom: bas.top; left: parent.left; right: parent.right; margins: 20 * Theme.u; topMargin: 10 * Theme.u; bottomMargin: 10 * Theme.u }
         Repeater {
             model: panneau.mots.length
             Item {
@@ -69,7 +70,10 @@ Panneau {
                         readonly property bool volee: panneau.farce !== null && panneau.farce[0] === mot.index && panneau.farce[1] === index
                         property real tour: l.visible && !volee ? 180 : 0
                         Behavior on tour { SequentialAnimation { PauseAnimation { duration: tuile.index * 70 } NumberAnimation { duration: 650; easing.type: Easing.OutBack } } }
-                        x: index * c * 1.08; width: c; height: c * 1.1
+                        readonly property bool pilee: panneau.secouee !== null && panneau.secouee[0] === mot.index && panneau.secouee[1] === index
+                        x: index * c * 1.05; width: c; height: c * 1.1
+                        scale: pilee ? 0.8 : 1; transformOrigin: Item.Bottom
+                        Behavior on scale { SpringAnimation { spring: 6; damping: 0.16 } }
                         transform: Rotation { origin.x: tuile.width / 2; origin.y: tuile.height / 2; axis { x: 0; y: 1; z: 0 } angle: tuile.tour }
                         Rectangle {     // dos : papier cadeau
                             visible: !tuile.l.signe && tuile.tour < 90
@@ -92,33 +96,35 @@ Panneau {
             }
         }
     }
-    Column {
-        id: lettres
-        anchors { bottom: proposer.top; left: parent.left; right: parent.right; margins: 16 * Theme.u }
-        spacing: 4 * Theme.u
-        Texte { width: parent.width; text: panneau.proposees.length ? "Lettres déjà proposées" : "Aucune lettre proposée"; taille: 17; color: Theme.brume }
-        Flow {
-            anchors.horizontalCenter: parent.horizontalCenter
-            readonly property int parLigne: 13
-            width: Math.min(parent.width, Math.min(panneau.proposees.length, parLigne) * 31 * Theme.u)
+    Item {      // lettres proposées à gauche, bouton à droite : toute la place va à la phrase
+        id: bas
+        anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 20 * Theme.u; bottomMargin: 18 * Theme.u }
+        height: Math.max(proposer.height, lettres.height)
+        Column {
+            id: lettres
+            anchors { left: parent.left; right: proposer.left; rightMargin: 14 * Theme.u; verticalCenter: parent.verticalCenter }
             spacing: 4 * Theme.u
-            Repeater {
-                model: panneau.proposees
-                Rectangle {
-                    required property string modelData
-                    width: 27 * Theme.u; height: width; radius: 8 * Theme.u; color: Theme.verreClair
-                    Texte { anchors.centerIn: parent; text: parent.modelData; taille: 17 }
+            Texte { text: panneau.proposees.length ? "Lettres déjà proposées" : "Aucune lettre proposée"; taille: 17; color: Theme.brume }
+            Flow {
+                width: parent.width; spacing: 4 * Theme.u
+                Repeater {
+                    model: panneau.proposees
+                    Rectangle {
+                        required property string modelData
+                        width: 27 * Theme.u; height: width; radius: 8 * Theme.u; color: Theme.verreClair
+                        Texte { anchors.centerIn: parent; text: parent.modelData; taille: 17 }
+                    }
                 }
             }
         }
-    }
-    Bouton {
-        id: proposer
-        anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 20 * Theme.u }
-        text: "Proposer la réponse"
-        couleur: Theme.rouge
-        focusPolicy: Qt.NoFocus
-        enabled: !pont.occupe && !pont.tourne
-        onClicked: pont.proposer()
+        Bouton {
+            id: proposer
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            text: "Proposer la réponse"; taille: 22
+            couleur: Theme.rouge
+            focusPolicy: Qt.NoFocus
+            enabled: !pont.occupe && !pont.tourne
+            onClicked: pont.proposer()
+        }
     }
 }

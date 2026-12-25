@@ -19,12 +19,11 @@ from PySide6.QtGui import (
 )
 from PySide6.QtQuick import QQuickImageProvider
 
-from roue_noel import decor_roue, dessins, dessins_rigolos, memory_logique
+from roue_noel import decor_roue, memory_logique, pinceau
 from roue_noel.formes import dessiner_forme
 from roue_noel.personnages import HAUTEUR, LARGEUR, dessiner_personnage
-from roue_noel.souviens_toi import Personnage
+from roue_noel.souviens_toi import COULEURS, Personnage
 
-NB_IMAGES = 12          # images d'animation par personnage
 TAILLE_ROUE = 1100
 
 
@@ -33,20 +32,6 @@ def qimage(image: Image.Image) -> QImage:
     image = image.convert("RGBA")
     return QImage(image.tobytes("raw", "RGBA"), image.width, image.height, 4 * image.width,
                   QImage.Format_RGBA8888).copy()
-
-
-def vue(nom: str, echelle: float, numero: int) -> Image.Image:
-    module = dessins_rigolos if nom in dessins_rigolos.PERSONNAGES else dessins
-    return getattr(module, nom)(numero / NB_IMAGES, echelle)
-
-
-def planche(nom: str, echelle: float) -> Image.Image:
-    """Les 12 images d'un personnage côte à côte (pour AnimatedSprite)."""
-    vues = [vue(nom, echelle, i) for i in range(NB_IMAGES)]
-    bande = Image.new("RGBA", (vues[0].width * NB_IMAGES, vues[0].height))
-    for i, une_vue in enumerate(vues):
-        bande.paste(une_vue, (i * une_vue.width, 0))
-    return bande
 
 
 def _toile(largeur: float, hauteur: float) -> tuple[QImage, QPainter]:
@@ -106,7 +91,7 @@ def url_forme(element: memory_logique.Element) -> str:
 
 
 class ImagesNoel(QQuickImageProvider):
-    """image://noel/planche/<nom>/<échelle>, /roue/<n>, /forme/…, /perso/…, /floue/<n>."""
+    """image://noel/roue/<n>, /couronne, /pointeur, /forme/…, /perso/…, /floue/<n>."""
 
     def __init__(self):
         super().__init__(QQuickImageProvider.Image)
@@ -132,12 +117,10 @@ class ImagesNoel(QQuickImageProvider):
 
     @staticmethod
     def _dessiner(genre: str, reste: list[str]) -> QImage:
-        if genre == "planche":
-            return qimage(planche(reste[0], float(reste[1])))
         if genre == "couronne":
             return qimage(decor_roue.couronne().resize((TAILLE_ROUE, TAILLE_ROUE), Image.LANCZOS))
-        if genre == "vue":
-            return qimage(vue(reste[0], float(reste[1]), int(reste[2])))
+        if genre == "pointeur":
+            return qimage(pinceau.pointeur(2))
         if genre == "bouffee":
             return image_bouffee()
         if genre == "confetti":
@@ -147,6 +130,13 @@ class ImagesNoel(QQuickImageProvider):
         if genre == "perso":
             return image_personnage(Personnage(*reste))
         raise ValueError(f"Image inconnue : {genre}")
+
+
+def reglages_figurine(perso: Personnage) -> dict[str, str | bool]:
+    """Le même personnage pour la version 3D (qml/monde/Figurine.qml)."""
+    return {"bonnet": COULEURS[perso.bonnet], "echarpe": COULEURS[perso.echarpe],
+            "manteau": COULEURS[perso.manteau], "posture": perso.posture, "habille": True,
+            "salopette": False}        # les questions portent sur le manteau
 
 
 # ---------- curseur de la souris ----------

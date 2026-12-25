@@ -5,22 +5,16 @@ Item {
     id: racine
 
     property bool anime: true
-    property real px: 0
-    property real py: 0
     readonly property int nbFarces: farces.enCours.length
     readonly property bool enJeu: pont.jeu.genre !== undefined
     readonly property bool fenetreOuverte: pont.fenetre.numero !== undefined
+    readonly property bool calme: anime && !enJeu && !fenetreOuverte
     property var dernierJeu: ({ genre: "", phase: "", titre: "", pot: 0, consigne: "", reponse: "", duree: 1, restant: 1, boutons: [], joueurs: [] })
 
     width: 1600; height: 900
     focus: true
     Binding { target: Theme; property: "largeur"; value: racine.width }
     Binding { target: Theme; property: "hauteur"; value: racine.height }
-    Binding { target: Theme; property: "logiciel"; value: racine.GraphicsInfo.api === GraphicsInfo.Software }
-
-    Behavior on px { SmoothedAnimation { velocity: 1.6 } }
-    Behavior on py { SmoothedAnimation { velocity: 1.6 } }
-    HoverHandler { onPointChanged: { racine.px = point.position.x / racine.width * 2 - 1; racine.py = point.position.y / racine.height * 2 - 1 } }
 
     Keys.onPressed: e => {
         if (e.key === Qt.Key_Space && !e.isAutoRepeat) { pont.presserRoue(); e.accepted = true }
@@ -28,53 +22,79 @@ Item {
     }
     Keys.onReleased: e => { if (e.key === Qt.Key_Space && !e.isAutoRepeat) pont.relacherRoue() }
 
-    function lancerFigurant(nom, depart) { acteurs.lancer(nom, depart) }     // pour les captures
+    // pour les captures et les tests
+    function lancerFigurant(nom, depart) { if (passages.item) passages.item.lancer(nom, depart) }
     function lancerFarce(genre) { farces.farceur(width / 2, height, genre) }
+    function lancerScene(nom) { const m = decor.monde; if (m) { if (nom === "fenetre") m.fenetre(1); else m.visite(nom) } }
 
-    Decor { objectName: "decor"; anchors.fill: parent; px: racine.px; py: racine.py; voulue: pont.enPartie ? (pont.manche - 1) % 3 : 0 }
-    Loader {
-        anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: parent.height * 0.34
-        function maj() { if (Theme.logiciel) source = ""; else setSource("Boules3D.qml", { px: Qt.binding(() => racine.px) }) }
-        Component.onCompleted: if (racine.GraphicsInfo.api !== GraphicsInfo.Unknown) maj()
-        Connections { target: racine.GraphicsInfo; function onApiChanged() { boules.maj() } }
-        id: boules
+    Decor { id: decor; anchors.fill: parent; voulue: pont.enPartie ? (pont.manche - 1) % 3 : 0 }
+
+    Titre {
+        id: titre
+        visible: pont.enPartie && pont.fenetre.genre !== "tirage"
+        x: Theme.portrait ? (parent.width - width) / 2 : scores.x + (parent.width - scores.x - width) / 2 - 40 * Theme.u
+        y: 12 * Theme.u
     }
-    Guirlande { width: parent.width; visible: !racine.enJeu }
-
-    Titre { id: titre; visible: pont.enPartie && pont.fenetre.genre !== "tirage" && !Theme.portrait; anchors.horizontalCenter: parent.horizontalCenter; y: 26 * Theme.u }
 
     Item {
         id: plateau
+        // en portrait : roue, énigme puis scores, de haut en bas
+        readonly property real yEnigme: Theme.portrait ? roue.y + roue.height + 26 * Theme.u : 112 * Theme.u
+        readonly property real hEnigme: Theme.portrait ? 312 * Theme.u : height - yEnigme - 200 * Theme.u
         anchors.fill: parent
         visible: pont.enPartie
         RoueNoel {
             id: roue
-            px: racine.px; py: racine.py
-            x: Theme.portrait ? 60 * Theme.u : 24 * Theme.u
-            y: Theme.portrait ? 190 * Theme.u : 178 * Theme.u
-            width: Theme.portrait ? parent.width - 120 * Theme.u : Math.min(parent.width * 0.41, parent.height * 0.76)
-            height: Theme.portrait ? Math.min(width, parent.height * 0.5) : Math.min(width, parent.height * 0.76)
+            x: Theme.portrait ? 80 * Theme.u : 20 * Theme.u
+            y: Theme.portrait ? 150 * Theme.u : 82 * Theme.u
+            width: Theme.portrait ? parent.width - 160 * Theme.u : Math.min(parent.width * 0.4, parent.height * 0.75)
+            height: Theme.portrait ? Math.min(width, parent.height * 0.36) : width
         }
         PanneauScores {
             id: scores
-            x: Theme.portrait ? 16 * Theme.u : roue.x + roue.width + 58 * Theme.u
-            y: Theme.portrait ? roue.y + roue.height + 34 * Theme.u : 152 * Theme.u
-            width: Theme.portrait ? (parent.width - 48 * Theme.u) * 0.46 : (parent.width - x - 96 * Theme.u) * 0.45
-            height: Theme.portrait ? parent.height - y - 90 * Theme.u : parent.height - y - 186 * Theme.u
+            x: Theme.portrait ? 14 * Theme.u : roue.x + roue.width + 26 * Theme.u
+            y: Theme.portrait ? plateau.yEnigme + plateau.hEnigme + 26 * Theme.u : plateau.yEnigme
+            width: Theme.portrait ? parent.width - 28 * Theme.u : 286 * Theme.u
+            height: Theme.portrait ? parent.height - y - 46 * Theme.u : plateau.hEnigme
         }
         PanneauEnigme {
             id: enigme
-            x: scores.x + scores.width + (Theme.portrait ? 16 : 66) * Theme.u
-            y: scores.y; height: scores.height
-            width: parent.width - x - (Theme.portrait ? 16 : 26) * Theme.u
+            x: Theme.portrait ? 14 * Theme.u : scores.x + scores.width + 22 * Theme.u
+            y: plateau.yEnigme
+            width: parent.width - x - (Theme.portrait ? 14 : 20) * Theme.u
+            height: plateau.hEnigme
         }
     }
-    // devant les panneaux, sinon on ne les voit pas ; ils laissent passer les clics
-    Acteurs { id: acteurs; anchors.fill: parent; anime: racine.anime && !racine.enJeu; onCadeauLache: (x, y) => farces.lacher(x, y) }
-    Farces { id: farces; anchors.fill: parent; scores: scores; enigme: enigme; roue: roue; titre: titre; permis: racine.anime && !racine.fenetreOuverte && !racine.enJeu }
 
-    Bouton { id: engrenage; anchors { right: parent.right; top: parent.top; margins: 20 * Theme.u } text: pont.sonActif ? "♫" : "♪"; taille: 30; couleur: pont.sonActif ? Theme.sapin : Theme.gris; leftPadding: 18 * Theme.u; rightPadding: leftPadding; focusPolicy: Qt.NoFocus; onClicked: reglages.active = !reglages.active; Accessible.name: "Réglages du son" }
+    // Les figurants passent devant les panneaux, et laissent passer les clics.
+    Loader {
+        id: passages
+        anchors.fill: parent
+        Component.onCompleted: if (!Theme.logiciel) source = "monde/Passages.qml"
+        Connections { target: passages.item; function onCadeauLache(x, y) { farces.lacher(x, y) } }
+    }
+    MouseArea { anchors.fill: parent; onPressed: mouse => { if (passages.item) passages.item.toucher(mouse.x, mouse.y); mouse.accepted = false } }
+    Timer {         // un numéro à la fois, puis une longue pause
+        property var programme: []
+        interval: 20000; running: racine.calme; repeat: true
+        onTriggered: {
+            interval = 75000 + Math.random() * 60000
+            if (!passages.item || !decor.monde) return
+            if (Math.random() < 0.45) { decor.monde.scene(); return }        // une petite scène chez les habitants
+            if (programme.length === 0) programme = Object.keys(passages.item.numeros).sort(() => Math.random() - 0.5)
+            passages.item.lancer(Math.random() < 0.25 ? "traineau" : programme.pop())
+        }
+    }
+    Farces { id: farces; anchors.fill: parent; scores: scores; enigme: enigme; roue: roue; titre: titre; permis: racine.calme }
+
+    Row {
+        id: outils
+        anchors { right: parent.right; top: parent.top; margins: 16 * Theme.u }
+        spacing: 8 * Theme.u
+        component Outil: Bouton { taille: 26; leftPadding: 16 * Theme.u; rightPadding: leftPadding; padding: 8 * Theme.u; focusPolicy: Qt.NoFocus }
+        Outil { text: pont.pleinEcran ? "❐" : "⛶"; couleur: Theme.gris; onClicked: pont.basculerPleinEcran(); Accessible.name: "Plein écran" }
+        Outil { text: pont.sonActif ? "♫" : "♪"; couleur: pont.sonActif ? Theme.sapin : Theme.gris; onClicked: reglages.active = !reglages.active; Accessible.name: "Réglages du son" }
+    }
 
     Loader {
         id: ecran
@@ -85,9 +105,9 @@ Item {
     }
     Loader { id: fenetre; anchors.fill: parent; onLoaded: item.forceActiveFocus() }
     Loader { id: confettis; anchors.fill: parent; active: !Theme.logiciel; source: "Confettis.qml" }
-    Loader { id: reglages; active: false; anchors { right: parent.right; top: engrenage.bottom; margins: 20 * Theme.u } sourceComponent: Reglages { onFerme: reglages.active = false } }
+    Loader { id: reglages; active: false; anchors { right: parent.right; top: outils.bottom; margins: 16 * Theme.u } sourceComponent: Reglages { onFerme: reglages.active = false } }
 
-    Component.onCompleted: { suivreJeu(); suivreFenetre() }
+    Component.onCompleted: { pont.habiller(racine, false); suivreJeu(); suivreFenetre() }
     function suivreJeu() { if (pont.jeu.genre !== undefined) dernierJeu = pont.jeu; reprendreFocus() }
     function suivreFenetre() {
         const f = pont.fenetre

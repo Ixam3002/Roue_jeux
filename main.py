@@ -27,6 +27,7 @@ def lire_arguments(argv):
                            help="test : prénoms séparés par des virgules (avec --manche)")
     analyseur.add_argument("--score", type=int, default=500,
                            help="test : score de départ de chacun (avec --manche)")
+    analyseur.add_argument("--fenetre", action="store_true", help="ouvre dans une fenêtre")
     return analyseur.parse_args(argv)
 
 
@@ -60,7 +61,7 @@ def main():
     app = QGuiApplication(sys.argv[:1])
     preparer_3d()
     fenetre = FenetrePrincipale(pont())
-    fenetre.showMaximized()
+    fenetre.afficher(False if arguments.fenetre else None)
     sons.demarrer_musique()
     parties = []                        # garde la partie en vie
 

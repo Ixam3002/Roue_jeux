@@ -7,7 +7,6 @@ fenêtre et attend la réponse, sans figer les animations : la logique du jeu re
 from __future__ import annotations
 
 from PySide6.QtCore import Property, QEventLoop, QObject, QTimer, Signal, Slot
-from PySide6.QtGui import QGuiApplication
 
 from roue_noel.couleurs import couleur_jauge
 from roue_noel.lecture_sons import sons
@@ -34,13 +33,14 @@ class Pont(QObject):
     jeuChange = Signal()
     sonChange = Signal()
     fete = Signal(int)                  # confettis : 1 (un peu) ou 2 (beaucoup)
-    survolChange = Signal(bool)
+    ecranChange = Signal()
 
     # demandes de l'utilisateur, écoutées par l'interface Python
     rouePressee = Signal()
     roueRelachee = Signal()
     propositionDemandee = Signal()
     boutonJeu = Signal(str)
+    pleinEcranDemande = Signal(bool)
 
     SIGNAUX = {
         "enPartie": "partieChangee", "joueurs": "partieChangee", "manche": "partieChangee",
@@ -62,7 +62,11 @@ class Pont(QObject):
         self._reponse = None
         self._numero = 0
         self.fermee = False
-        self.images = None                      # fournisseur d'images (posé par l'application)
+        # posés par l'application (application.py)
+        self.images = None
+        self.curseurs = None                    # {cliquable: QCursor}
+        self.sans_3d = False
+        self.plein_ecran = False
 
     # ---------- état lu par le QML ----------
 
@@ -83,6 +87,8 @@ class Pont(QObject):
     couleurElan = Property(str, lambda self: couleur_jauge(self._valeurs["elan"]), notify=elanChange)
     fenetre = Property("QVariantMap", lambda self: self._fenetres[-1] if self._fenetres else {},
                        notify=fenetreChangee)
+    logiciel = Property(bool, lambda self: self.sans_3d, constant=True)
+    pleinEcran = Property(bool, lambda self: self.plein_ecran, notify=ecranChange)
     sonActif = Property(bool, lambda self: sons.actif, notify=sonChange)
     volumeMusique = Property(float, lambda self: sons.volume_musique, notify=sonChange)
     volumeEffets = Property(float, lambda self: sons.volume_effets, notify=sonChange)
@@ -168,9 +174,11 @@ class Pont(QObject):
     def cliquerJeu(self, identifiant):
         QTimer.singleShot(0, lambda: self.boutonJeu.emit(identifiant))
 
-    @Slot(bool)
-    def survoler(self, actif):
-        self.survolChange.emit(actif)
+    @Slot(QObject, bool)
+    def habiller(self, element, cliquable):
+        """Pose le curseur de Noël sur un élément : moufle s'il est cliquable, sucre d'orge sinon."""
+        if self.curseurs:
+            element.setCursor(self.curseurs[cliquable])
 
     @Slot(str)
     def jouerSon(self, nom):
@@ -189,11 +197,12 @@ class Pont(QObject):
 
     @Slot()
     def basculerPleinEcran(self):
-        for fenetre in QGuiApplication.topLevelWindows():
-            if fenetre.visibility() == fenetre.Visibility.FullScreen:
-                fenetre.showMaximized()
-            else:
-                fenetre.showFullScreen()
+        self.pleinEcranDemande.emit(not self.plein_ecran)
+
+    def signaler_ecran(self, plein: bool) -> None:
+        if plein != self.plein_ecran:
+            self.plein_ecran = plein
+            self.ecranChange.emit()
 
 
 _pont: Pont | None = None

@@ -10,7 +10,7 @@ from PySide6.QtCore import QObject, QTimer
 from roue_noel import images_mystere, memory_logique, souviens_toi
 from roue_noel.couleurs import AMBRE, GRIS, ROUGE, SAPIN, couleur_joueur
 from roue_noel.dialogues import Dialogue
-from roue_noel.images_qml import url_forme, url_personnage
+from roue_noel.images_qml import reglages_figurine, url_forme, url_personnage
 from roue_noel.lecture_sons import sons
 from roue_noel.pont import pont
 
@@ -180,7 +180,8 @@ class SouvienToi(EcranJeu):
         self.la_question = souviens_toi.poser_question(self.scene)
         noms = [souviens_toi.PERSONNAGES[p.espece] for p in self.scene]
         self.montrer(consigne="Observez bien la scène !",
-                     personnages=[{"image": url_personnage(p), "nom": n[0].upper() + n[1:]}
+                     personnages=[{"image": url_personnage(p), "espece": p.espece,
+                                   "reglages": reglages_figurine(p), "nom": n[0].upper() + n[1:]}
                                   for p, n in zip(self.scene, noms)],
                      boutons=[self.bouton("commencer", "Commencer")])
 

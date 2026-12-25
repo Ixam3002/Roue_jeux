@@ -3,17 +3,22 @@ import QtQuick
 Panneau {
     id: scores
 
+    property int tiree: -1              // ligne qu'un lutin est en train de tirer, et de combien
+    property real traction: 0
     property int farce: -1              // ligne emportée par un lutin farceur (affichage seulement)
-    function place(i) { return liste.mapToItem(null, liste.width * 0.8, (i + 0.5) * pas) }
+    function place(i) { return liste.mapToItem(null, (i % colonnes) * (largeurLigne + 12 * Theme.u) + largeurLigne * 0.8, (Math.floor(i / colonnes) + 0.5) * pas) }
 
     readonly property int nombre: pont.joueurs.length
     readonly property real meilleur: Math.max(0, ...pont.joueurs.map(j => j.score))
-    readonly property real pas: Math.min(62 * Theme.u, liste.height / Math.max(1, nombre))
+    readonly property int colonnes: Theme.portrait ? 2 : 1
+    readonly property int lignes: Math.ceil(nombre / colonnes)
+    readonly property real pas: Math.min(62 * Theme.u, liste.height / Math.max(1, lignes))
+    readonly property real largeurLigne: (liste.width - (colonnes - 1) * 12 * Theme.u) / colonnes
 
     Texte {
         id: titre
-        anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 22 * Theme.u }
-        text: "La hotte des scores"; font.family: Theme.titre; taille: 42; color: Theme.or
+        anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: (Theme.portrait ? 14 : 22) * Theme.u }
+        text: "La hotte des scores"; font.family: Theme.titre; taille: 36; color: Theme.or
     }
     Texte {
         id: manche
@@ -33,10 +38,10 @@ Panneau {
                 Behavior on points { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
                 onPointsChanged: if (Math.abs(points - j.score) > 1 && !bond.running) bond.restart()
 
-                width: liste.width; height: scores.pas - 6 * Theme.u
+                width: scores.largeurLigne; height: scores.pas - 6 * Theme.u
                 readonly property bool chipee: scores.farce === index
-                x: chipee ? 74 * Theme.u : 0
-                y: index * scores.pas + (chipee ? 26 * Theme.u : 0)
+                x: (index % scores.colonnes) * (width + 12 * Theme.u) + (chipee ? 74 * Theme.u : 0) + (scores.tiree === index ? scores.traction : 0)
+                y: Math.floor(index / scores.colonnes) * scores.pas + (chipee ? 26 * Theme.u : 0)
                 rotation: chipee ? 13 : 0
                 z: chipee ? 5 : 0
                 Behavior on x { SpringAnimation { spring: 3; damping: 0.2 } }
@@ -106,7 +111,7 @@ Panneau {
     Texte {
         id: statut
         anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 16 * Theme.u }
-        height: 62 * Theme.u
+        height: (Theme.portrait ? 34 : 62) * Theme.u
         text: pont.statut; taille: 22; fontSizeMode: Text.Fit; minimumPixelSize: 8
         onTextChanged: arrivee.restart()
         NumberAnimation { id: arrivee; target: statut; property: "scale"; from: 0.7; to: 1; duration: 450; easing.type: Easing.OutBack }

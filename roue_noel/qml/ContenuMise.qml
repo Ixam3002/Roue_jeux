@@ -33,7 +33,13 @@ FocusScope {
             onMoved: contenu.poser(value >= to ? contenu.maximum : Math.round(value / 10) * 10)
             background: Rectangle { y: (parent.height - height) / 2; width: parent.width; height: 16 * Theme.u; radius: height / 2; color: "#40000000"; border { width: 1.5 * Theme.u; color: "#55FFFFFF" }
                 Rectangle { width: glissiere.visualPosition * parent.width; height: parent.height; radius: height / 2; color: Theme.or } }
-            handle: Dessin { nom: "cadeau_ruban"; width: 56 * Theme.u; x: glissiere.visualPosition * (glissiere.width - width); y: (glissiere.height - height) / 2 - 6 * Theme.u; rotation: glissiere.pressed ? 14 : 0 }
+            handle: Rectangle {
+                x: glissiere.visualPosition * (glissiere.width - width); y: (glissiere.height - height) / 2
+                width: 42 * Theme.u; height: width; radius: 8 * Theme.u; color: Theme.sapin; rotation: glissiere.pressed ? 14 : 0
+                border { width: 2 * Theme.u; color: Qt.lighter(Theme.sapin, 1.5) }
+                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 8 * Theme.u; height: parent.height; color: Theme.or }
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; height: 8 * Theme.u; width: parent.width; color: Theme.or }
+            }
         }
         Grid {
             id: grille

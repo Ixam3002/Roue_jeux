@@ -20,7 +20,7 @@ FocusScope {
     Keys.onSpacePressed: finir()
 
     Rectangle { anchors.fill: parent; color: "#CC050B1C" }
-    MouseArea { anchors.fill: parent; hoverEnabled: true; onClicked: if (!tirage.explose) tirage.finir() }
+    MouseArea { anchors.fill: parent; hoverEnabled: true; onClicked: if (!tirage.explose) tirage.finir(); Moufle { active: false } }
 
     Texte { id: titre; anchors.horizontalCenter: parent.horizontalCenter; y: 34 * Theme.u; text: tirage.explose ? "L'ordre de passage" : tirage.f.titre; font.family: Theme.titre; taille: 74; color: Theme.or }
 

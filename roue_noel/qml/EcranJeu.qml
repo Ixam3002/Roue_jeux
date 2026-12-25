@@ -17,18 +17,18 @@ FocusScope {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient { GradientStop { position: 0; color: "#F7135C38" } GradientStop { position: 1; color: "#F7062A1A" } }
-        MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: {} }
+        MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: w => { w.accepted = true }
+        Moufle { active: false } }
         NumberAnimation on opacity { from: 0; to: 1; duration: 350 }
     }
-    Guirlande { width: parent.width }
-    Texte { id: titre; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 38 * Theme.u } text: ecran.j.titre; font.family: Theme.titre; taille: 66; color: Theme.or }
+    Texte { id: titre; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 14 * Theme.u } text: ecran.j.titre; font.family: Theme.titre; taille: 66; color: Theme.or }
     Rectangle {
         id: pot
-        anchors { left: parent.left; top: parent.top; margins: 26 * Theme.u; topMargin: 70 * Theme.u }
+        anchors { left: parent.left; top: parent.top; margins: 26 * Theme.u }
         width: textePot.implicitWidth + 40 * Theme.u; height: 52 * Theme.u; radius: height / 2; color: Theme.rouge; border { width: 2 * Theme.u; color: Theme.or }
         Texte { id: textePot; anchors.centerIn: parent; wrapMode: Text.NoWrap; text: "Pot : " + ecran.j.pot + " points"; taille: 24 }
     }
-    Bouton { anchors { right: parent.right; top: parent.top; margins: 26 * Theme.u; topMargin: 70 * Theme.u } text: "✕"; couleur: Theme.gris; focusPolicy: Qt.NoFocus; onClicked: pont.cliquerJeu("abandonner") }
+    Bouton { anchors { right: parent.right; top: parent.top; margins: 26 * Theme.u } text: "✕"; couleur: Theme.gris; focusPolicy: Qt.NoFocus; onClicked: pont.cliquerJeu("abandonner") }
 
     Texte {
         id: consigne
@@ -151,12 +151,14 @@ FocusScope {
                         width: scene.l; height: scene.l * 350 / 200 + 56 * Theme.u
                         Rectangle { anchors { fill: parent; bottomMargin: 50 * Theme.u } radius: 24 * Theme.u; color: "#22FFFFFF"; border { width: 2 * Theme.u; color: "#55FFFFFF" }
                             Texte { visible: !scene.montree; anchors.centerIn: parent; text: "?"; font.family: Theme.titre; font.pixelSize: scene.l * 0.8; color: Theme.or } }
-                        Image {
+                        Loader {
                             width: scene.l; height: scene.l * 350 / 200
-                            source: perso.q.image; sourceSize: Qt.size(440, 770); mipmap: true
+                            sourceComponent: Theme.logiciel ? dessin : figurine
                             transformOrigin: Item.Bottom
                             scale: scene.montree ? 1 : 0
                             Behavior on scale { SequentialAnimation { PauseAnimation { duration: perso.index * 160 } NumberAnimation { duration: 520; easing.type: Easing.OutBack } } }
+                            Component { id: figurine; Figure { modele: perso.q.espece ?? "lutin"; posture: perso.q.reglages?.posture ?? "coucou"; reglages: perso.q.reglages ?? ({}) } }
+                            Component { id: dessin; Image { source: perso.q.image; sourceSize: Qt.size(440, 770); mipmap: true } }
                         }
                         Texte { visible: scene.montree; anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: scene.l * 1.1; height: 48 * Theme.u; fontSizeMode: Text.Fit; text: perso.q.nom; taille: 26 }
                     }
@@ -169,7 +171,7 @@ FocusScope {
         Item {
             Rectangle { anchors.centerIn: photo; width: photo.paintedWidth + 24 * Theme.u; height: photo.paintedHeight + 24 * Theme.u; radius: 10 * Theme.u; color: "white"; visible: photo.visible }
             Image { id: photo; anchors.fill: parent; anchors.margins: 12 * Theme.u; fillMode: Image.PreserveAspectFit; cache: false; source: ecran.j.image; visible: ecran.j.phase !== "pret" }
-            Dessin { visible: !photo.visible; nom: "cadeau"; width: Math.min(300 * Theme.u, parent.height); anchors.centerIn: parent }
+            Figure { visible: !photo.visible; modele: "cadeau"; width: height; height: Math.min(420 * Theme.u, parent.height); anchors.centerIn: parent }
         }
     }
     Component {

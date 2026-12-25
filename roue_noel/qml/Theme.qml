@@ -7,7 +7,7 @@ QtObject {
 
     property real largeur: 1600
     property real hauteur: 900
-    property bool logiciel: false       // sans carte graphique : ni 3D ni particules
+    readonly property bool logiciel: pont.logiciel      // sans carte graphique : ni 3D ni particules
 
     readonly property bool portrait: largeur < hauteur * 1.15
     readonly property real u: portrait ? Math.min(largeur / 900, hauteur / 1400)

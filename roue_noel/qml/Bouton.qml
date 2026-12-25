@@ -16,8 +16,7 @@ Button {
     scale: hovered && enabled ? 1.04 : 1
     Behavior on scale { SpringAnimation { spring: 5; damping: 0.35 } }
 
-    onHoveredChanged: pont.survoler(hovered && enabled)
-    Component.onDestruction: if (hovered) pont.survoler(false)
+    Moufle { active: bouton.enabled }
 
     contentItem: Texte {
         text: bouton.text

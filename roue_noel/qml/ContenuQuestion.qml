@@ -32,7 +32,7 @@ FocusScope {
                 transform: Scale { origin.y: reponse.height / 2; yScale: -1 }
             }
             TapHandler { onTapped: contenu.revelee = true }
-            HoverHandler { enabled: !contenu.revelee; onHoveredChanged: pont.survoler(hovered) }
+            Moufle { active: !contenu.revelee }
         }
         Bouton { visible: !contenu.revelee; width: parent.width; text: "Voir la réponse"; onClicked: contenu.revelee = true }
         Row {

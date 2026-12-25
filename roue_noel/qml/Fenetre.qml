@@ -17,7 +17,8 @@ FocusScope {
         id: voile
         anchors.fill: parent
         color: "#B0050B1C"
-        MouseArea { anchors.fill: parent; hoverEnabled: true; preventStealing: true; onWheel: {} }
+        MouseArea { anchors.fill: parent; hoverEnabled: true; preventStealing: true; onWheel: w => { w.accepted = true }
+        Moufle { active: false } }
         NumberAnimation on opacity { from: 0; to: 1; duration: 220 }
     }
 
@@ -26,7 +27,7 @@ FocusScope {
         width: fenetre.maxCarte
         height: colonne.height + 60 * Theme.u
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(tete.height + 4 * Theme.u, (parent.height - height + tete.height * 0.5) / 2)
+        y: Math.max(tete.height - 8 * Theme.u, (parent.height - height + tete.height * 0.6) / 2)
         bord: Theme.or
 
         transform: Rotation {
@@ -40,18 +41,13 @@ FocusScope {
             NumberAnimation { target: carte; property: "scale"; from: 0.6; to: 1; duration: 420; easing.type: Easing.OutCubic }
         }
 
-        Row {
+        Figure {
             id: tete
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.top; bottomMargin: (nom === "renne" ? -14 : -40) * Theme.u }
-            readonly property bool troupeau: fenetre.f.image === "troupeau"
-            readonly property string nom: troupeau ? "renne" : (fenetre.f.image ?? "cadeau")
-            Repeater {
-                model: tete.troupeau ? 3 : 1
-                Dessin {
-                    nom: tete.nom
-                    width: ({ traineau: 330, renne: tete.troupeau ? 150 : 190, pingouin: 125, bonhomme: 120, lapin: 120 }[tete.nom] ?? 160) * Theme.u
-                }
-            }
+            readonly property bool large: ["traineau", "troupeau"].includes(modele)
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.top; bottomMargin: (large ? -26 : -14) * Theme.u }
+            modele: ({ renne: "renne", bonhomme: "bonhomme_neige" })[fenetre.f.image] ?? fenetre.f.image ?? "cadeau"
+            width: (large ? 460 : 210) * Theme.u; height: 170 * Theme.u
+            visible: !Theme.logiciel
         }
         Column {
             id: colonne

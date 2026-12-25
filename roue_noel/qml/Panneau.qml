@@ -42,7 +42,6 @@ Item {
         Liseret { strokeColor: "#FFF8F0" }
         Liseret { strokeColor: "#E0182F"; capStyle: ShapePath.FlatCap; strokeStyle: ShapePath.DashLine; dashPattern: [2.2, 2.2] }
     }
-    Item { id: interieur; anchors.fill: parent }
 
     Repeater {      // la neige : quelques bosses blanches sur le bord supérieur
         model: panneau.neige ? Math.max(0, Math.floor(panneau.width / (34 * Theme.u)) - 1) : 0
@@ -57,4 +56,5 @@ Item {
             color: "#F6FAFF"
         }
     }
+    Item { id: interieur; anchors.fill: parent }     // après la neige : les personnages restent devant
 }

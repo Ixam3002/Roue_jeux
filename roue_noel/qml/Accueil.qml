@@ -25,7 +25,7 @@ FocusScope {
     Texte {
         id: grandTitre
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 52 * Theme.u
+        y: 26 * Theme.u
         text: "La roue de Noël"; font.family: Theme.titre; taille: 108; color: "white"
         style: Text.Raised; styleColor: Theme.rouge
         transform: Rotation { id: balance; origin.x: grandTitre.width / 2; origin.y: 0; axis { x: 1; y: 0; z: 0 } }
@@ -33,12 +33,12 @@ FocusScope {
             NumberAnimation { target: balance; property: "angle"; from: -16; to: 16; duration: 2400; easing.type: Easing.InOutSine }
             NumberAnimation { target: balance; property: "angle"; from: 16; to: -16; duration: 2400; easing.type: Easing.InOutSine } }
     }
-    Dessin { id: attelage; nom: "traineau"; width: 340 * Theme.u; anchors.horizontalCenter: parent.horizontalCenter; y: carte.y - height + 26 * Theme.u; z: 2 }
+    Figure { id: attelage; modele: "traineau"; width: 560 * Theme.u; height: 190 * Theme.u; anchors.horizontalCenter: parent.horizontalCenter; y: carte.y - height + 40 * Theme.u; z: 2 }
 
     Panneau {
         id: carte
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(grandTitre.y + grandTitre.height + 92 * Theme.u, (parent.height - height) * 0.62)
+        y: Math.max(grandTitre.y + grandTitre.height + 104 * Theme.u, (parent.height - height) * 0.62)
         width: Math.min(820 * Theme.u, parent.width - 24 * Theme.u)
         height: colonne.height + 70 * Theme.u
         bord: Theme.or
@@ -76,7 +76,7 @@ FocusScope {
                             Texte { text: accueil.noms[puce.index] ?? ""; wrapMode: Text.NoWrap; taille: 24; color: Theme.encre(puce.color); anchors.verticalCenter: parent.verticalCenter }
                             Texte { text: "✕"; taille: 20; color: Theme.encre(puce.color); anchors.verticalCenter: parent.verticalCenter }
                         }
-                        MouseArea { anchors.fill: parent; hoverEnabled: true; onContainsMouseChanged: pont.survoler(containsMouse); Component.onDestruction: if (containsMouse) pont.survoler(false)
+                        MouseArea { anchors.fill: parent; Moufle {}
                             onClicked: accueil.noms = accueil.noms.filter((n, i) => i !== puce.index) }
                         NumberAnimation on scale { from: 0; to: 1; duration: 500; easing.type: Easing.OutBack }
                         NumberAnimation on rotation { from: -30; to: 0; duration: 600; easing.type: Easing.OutElastic }

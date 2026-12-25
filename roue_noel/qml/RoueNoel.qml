@@ -1,13 +1,10 @@
 import QtQuick
-import QtQuick.Shapes
 
 // La roue, inclinée en perspective ; l'aiguille dorée montre la case.
 Item {
     id: roue
 
-    property real px: 0
-    property real py: 0
-    property bool panne: false          // ampoules dévissées par un lutin farceur
+    property real panne: 0              // part des ampoules dévissées par un lutin farceur
     readonly property bool libre: pont.enPartie && !pont.occupe && !pont.tourne
     readonly property real d: Math.min(width, height)
     readonly property real k: d / 700
@@ -16,10 +13,7 @@ Item {
         id: plateau
         width: roue.d; height: roue.d
         anchors.centerIn: parent
-        transform: [
-            Rotation { origin.x: plateau.width / 2; origin.y: plateau.height / 2; axis { x: 1; y: 0; z: 0 } angle: 9 - roue.py * 7 },
-            Rotation { origin.x: plateau.width / 2; origin.y: plateau.height / 2; axis { x: 0; y: 1; z: 0 } angle: roue.px * 11 }
-        ]
+        transform: Rotation { origin.x: plateau.width / 2; origin.y: plateau.height / 2; axis { x: 1; y: 0; z: 0 } angle: 8 }
 
         Rectangle { anchors { fill: parent; margins: 14 * roue.k; topMargin: 34 * roue.k; bottomMargin: -6 * roue.k } radius: width / 2; color: "#66000000" }
         Rectangle { anchors { fill: parent; margins: 26 * roue.k } radius: width / 2; color: "#062A1A" }
@@ -46,7 +40,7 @@ Item {
                 id: ampoule
                 required property int index
                 readonly property real a: index / 28 * Math.PI * 2
-                readonly property bool allumee: !roue.panne && (index + ampoules.pas) % (pont.tourne ? 4 : 2) === 0
+                readonly property bool allumee: index >= roue.panne * 28 && (index + ampoules.pas) % (pont.tourne ? 4 : 2) === 0
                 width: 17 * roue.k; height: width; radius: width / 2
                 x: roue.d / 2 + Math.cos(a) * (roue.d / 2 - 33 * roue.k) - width / 2
                 y: roue.d / 2 + Math.sin(a) * (roue.d / 2 - 33 * roue.k) - height / 2
@@ -57,15 +51,6 @@ Item {
         }
         Timer { interval: pont.tourne ? 90 : 620; running: roue.visible; repeat: true; onTriggered: ampoules.pas++ }
 
-        Shape {         // l'élan se lit aussi autour du moyeu
-            anchors.fill: parent
-            visible: pont.elan > 0
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeColor: pont.couleurElan; strokeWidth: 15 * roue.k; fillColor: "transparent"; capStyle: ShapePath.RoundCap
-                PathAngleArc { centerX: roue.d / 2; centerY: roue.d / 2; radiusX: 78 * roue.k; radiusY: radiusX; startAngle: -90; sweepAngle: 360 * pont.elan }
-            }
-        }
         Rectangle {     // moyeu
             anchors.centerIn: parent
             width: 122 * roue.k; height: width; radius: width / 2
@@ -83,22 +68,24 @@ Item {
     }
 
     MouseArea {
+        id: zone
         anchors.centerIn: parent
         width: roue.d; height: roue.d
-        hoverEnabled: true
-        readonly property bool dedans: Math.hypot(mouseX - width / 2, mouseY - height / 2) < width / 2
-        onDedansChanged: pont.survoler(dedans && roue.libre)
-        onPressed: mouse => { if (dedans) pont.presserRoue(); else mouse.accepted = false }
+        containmentMask: QtObject {     // seul le disque réagit, pas les coins
+            function contains(p: point): bool { return Math.hypot(p.x - zone.width / 2, p.y - zone.height / 2) < zone.width / 2 }
+        }
+        onPressed: pont.presserRoue()
         onReleased: pont.relacherRoue()
         onCanceled: pont.relacherRoue()
+        Moufle { active: roue.libre; containmentMask: zone.containmentMask }
     }
 
-    Dessin {        // pointeur : tressaute à chaque case qui passe
+    Image {         // pointeur : tressaute à chaque case qui passe
         id: pointeur
         readonly property real pas: 360 / Math.max(1, pont.nbCases)
         readonly property real dans: ((pont.angle % pas) + pas) % pas / pas
-        nom: "pointeur"
-        width: 128 * roue.k
+        source: "image://noel/pointeur"; mipmap: true
+        width: 128 * roue.k; height: width * 170 / 140
         x: (roue.width - width) / 2
         y: (roue.height - roue.d) / 2 - 52 * roue.k
         rotation: pont.tourne && pont.elan === 0 ? 15 * Math.pow(1 - dans, 3) : 0

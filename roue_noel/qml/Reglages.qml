@@ -31,7 +31,7 @@ Panneau {
         Volume { id: musique; value: pont.volumeMusique }
         Texte { text: "Effets : " + Math.round(effets.value * 100) + " %"; taille: 20 }
         Volume { id: effets; value: pont.volumeEffets }
-        Bouton { width: parent.width; text: "Plein écran (F11)"; couleur: "#2563C9"; onClicked: pont.basculerPleinEcran() }
+        Bouton { width: parent.width; text: pont.pleinEcran ? "Quitter le plein écran (F11)" : "Plein écran (F11)"; taille: 21; couleur: "#2563C9"; onClicked: pont.basculerPleinEcran() }
         Bouton { width: parent.width; text: "Fermer"; couleur: Theme.gris; onClicked: reglages.ferme() }
     }
 }
