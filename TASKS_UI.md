@@ -10,7 +10,7 @@
 
 ## Style et confort
 - [x] Thème moderne : panneaux en verre givré, polices de Noël libres, couleurs homogènes
-- [x] Couleurs de Noël : velours rouge, vert sapin, liseré sucre d'orge, guirlande
+- [x] Couleurs de Noël : velours rouge, vert sapin, liseré sucre d'orge
 - [x] Roue de Noël : couronne de sapin, textes lisibles sans décor, séparations en sucre d'orge
 - [x] Tout au clavier : lettres, Entrée, Échap, espace pour lancer la roue
 - [x] Scores animés, barre d'élan en dégradé, minuteur visuel
@@ -19,8 +19,7 @@
 
 ## Animations 3D
 - [x] Tirage de l'ordre : un cadeau 3D tremble, explose et dévoile les joueurs
-- [x] Roue inclinée en perspective, décor en profondeur qui suit la souris
-- [x] Boules de Noël 3D suspendues qui tournent
+- [x] Roue inclinée en perspective
 - [x] Cartes du memory qui se retournent, fenêtres qui basculent à l'ouverture
 
 ## Décor vivant et surréaliste
@@ -41,3 +40,16 @@
 - [x] Tests du pont et de l'interface QML (chargement sans avertissement)
 - [x] Captures d'écran générées et relues (`outils/captures.py`)
 - [x] Repli correct sans carte graphique (pas de 3D, le jeu reste jouable)
+
+## Deuxième passe
+- [x] Plus rien ne bouge avec la souris
+- [x] Énigme en grand, même avec beaucoup de lettres
+- [x] Personnages refaits en figurines 3D animées (Père Noël, lutins, pingouins, rennes, ours, lapins, casse-noisette…)
+- [x] Décors de manche en 3D : village, banquise, royaume des bonbons
+- [x] Guirlande du haut retirée, jauge d'élan retirée du centre de la roue, roue remontée
+- [x] Fenêtres : les personnages passent devant la neige
+- [x] Curseur fiable, porté par chaque élément cliquable
+- [x] Plein écran au lancement, avec bouton, F11 et choix mémorisé
+- [x] Petites scènes : le Père Noël entre dans une maison et ressort par la cheminée, lutin livreur, lutin à la fenêtre
+- [x] Nouveaux passages : petit train, lutins au cadeau géant, famille de pingouins
+- [x] Lutins farceurs mis en scène (surgissent, guettent, sautillent, agissent, rient, réparent), en salopette

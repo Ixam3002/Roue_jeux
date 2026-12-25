@@ -33,7 +33,8 @@ Pas d'écran d'accueil et pas de sauvegarde dans ce mode. Par défaut : 3 joueur
 
 ## Interface
 QML (PySide6 6.9 ou plus). Souris ou clavier : espace pour lancer la roue, lettres et Entrée dans les
-fenêtres, Échap pour annuler, F11 pour le plein écran. Sans carte graphique, le jeu se passe de la 3D.
+fenêtres, Échap pour annuler, F11 pour le plein écran (mémorisé ; `--fenetre` pour ouvrir
+dans une fenêtre). Sans carte graphique, le jeu se passe de la 3D.
 
 Captures d'écran sans ouvrir de fenêtre : `.venv/bin/python outils/captures.py DOSSIER`.
 

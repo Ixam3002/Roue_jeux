@@ -16,7 +16,10 @@ Jeu de société en Python / PySide6 : une roue, une énigme à deviner, des jeu
   fenêtre et attend la réponse sans figer l'interface ; `dialogues.py` l'utilise, `interface.py` publie l'état.
 - `roue_noel/mini_jeux.py` : déroulement des mini-jeux (dictionnaire `etat` lu par `qml/EcranJeu.qml`).
 - `roue_noel/qml/` : l'interface. `Main.qml` assemble ; tailles en unités `Theme.u`.
-- `dessins.py`, `dessins_rigolos.py`, `decor_roue.py` : dessins PIL servis au QML par `images_qml.py`.
+- `roue_noel/qml/monde/` : la 3D (Qt Quick 3D). `Monde.qml` (décor), `Passages.qml` (figurants devant les
+  panneaux), `Figurine.qml` (un personnage dans l'interface), `Perso.qml` (toutes les figurines debout).
+- `geometrie3d.py` : volumes `Revolution`, `Tube` et `Bloc` pour le QML (`import Noel3D`).
+- `decor_roue.py`, `pinceau.py` (PIL) et `personnages.py` (secours sans 3D) : images servies par `images_qml.py`.
 - `outils/captures.py DOSSIER [nom…]` : captures d'écran sans ouvrir de fenêtre.
 - `donnees/` : banques en JSON (énigmes, questions, estimations) + historique des tirages.
 - `image/`, `sons/` : ressources.
@@ -26,6 +29,7 @@ Jeu de société en Python / PySide6 : une roue, une énigme à deviner, des jeu
 - `sauvegarde.json` (partie en cours) et `donnees/historique.json` sont ignorés par Git.
 - Les identifiants Spotify sont lus dans `quizz_musique.py` (voir `CONFIGURATION_SPOTIFY.txt`).
 - Ne pas nommer un composant QML comme un type Qt (`Sprite`, `Image`…) : le type Qt gagne.
-- Particules (`ImageParticle`) : couleur à prémultiplier par `alpha`, sinon elles s'additionnent en blanc.
 - Dans un script avec rendu accéléré, attendre avec `QEventLoop`, pas `QTest.qWait` (interblocage).
 - Les farces des lutins (`Farces.qml`) ne modifient que l'affichage, jamais la partie.
+- Curseur : poser `Moufle {}` dans un élément cliquable, ne jamais appeler `window.setCursor`.
+- Perspective : deux objets de même `x` mais de `z` différents ne sont pas alignés à l'écran (voir `visite()`).
