@@ -3,13 +3,16 @@
 import argparse
 import sys
 
+import shiboken6
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QGuiApplication
 
 from roue_noel import sauvegarde
+from roue_noel.application import FenetrePrincipale, preparer_3d
 from roue_noel.dialogues import Dialogue, demander_joueurs
 from roue_noel.jeu import Jeu
 from roue_noel.lecture_sons import sons
+from roue_noel.pont import FenetreFermee, pont
 from roue_noel.regles import JEUX_HASARD, MINI_JEUX
 
 
@@ -27,38 +30,54 @@ def lire_arguments(argv):
     return analyseur.parse_args(argv)
 
 
-def main():
-    arguments = lire_arguments(sys.argv[1:])
-    app = QApplication(sys.argv[:1])
-    sons.demarrer_musique()
-
+def demarrer(arguments):
+    """Du lancement au premier tour. Renvoie la partie, ou None si l'accueil est fermé."""
     if arguments.jeu and not arguments.manche:
         arguments.manche = 2 if arguments.jeu in JEUX_HASARD else 3
     if arguments.manche:                # mode test : pas d'accueil, pas de sauvegarde
         noms = [n.strip() for n in arguments.joueurs.split(",") if n.strip()]
         jeu = Jeu(noms, fichier_sauvegarde=None, manche=arguments.manche, score_depart=arguments.score)
-        jeu.interface.showMaximized()
-        if arguments.jeu:               # après l'ouverture de la fenêtre principale
-            QTimer.singleShot(500, lambda: jeu.lancer_case(arguments.jeu))
-        sys.exit(app.exec())
+        if arguments.jeu:
+            jeu.lancer_case(arguments.jeu)
+        return jeu
 
     etat = sauvegarde.lire()
     if etat and not Dialogue.choix(
-            None, "Partie en cours",
-            f"Une partie sauvegardée existe :\n{sauvegarde.resume(etat)}",
+            "Partie en cours", f"Une partie sauvegardée existe :\n{sauvegarde.resume(etat)}",
             [("Reprendre", True), ("Nouvelle partie", False)], "traineau"):
         etat = None
     if etat:
-        jeu = Jeu(etat=etat)
-    else:
-        noms = demander_joueurs()
-        if noms is None:
-            return
-        sauvegarde.supprimer()
-        jeu = Jeu(noms)
+        return Jeu(etat=etat)
+    noms = demander_joueurs()
+    if noms is None:
+        return None
+    sauvegarde.supprimer()
+    return Jeu(noms)
 
-    jeu.interface.showMaximized()
-    sys.exit(app.exec())
+
+def main():
+    arguments = lire_arguments(sys.argv[1:])
+    app = QGuiApplication(sys.argv[:1])
+    preparer_3d()
+    fenetre = FenetrePrincipale(pont())
+    fenetre.showMaximized()
+    sons.demarrer_musique()
+    parties = []                        # garde la partie en vie
+
+    def lancer():
+        try:
+            jeu = demarrer(arguments)
+        except FenetreFermee:
+            return
+        if jeu is None:
+            fenetre.close()
+        parties.append(jeu)
+
+    QTimer.singleShot(0, lancer)
+    code = app.exec()
+    pont().fermer()
+    shiboken6.delete(fenetre)           # le QML disparaît avant le pont qu'il utilise
+    sys.exit(code)
 
 
 if __name__ == "__main__":

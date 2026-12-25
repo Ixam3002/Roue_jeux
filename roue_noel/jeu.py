@@ -7,7 +7,7 @@ import random
 from roue_noel import enigmes, sauvegarde
 from roue_noel.actions import GestionActions
 from roue_noel.case_alea import equilibrage_case
-from roue_noel.dialogues import SAPIN, Dialogue, Message
+from roue_noel.dialogues import AMBRE, SAPIN, Dialogue, Message
 from roue_noel.interface import Interface
 from roue_noel.joueur import GestionJoueurs
 from roue_noel.lecture_sons import sons
@@ -107,14 +107,12 @@ class Jeu:
     # ---------- annonces ----------
 
     def _annoncer_ordre_joueurs(self):
-        ordre = "\n".join(f"{i}. {j.nom}" for i, j in enumerate(self.gestion_joueurs.joueurs, 1))
-        Message.afficher(self.interface, "Manche question : bonne chance à tous !",
-                         f"Ordre de passage tiré au sort :\n\n{ordre}", "troupeau", SAPIN)
+        Dialogue.tirage(self.gestion_joueurs.joueurs)
 
     def _annoncer_tour(self):
+        self.interface.afficher_tour(self.numero_manche, self.numero_tour)
         self.interface.afficher_statut(
-            f"Manche {self.numero_manche}, tour {self.numero_tour}. "
-            f"Au tour de {self.gestion_joueurs.actuel.nom}.")
+            f"À toi {self.gestion_joueurs.actuel.nom} : maintiens la roue, puis relâche !")
 
     # ---------- un tour ----------
 
@@ -157,11 +155,10 @@ class Jeu:
 
                 if consonnes_trouvees and not self.consonnes_annoncees:
                     self.consonnes_annoncees = True
-                    Message.afficher(self.interface, "Bravo !",
+                    Message.afficher("Bravo !",
                                      "Toutes les consonnes ont été trouvées !", "lutin")
 
-                if lettre and Dialogue.oui_non(
-                        self.interface, "Proposition",
+                if lettre and Dialogue.oui_non("Proposition",
                         f"{joueur.nom}, veux-tu faire une proposition pour la phrase ?\n"
                         f"(sans réponse, ce sera « non »)", "lutin", delai=DELAI_PROPOSITION):
                     if self.proposer_reponse():
@@ -203,14 +200,14 @@ class Jeu:
         if self.partie_terminee:
             return False
         joueur = self.gestion_joueurs.actuel
-        reponse = Dialogue.saisie(self.interface, "La devinette",
+        reponse = Dialogue.saisie("La devinette",
                                   f"{joueur.nom}, quelle est la phrase ?", "lutin")
         if reponse is None or not meme_phrase(reponse, self.enigme.phrase):
             motif = "Proposition annulée." if reponse is None else "La réponse n'est pas correcte."
             joueur.retirer_points(PENALITE_ENIGME)
             self.interface.actualiser_scores()
             sons.jouer_effet("perdu")
-            Message.afficher(self.interface, "Perdu", f"{motif}\n− {PENALITE_ENIGME} points",
+            Message.afficher("Perdu", f"{motif}\n− {PENALITE_ENIGME} points",
                              "pingouin")
             self.sauvegarder()
             return False
@@ -219,7 +216,7 @@ class Jeu:
         joueur.ajouter_points(bonus)
         self.interface.actualiser_scores()
         sons.jouer_effet("enigme_trouvee")
-        Message.afficher(self.interface, "Bravo !",
+        Message.afficher("Bravo !",
                          f"{joueur.nom} a trouvé : {self.enigme.phrase}\n+ {bonus} points",
                          "traineau", SAPIN, 2)
         self.passer_manche()
@@ -239,15 +236,15 @@ class Jeu:
         if suivante is None:
             texte = f"Classement final :\n\n{classement}"
             options = [("Terminer la partie", "fin", SAPIN),
-                       (f"Refaire la manche {self.numero_manche}", "refaire", "#B45309")]
+                       (f"Refaire la manche {self.numero_manche}", "refaire", AMBRE)]
         else:
             titre, details = ANNONCES_MANCHE[suivante]
             texte = f"Classement de la manche :\n\n{classement}\n\nProchaine manche : {titre}\n{details}"
             options = [("Manche suivante", "suite", SAPIN),
-                       ("Refaire cette manche", "refaire", "#B45309")]
+                       ("Refaire cette manche", "refaire", AMBRE)]
         choix = None
         while choix is None:        # Échap ne ferme pas : il faut choisir
-            choix = Dialogue.choix(self.interface, f"Fin de la manche {self.numero_manche}",
+            choix = Dialogue.choix(f"Fin de la manche {self.numero_manche}",
                                    texte, options, "troupeau")
 
         if choix == "fin":
@@ -257,7 +254,7 @@ class Jeu:
             if self.fichier_sauvegarde:
                 sauvegarde.supprimer(self.fichier_sauvegarde)
             sons.jouer_effet("bravo")
-            Message.afficher(self.interface, "Joyeux Noël !",
+            Message.afficher("Joyeux Noël !",
                              f"Merci d'avoir joué !\n\n{classement}", "troupeau", SAPIN, 2)
             return
 
